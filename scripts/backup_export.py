@@ -225,10 +225,11 @@ class PostgrestSource(object):
             c, v = SHARED_FILTERS[table]
             params[c] = v
         if after is not None:
-            if isinstance(after, (int, float)) and not isinstance(after, bool):
-                params[pk] = "gt.{}".format(after)
-            else:
-                params[pk] = 'gt."{}"'.format(str(after).replace("\\", "\\\\").replace('"', '\\"'))
+            # PostgREST a "gt." utani erteket SZO SZERINT veszi: idezojellel a
+            # '"rss-…"' szoveghez hasonlitana, es a lapozas mindig az elso
+            # oldalt adna vissza (2026-11-15, elso eles futas). Ezert nincs
+            # idezes; az URL-kodolast az urlencode vegzi.
+            params[pk] = "gt.{}".format(after)
         rows, _ = self._get(table, params)
         return rows
 
@@ -258,11 +259,27 @@ def collect(source, log=print):
         cols = [c["name"] for c in schema[t]["columns"]]
         before = source.count(t)
         rows, after_key = [], None
+        # Vedelem a vegtelen lapozas ellen: minden oldalnak a kulcs szerint
+        # ELORE kell lepnie, es az oldalak szama nem haladhatja meg a vart
+        # erteket. Hiba eseten az export leall (semmi nem irodik ki).
+        # (Az adatbazis rendezesi szabalyatol fuggetlen: egy mar latott
+        # kulcs ujra = nincs elorehaladas.)
+        max_pages = (before // PAGE) + 3 if isinstance(before, int) else 100000
+        pages, seen = 0, set()
         while True:
             page = source.fetch(t, pk, after_key, PAGE)
+            pages += 1
+            keys = {str(r.get(pk)) for r in page}
+            if keys & seen:
+                raise BackupError("table {}: pagination did not advance — "
+                                  "export stopped".format(t))
+            seen |= keys
             rows.extend(page)
             if len(page) < PAGE:
                 break
+            if pages >= max_pages:
+                raise BackupError("table {}: more pages than expected ({}) — "
+                                  "export stopped".format(t, pages))
             after_key = page[-1][pk]
         after = source.count(t)
         if len({str(r.get(pk)) for r in rows}) != len(rows):

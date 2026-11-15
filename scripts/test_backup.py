@@ -5,6 +5,8 @@ eles adatbazis nelkul).
   python scripts/test_backup.py
 
   A. Jelszo: csak >= 32 bajt veletlen (hex); a hibauzenet nem tartalmazza.
+  B2. A valodi PostgrestSource PostgREST-szemantikaval (szo szerinti szuro-
+      ertek), es a vegtelen lapozas elleni vedelem (az elso eles futas hibaja).
   B. Export egy FORRAS-adatbazisbol (a migraciokbol epul, szintetikus,
      az eleshez hasonlo adattal; kulcs-alapu lapozas kis lapmerettel):
      csak titkositott fajl keletkezik, plaintext sehol (ideiglenes fajl sem),
@@ -87,6 +89,113 @@ class PgSource(object):
             w = (w + " and " if w else " where ") + "{} > {}".format(pk, lit)
         return json.loads(self.q("select coalesce(jsonb_agg(to_jsonb(x) order by x.{pk}), '[]') from "
                                  "(select * from public.{t}{w} order by {pk} limit {n}) x;".format(pk=pk, t=t, w=w, n=limit)))
+
+
+class FakePostgrest(object):
+    """A VALODI PostgrestSource tesztje: az urllib-hivast egy PostgREST-
+    szemantikaju hamis szerver valaszolja meg a helyi PostgreSQL-bol.
+    A szuro erteke SZO SZERINT ertendo (ahogy az eles PostgREST teszi —
+    2026-11-15-en az eles API-n igazolva: 'gt."x"' NEM egyenlo 'gt.x'-szel).
+    Szamolja a kereseket es leall, ha a lapozas nem halad (vegtelen ciklus)."""
+
+    def __init__(self, src, max_requests=400):
+        self.src, self.requests, self.max_requests = src, 0, max_requests
+
+    def urlopen(self, req, timeout=None):
+        import urllib.parse as up
+        self.requests += 1
+        if self.requests > self.max_requests:
+            raise AssertionError("runaway pagination: more than {} requests".format(self.max_requests))
+        if req.get_method() != "GET":
+            raise AssertionError("PostgrestSource sent a non-GET request")
+        u = up.urlsplit(req.full_url)
+        path = u.path.split("/rest/v1/", 1)[-1].strip("/")
+        q = dict(up.parse_qsl(u.query, keep_blank_values=True))
+        hdr = {k.lower(): v for k, v in req.header_items()}
+        if not path:
+            defs = {}
+            for t, d in self.src.discover().items():
+                defs[t] = {"properties": {c["name"]: {"format": c["format"],
+                                                      "description": "Note:\nThis is a Primary Key.<pk/>" if c["name"] == d["pk"] else ""}
+                                          for c in d["columns"]}}
+            return _Resp({"definitions": defs}, {})
+        t = path
+        where = []
+        for col, expr in q.items():
+            if col in ("select", "order", "limit"):
+                continue
+            op, _, val = expr.partition(".")
+            lit = "'" + val.replace("'", "''") + "'"
+            if op == "gt":
+                where.append("{}::text > {}".format(col, lit) if not val.lstrip("-").isdigit() else "{} > {}".format(col, val))
+            elif op == "like":
+                where.append("{} like {}".format(col, lit.replace("*", "%")))
+            else:
+                raise AssertionError("unexpected filter " + expr)
+        w = (" where " + " and ".join(where)) if where else ""
+        if "count=exact" in (hdr.get("prefer") or ""):
+            n = self.src.q("select count(*) from public.{}{};".format(t, w))
+            return _Resp([], {"Content-Range": "0-0/{}".format(n)})
+        col, _, _ = q.get("order", "").partition(".")
+        rows = json.loads(self.src.q("select coalesce(jsonb_agg(to_jsonb(x) order by x.{c}), '[]') from "
+                                     "(select * from public.{t}{w} order by {c} limit {n}) x;".format(
+                                         c=col, t=t, w=w, n=int(q.get("limit", 1000)))))
+        return _Resp(rows, {})
+
+
+class _Resp(object):
+    def __init__(self, body, headers):
+        self._b, self.headers, self.status = json.dumps(body).encode(), headers, 200
+
+    def read(self, *a):
+        return self._b
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+
+def section_b2(src_port):
+    """A valodi PostgrestSource (URL-epites, szurok, lapozas) a PostgREST
+    szemantikajaval; es a vegtelen lapozas elleni vedelem."""
+    print("\nB2. The real PostgrestSource against PostgREST semantics (literal filter values)")
+    import urllib.request as ur
+    fake = FakePostgrest(PgSource(src_port))
+    saved_open, saved_page = ur.urlopen, B.PAGE
+    ur.urlopen, B.PAGE = fake.urlopen, 7
+    try:
+        src = B.PostgrestSource("https://example.invalid", "test-key")
+        m = B.cmd_export(SCRATCH / "b2.atbk", source=src, env={"BACKUP_PASSPHRASE": PP}, log=lambda *a: None)
+        check("text primary key (ac_articles): 31 rows in pages of 7, no repeat", m["tables"]["ac_articles"]["rows"] == 31)
+        check("integer primary key (ac_events): 29 rows", m["tables"]["ac_events"]["rows"] == 29)
+        check("shared table filter (like.ac_*) honoured: 12 pipeline runs", m["tables"]["pipeline_runs"]["rows"] == 12)
+        check("request count is bounded ({} requests)".format(fake.requests), fake.requests < 120)
+
+        # Regresszio: az elso eles futas hibaja (idezett kulcs) -> a lapozas
+        # helyben jar. A vedelemnek le kell allitania, nem vegtelen ciklus.
+        fake2 = FakePostgrest(PgSource(src_port))
+        ur.urlopen = fake2.urlopen
+        orig_fetch = B.PostgrestSource.fetch
+
+        def quoted_fetch(self, table, pk, after, limit):
+            if after is not None and not isinstance(after, int):
+                after = '"{}"'.format(after)
+            return orig_fetch(self, table, pk, after, limit)
+        B.PostgrestSource.fetch = quoted_fetch
+        try:
+            B.cmd_export(SCRATCH / "b2bad.atbk", source=B.PostgrestSource("https://example.invalid", "k"),
+                         env={"BACKUP_PASSPHRASE": PP}, log=lambda *a: None)
+            check("old quoted filter: export must stop", False)
+        except B.BackupError as e:
+            check("old quoted filter: stopped by the progress guard, not a runaway loop",
+                  "did not advance" in str(e) and fake2.requests < 60, "{} requests".format(fake2.requests))
+        finally:
+            B.PostgrestSource.fetch = orig_fetch
+        check("nothing written when the export stops", not (SCRATCH / "b2bad.atbk").exists())
+    finally:
+        ur.urlopen, B.PAGE = saved_open, saved_page
 
 
 SEED = [
@@ -204,6 +313,8 @@ def section_b_to_g():
             check("weak passphrase: export stops before reading anything", False)
         except B.BackupError:
             check("weak passphrase: export stops before reading anything, no file", not (SCRATCH / "x.atbk").exists())
+
+        section_b2(src_port)
 
         print("\nC. Authenticated encryption")
         env_ok = {"BACKUP_PASSPHRASE": PP}
