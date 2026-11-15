@@ -9,3 +9,6 @@ add_reports.sql
 add_fleet_verification.sql
 add_programme_layer.sql
 add_review_triage.sql
+# Reliability Hardening (2026-11) — one small file per logical unit; each records
+# itself in ac_schema_migrations.
+add_rh_review_audit.sql

@@ -76,6 +76,16 @@ export default function ReviewPage() {
         if (res.ok) {
           setEvents((evs) => evs.filter((e) => e.event_id !== id));
           setSelected((s) => { const n = new Set(s); n.delete(id); return n; });
+        } else if (res.status === 401 || res.status === 403 || res.status === 503) {
+          // RH-01: a dontes hitelesitett reviewerhez kotott. Nem megyunk
+          // tovabb a tobbi tetelre — egyik sem sikerulne.
+          const j = await res.json().catch(() => ({}));
+          setError(res.status === 503
+            ? (j.error ?? "Writes are disabled on this deployment.")
+            : "Your session has ended — sign in again at /login to approve or reject events.");
+          break;
+        } else {
+          setError(`Event #${id}: the decision was not saved (${res.status}).`);
         }
       } catch { /* keep going */ }
     }

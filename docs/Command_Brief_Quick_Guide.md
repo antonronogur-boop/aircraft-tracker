@@ -2,7 +2,7 @@
 
 **Template v1.1 · Részletek: `docs/COMMAND_BRIEF_SOP.md`**
 
-**Heti menet (szerda):** `Weekly → Command Brief → Edit (analyst)` → írd be a neved → oldalanként (Page 1–5) nézd át → szerkeszd a szöveget → **Save** → **Submit for approval** → jóváhagyó: **Approve** → **Release** → Command Brief oldal: **Download PDF** (kanonikus, 5 oldal) · **Download Word** (munkapéldány).
+**Heti menet (szerda):** `Weekly → Command Brief → Edit (analyst)` → jelentkezz be a reviewer-tokeneddel (`/login`) → oldalanként (Page 1–5) nézd át → szerkeszd a szöveget → **Save** → **Submit for approval** → jóváhagyó: **Approve** → **Release** → Command Brief oldal: **Download PDF** (kanonikus, 5 oldal) · **Download Word** (munkapéldány).
 
 **Szerkesztheted:** a publikációs szöveget (title, what changed, assessment, why Hungary, next observable, alternative, captions, watch / gap / outlook szövegek); átrendezés ↑↓; *Hide*; *revert to generated*.
 **Nem szerkesztheted (zárt):** források (S-xx), lineage, publikációs dátum, HU relevance, SIG, CONF, horizon, collection status, forrásjegyzék. Hibás értékelés → elemzői workflow, nem a brief.

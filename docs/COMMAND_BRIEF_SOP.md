@@ -28,13 +28,13 @@ napi gyűjtés → AI triage → HUMAN cikk-jóváhagyás → elemzés → szerd
 ```
 
 1. Szerda reggel (05:15 UTC) a rendszer legenerálja a heti jelentést és a briefet: státusz **GENERATED**. Minden oldalon piros *WORKING COPY — NOT APPROVED* jelölés.
-2. Nyisd meg: `Weekly → Command Brief → Edit (analyst)` (`/weekly/<hét>/command/edit`). Írd be a neved (*Analyst* mező) — minden változás a neveddel, időbélyeggel, mezőnként előtte/utána értékkel naplózódik.
+2. Nyisd meg: `Weekly → Command Brief → Edit (analyst)` (`/weekly/<hét>/command/edit`). Ha nem vagy bejelentkezve, a rendszer a `/login` oldalra visz: add meg a reviewer-tokenedet (lásd `docs/SECURITY.md`). A fejléc mutatja: *Signed in as …* — minden változás ezzel a **hitelesített** névvel, időbélyeggel, mezőnként előtte/utána értékkel naplózódik.
 3. Oldalanként (Page 1–5 fül) nézd át a blokkokat. Jobb oldalt élő előnézet — **pontosan ezt nyomtatja a PDF**.
 4. Szerkeszthető (publication copy): a szövegmezők. **Nem szerkeszthető** (zárt, szürke címke): forrás (S-xx), lineage, publikációs dátum, HU relevance, SIG, CONF, horizon, collection status, a forrásjegyzék.
 5. Lehetőségek: átírás, rövidítés, ↑/↓ átrendezés, *Hide* (elrejtés a kiadásból), *revert to generated*.
 6. **Save changes** → státusz **EDITING**, új revízió. Ha egy oldal nem fér ki, a fejlécben *„Page N: text does not fit”* figyelmeztetés jelenik meg — rövidíts.
 7. **Submit for approval** → **READY_FOR_APPROVAL**.
-8. A jóváhagyó (lehetőleg másik személy) a saját nevével: **Approve** → **APPROVED**. Approve után bármilyen tartalmi szerkesztés visszaviszi EDITING-be (a jóváhagyás érvényét veszti).
+8. A jóváhagyó (lehetőleg másik személy) a **saját tokenével bejelentkezve**: **Approve** → **APPROVED**. Approve után bármilyen tartalmi szerkesztés visszaviszi EDITING-be (a jóváhagyás érvényét veszti).
 9. **Release** → **RELEASED R-n**: verziózott, hash-sel rögzített pillanatkép (template-, módszertan- és HU-modell-verzióval). A nyilvános nézet ettől kezdve ezt mutatja.
 10. A Command Brief oldalon **Download PDF** (nyomtatás → *Mentés PDF-ként*, A4 fekvő): ez a **kanonikus termék** — 5 oldal. Word: **Download Word (.docx)** — szerkeszthető munkapéldány.
 
@@ -115,3 +115,5 @@ A pontos hosszkorlátok a template-ben vannak (`config/command_brief_presentatio
 | *„generated text changed”* jelzés | restatement történt: nézd át a szerkesztett mezőt az új generált szöveg alapján, majd újra Submit / Approve. |
 | *„Page N: text does not fit”* | rövidíts az adott oldalon (vagy rejts el egy alacsonyabb prioritású tételt). |
 | Approve gomb inaktív | előbb ments, vagy kezeld a „generated text changed” mezőket. |
+| *„Your session has ended — sign in again”* | a munkamenet 12 óra után lejár: jelentkezz be újra a `/login` oldalon; a nem mentett szerkesztés az oldalon marad. |
+| *„write access is not configured on this deployment”* (503) | a telepítésen nincs beállítva a reviewer-hitelesítés — `docs/SECURITY.md`. |

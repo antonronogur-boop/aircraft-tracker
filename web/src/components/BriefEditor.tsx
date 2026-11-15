@@ -57,9 +57,10 @@ export function BriefEditor({ initial }: { initial: EditorPayload }) {
   const [reverts, setReverts] = useState<string[]>([]);                 // fieldId
   const [vis, setVis] = useState<Record<string, boolean>>({});         // itemId -> hidden?
   const [orders, setOrders] = useState<Record<string, string[]>>({});  // block -> keys
-  const [actor, setActor] = useState("");
-  const [token, setToken] = useState("");
-  const [needToken, setNeedToken] = useState(false);
+  // RH-01: a nev a hitelesitett munkamenetbol jon (/api/auth/me), nem
+  // szabadon beirt szoveg. null = nincs bejelentkezve.
+  const [actor, setActor] = useState<string>("");
+  const [signedOut, setSignedOut] = useState(false);
   const [tab, setTab] = useState<number | "audit" | "releases">(1);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
@@ -67,10 +68,14 @@ export function BriefEditor({ initial }: { initial: EditorPayload }) {
   const previewRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    try { setActor(localStorage.getItem("cb_actor") ?? ""); } catch { /* private mode */ }
-    try { setToken(sessionStorage.getItem("cb_token") ?? ""); } catch { /* ignore */ }
+    fetch("/api/auth/me", { cache: "no-store" })
+      .then(async (r) => {
+        const j = await r.json().catch(() => null);   // always consume the body
+        if (r.ok && j?.name) { setActor(j.name); setSignedOut(false); } else setSignedOut(true);
+      })
+      .catch(() => setSignedOut(true));
   }, []);
-  useEffect(() => { try { localStorage.setItem("cb_actor", actor); } catch { /* ignore */ } }, [actor]);
+  const loginHref = () => `/login?next=${encodeURIComponent(typeof window === "undefined" ? "/weekly/command-brief/edit" : window.location.pathname)}`;
 
   const base = srv.brief;
   const draft = srv.draft;
@@ -129,16 +134,20 @@ export function BriefEditor({ initial }: { initial: EditorPayload }) {
   }, [shown]);
 
   const post = useCallback(async (ops: DraftOp[], okText: string) => {
-    if (!actor.trim()) { setMsg({ kind: "err", text: "Enter your name (analyst) first — every change is attributed." }); return; }
+    if (!actor.trim()) { setSignedOut(true); setMsg({ kind: "err", text: "Sign in first — every change is attributed to the signed-in reviewer." }); return; }
     setBusy(true); setMsg(null);
     try {
       const r = await fetch(`/api/command-brief/${encodeURIComponent(srv.week_label)}/draft`, {
         method: "POST",
-        headers: { "Content-Type": "application/json", ...(token ? { "x-brief-editor-token": token } : {}) },
-        body: JSON.stringify({ actor, expected_revision: srv.draft.revision, ops }),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ expected_revision: srv.draft.revision, ops }),
       });
       const j = await r.json();
-      if (r.status === 401) { setNeedToken(true); setMsg({ kind: "err", text: "Editor token required." }); return; }
+      if (r.status === 401 || r.status === 403 || r.status === 503) {
+        setSignedOut(true); setActor("");
+        setMsg({ kind: "err", text: r.status === 503 ? (j.error ?? "Writes are disabled on this deployment.") : "Your session has ended — sign in again. Unsaved edits stay on this page." });
+        return;
+      }
       if (!r.ok) { setMsg({ kind: "err", text: j.error ?? `save failed (${r.status})` }); return; }
       setSrv(j as EditorPayload);
       setEdits({}); setReverts([]); setVis({}); setOrders({});
@@ -146,7 +155,7 @@ export function BriefEditor({ initial }: { initial: EditorPayload }) {
     } catch (e) {
       setMsg({ kind: "err", text: String(e) });
     } finally { setBusy(false); }
-  }, [actor, token, srv]);
+  }, [actor, srv]);
 
   const status = draft.status as DraftStatus;
   const allowed = PRESENTATION.draft.transitions[status] ?? [];
@@ -276,16 +285,12 @@ export function BriefEditor({ initial }: { initial: EditorPayload }) {
           {draft.approval && <span className="text-emerald-300">approved by {draft.approval.by} · {draft.approval.at}</span>}
           {draft.releases.length > 0 && <span className="text-slate-400">last release R-{draft.releases.at(-1)!.release_no}</span>}
           <span className="text-slate-500">template v{srv.template_version}</span>
-          <label className="ml-auto flex items-center gap-1 text-slate-300">
-            Analyst
-            <input value={actor} onChange={(e) => setActor(e.target.value)} placeholder="your name"
-                   data-actor className="w-40 rounded border border-slate-600 bg-slate-900 px-1.5 py-0.5 text-slate-100" />
-          </label>
-          {needToken && (
-            <input value={token} type="password" placeholder="editor token"
-                   onChange={(e) => { setToken(e.target.value); try { sessionStorage.setItem("cb_token", e.target.value); } catch { /* ignore */ } }}
-                   className="w-32 rounded border border-slate-600 bg-slate-900 px-1.5 py-0.5" />
-          )}
+          <span className="ml-auto flex items-center gap-2 text-slate-300">
+            {actor
+              ? <>Signed in as <b data-actor className="text-slate-100">{actor}</b></>
+              : <span data-actor className="text-amber-300">{signedOut ? "not signed in" : "checking sign-in…"}</span>}
+            {signedOut && <a href={loginHref()} data-action="sign-in" className="rounded border border-sky-600 px-2 py-0.5 text-sky-100">Sign in</a>}
+          </span>
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <button type="button" disabled={!dirty || busy || !!previewError} data-action="save"

@@ -1,0 +1,156 @@
+# -*- coding: utf-8 -*-
+"""Reliability Hardening migraciok ellenorzese valodi PostgreSQL-en.
+
+Minden RH-migracio kulon, kis fajl (logikai egysegenkent). Erre mindegyikre:
+  A. STATIKUS: additiv es idempotens (nincs drop / delete / truncate /
+     rename / tipusvaltas / update); minden add column "if not exists";
+     szerepel a supabase/migrations.txt-ben; beirja magat a naploba.
+  B. FRISS adatbazis: a teljes sorrend ketszer egymas utan lefut.
+  C. MEGLEVO adatbazis: az RH elotti allapot + adat, majd az RH-migracio
+     ketszer — minden meglevo sor valtozatlan, az uj oszlopok NULL-ok.
+  D. NAPLO: ac_schema_migrations pontosan egy sort tart fajlonkent.
+
+Futtatas: python scripts/test_rh_migrations.py   (helyi postgres kell; ha
+nincs, az SQL-szintu resz kimarad es ezt kiirja)
+"""
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import test_migrations as T  # noqa: E402  (a meglevo PostgreSQL-segedek)
+
+ROOT = T.ROOT
+# fajl -> (uj oszlopok az ac_events-en, tipus)
+RH = {
+    "add_rh_review_audit.sql": {"reviewed_by": "text",
+                                "reviewed_at": "timestamp with time zone"},
+}
+check = T.check
+
+
+def static(name):
+    print("\nA. {} — additive, idempotent (static)".format(name))
+    raw = (ROOT / "supabase" / name).read_text(encoding="utf-8")
+    sql = T.strip_comments(raw).lower()
+    bad = re.findall(r"\b(drop|delete|truncate|rename|alter\s+column|"
+                     r"update\s+\w+\s+set)\b", sql)
+    check("no drop / delete / truncate / rename / type change / update",
+          not bad, ", ".join(bad))
+    adds = re.findall(r"add column (\w+ )?", sql)
+    check("every add column is 'if not exists'",
+          all(a.strip() == "if" for a in adds) and bool(adds))
+    check("every create table is 'if not exists'",
+          all(m == "if" for m in re.findall(r"create table (\w+)", sql)))
+    check("listed in supabase/migrations.txt (apply order)",
+          name in T.manifest())
+    check("records itself in ac_schema_migrations",
+          "'{}'".format(name) in sql and "on conflict" in sql)
+
+
+def sql_level():
+    if not T.PGBIN:
+        print("\n[skip] no local PostgreSQL — SQL-level checks skipped")
+        return
+    files = T.manifest()
+    print("\nB. Fresh database: full migration order, twice")
+    port, data = "5468", "/tmp/pg_rh_fresh"
+    T.start_pg(port, data)
+    try:
+        T.base_tables(port)
+        ok, err = T.apply(port, files)
+        check("fresh: all {} migrations apply".format(len(files)), ok, err)
+        ok, err = T.apply(port, files)
+        check("idempotent: second full run succeeds", ok, err)
+        for name, cols in RH.items():
+            for col, typ in cols.items():
+                _, got, _ = T.psql(port, "select data_type||'/'||is_nullable "
+                                         "from information_schema.columns "
+                                         "where table_name='ac_events' and "
+                                         "column_name='{}';".format(col))
+                check("ac_events.{} is {} and nullable".format(col, typ),
+                      got == typ + "/YES", got)
+            _, n, _ = T.psql(port, "select count(*) from ac_schema_migrations "
+                                   "where name='{}';".format(name))
+            check("ledger holds exactly one row for {}".format(name),
+                  n == "1", n)
+        _, pol, _ = T.psql(port, "select count(*) from pg_policies where "
+                                 "tablename='ac_schema_migrations' and "
+                                 "cmd='SELECT';")
+        check("ledger has exactly one read policy and no write policy",
+              pol == "1", pol)
+        _, wpol, _ = T.psql(port, "select count(*) from pg_policies where "
+                                  "tablename like 'ac\\_%' and cmd <> 'SELECT';")
+        check("no ac_ table has an INSERT / UPDATE / DELETE policy "
+              "(anon key cannot write)", wpol == "0", wpol)
+    finally:
+        T.stop_pg(data)
+
+    print("\nC. Existing database: data in place, then the RH migrations")
+    port, data = "5469", "/tmp/pg_rh_existing"
+    T.start_pg(port, data)
+    try:
+        T.base_tables(port)
+        ok, err = T.apply(port, [f for f in files if f not in RH])
+        check("existing: pre-RH migrations apply", ok, err)
+        seed = [
+            "insert into ac_countries(country_id,name,region) values "
+            "('pol','Poland','Eastern Europe'),('srb','Serbia','Balkans');",
+            "insert into ac_aircraft_types(type_id,name,category) values "
+            "('fa-50','KAI FA-50','fighter'),('rafale','Dassault Rafale',"
+            "'fighter');",
+            "insert into ac_sources(source_id,source_name) values "
+            "('ACS-0001','Defense News');",
+            "insert into ac_articles(article_id,source_id,title,url,"
+            "publish_date,dedupe_hash) values ('a1','ACS-0001','FA-50 duty',"
+            "'https://x/1','2026-10-03','h1');",
+            "insert into ac_events(article_id,event_type,country_id,type_id,"
+            "quantity,event_date,summary,review_status) values "
+            "('a1','delivery','pol','fa-50',12,'2026-10-02','FA-50 duty',"
+            "'approved'),('a1','delivery','srb','rafale',2,'2026-11-05',"
+            "'Rafale','pending'),('a1','order','pol','fa-50',36,"
+            "'2026-09-01','FA-50 order','rejected');",
+        ]
+        for q in seed:
+            ok, _, err = T.psql(port, q)
+            if not ok:
+                check("seed existing data", False, err[:200])
+                return
+        snap = ("select md5(string_agg(event_id::text||event_type||"
+                "coalesce(country_id,'')||coalesce(quantity::text,'')||"
+                "summary||review_status, ',' order by event_id)) from "
+                "ac_events;")
+        _, before, _ = T.psql(port, snap)
+        for name, cols in RH.items():
+            ok, err = T.apply(port, [name])
+            check("{} applies on an existing database".format(name), ok, err)
+            ok, err = T.apply(port, [name])
+            check("… and again (idempotent)", ok, err)
+            for col in cols:
+                _, nulls, _ = T.psql(port, "select count(*) from ac_events "
+                                           "where {} is not null;".format(col))
+                check("no back-fill: {} is NULL on every existing row".format(
+                    col), nulls == "0", nulls)
+            _, n, _ = T.psql(port, "select count(*) from ac_schema_migrations "
+                                   "where name='{}';".format(name))
+            check("ledger: one row after two runs", n == "1", n)
+        _, after, _ = T.psql(port, snap)
+        _, cnt, _ = T.psql(port, "select count(*) from ac_events;")
+        check("existing rows unchanged (count 3, content checksum)",
+              before == after and bool(before) and cnt == "3", cnt)
+        ok, _, err = T.psql(port, "update ac_events set reviewed_by='Test "
+                                  "Reviewer', reviewed_at=now() where "
+                                  "summary='Rafale';")
+        check("the review audit columns are writable by the service role",
+              ok, err[:120])
+    finally:
+        T.stop_pg(data)
+
+
+if __name__ == "__main__":
+    for f in RH:
+        static(f)
+    sql_level()
+    print("\n{}".format("FAIL: " + "; ".join(T.FAILS) if T.FAILS
+                        else "PASS — RH migrations"))
+    sys.exit(1 if T.FAILS else 0)

@@ -1,13 +1,16 @@
 // /api/command-brief/<week|latest>/draft — a publikacios reteg (draft).
 //
 // GET  -> generalt brief + draft allapot (stale mezok, jovahagyas ervenye)
-// POST -> { actor, expected_revision, ops: DraftOp[] }
+// POST -> { expected_revision, ops: DraftOp[] } — hitelesitett reviewer kell
+//         (RH-01); az audit-naplo "actor" mezoje a HITELESITETT nev, nem a
+//         keresben kuldott szabad szoveg.
 //
 // Csak a presentation schema "copy" mezoi modosithatok; minden mas
 // (forras, lineage, HU, SIG, CONF, datumok, esemeny, ertekeles) kontrollalt
 // — a keres 400-at kap. Az elemzoi reteget ez a vegpont nem irja.
 import { NextRequest } from "next/server";
-import { loadDraftRow, saveDraft, sha256, editorAuthorized } from "@/lib/draftStore";
+import { loadDraftRow, saveDraft, sha256 } from "@/lib/draftStore";
+import { authenticate } from "@/lib/auth";
 import { applyOps, draftState, normalizeBrief, DraftError, type DraftOp } from "@/lib/briefDraft";
 import type { CommandBriefV2 } from "@/lib/briefTypes";
 import { TEMPLATE_VERSION } from "@/lib/presentation";
@@ -40,9 +43,13 @@ export async function GET(_req: Request, { params }: { params: { week: string } 
 }
 
 export async function POST(req: NextRequest, { params }: { params: { week: string } }) {
-  if (!editorAuthorized(req)) return Response.json({ error: "editor token required" }, { status: 401 });
+  // Authentication FIRST — before input, the report or any database call.
+  const who = await authenticate(req);
+  if (!who.ok) {
+    return Response.json({ error: who.error }, { status: who.status, headers: { "Cache-Control": "no-store" } });
+  }
   const inp = (await req.json().catch(() => null)) as
-    { actor?: string; expected_revision?: number; ops?: DraftOp[] } | null;
+    { expected_revision?: number; ops?: DraftOp[] } | null;
   if (!inp || !Array.isArray(inp.ops) || !inp.ops.length || inp.ops.length > 200) {
     return Response.json({ error: "bad request: ops[] required" }, { status: 400 });
   }
@@ -56,7 +63,7 @@ export async function POST(req: NextRequest, { params }: { params: { week: strin
   }
   let next;
   try {
-    next = applyOps(state, x.brief, inp.ops, inp.actor ?? "", now, sha256);
+    next = applyOps(state, x.brief, inp.ops, who.name, now, sha256);
   } catch (e) {
     if (e instanceof DraftError) return Response.json({ error: e.message }, { status: 400 });
     throw e;

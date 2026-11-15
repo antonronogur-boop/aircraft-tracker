@@ -52,6 +52,40 @@ async function viewChecks(page, label) {
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1500, height: 1000 } });
   const api = page.request;
+  // RH-01: reviewer-azonositas. A nev a munkamenetbol jon, nem beirt szoveg.
+  const TOKENS = { "Analyst A": process.env.E2E_TOKEN_A, "Duty Officer": process.env.E2E_TOKEN_B };
+  const signIn = async (name) => {
+    const r = await api.post(`${BASE}/api/auth/login`, { data: { token: TOKENS[name] } });
+    if (r.status() !== 200 || (await r.json()).name !== name) throw new Error(`sign-in as ${name} failed (${r.status()})`);
+  };
+  const signOut = async () => { await api.post(`${BASE}/api/auth/logout`); };
+
+  // ---------------------------------------- 0. anonymous write is refused --
+  console.log("Anonymous access (RH-01)");
+  {
+    const anon = await browser.newContext();
+    const a = anon.request;
+    const d0 = await (await a.get(`${BASE}/api/command-brief/${WEEK}/draft`)).json();
+    ok("anonymous GET of the draft state stays public (200)", d0.draft && typeof d0.draft.revision === "number");
+    const w1 = await a.post(`${BASE}/api/command-brief/${WEEK}/draft`, { data: { actor: "Mallory", expected_revision: d0.draft.revision, ops: [{ type: "status", to: "READY_FOR_APPROVAL" }] } });
+    ok("anonymous POST to the draft API → 401", w1.status() === 401, String(w1.status()));
+    const w2 = await a.post(`${BASE}/api/command-brief/${WEEK}/draft`, { headers: { "x-brief-editor-token": "anything" }, data: { ops: [{ type: "status", to: "READY_FOR_APPROVAL" }] } });
+    ok("the retired editor-token header no longer opens the draft API → 401", w2.status() === 401, String(w2.status()));
+    const w3 = await a.post(`${BASE}/api/admin/review`, { data: { event_id: 1, action: "approve" } });
+    ok("anonymous POST to the review API → 401", w3.status() === 401, String(w3.status()));
+    const w4 = await a.post(`${BASE}/api/auth/login`, { data: { token: "0".repeat(64) } });
+    ok("sign-in with a wrong token → 401, no session", w4.status() === 401 && !(await anon.cookies()).some((c) => c.name === "at_session"));
+    const d1 = await (await a.get(`${BASE}/api/command-brief/${WEEK}/draft`)).json();
+    ok("refused requests changed nothing (same draft revision, same status)", d1.draft.revision === d0.draft.revision && d1.draft.status === d0.draft.status);
+    const ap = await anon.newPage();
+    await ap.goto(`${BASE}/weekly/${WEEK}/command/edit`, { waitUntil: "networkidle" });
+    ok("anonymous visit to the editor is redirected to /login", new URL(ap.url()).pathname === "/login" && ap.url().includes(encodeURIComponent(`/weekly/${WEEK}/command/edit`)));
+    await ap.goto(`${BASE}/admin/review`, { waitUntil: "networkidle" });
+    ok("anonymous visit to the review queue is redirected to /login", new URL(ap.url()).pathname === "/login");
+    await ap.goto(`${BASE}/weekly/${WEEK}/command`, { waitUntil: "networkidle" });
+    ok("anonymous visit to the public Command Brief still works", new URL(ap.url()).pathname === `/weekly/${WEEK}/command` && (await ap.$$(".cb-page")).length === 5);
+    await anon.close();
+  }
 
   // ------------------------------------------------ 1. generated view --
   console.log(`Generated view /weekly/${WEEK}/command`);
@@ -120,7 +154,16 @@ async function viewChecks(page, label) {
 
   // ----------------------------------------------- 3. structured editor --
   console.log("Structured editor");
-  await page.goto(`${BASE}/weekly/${WEEK}/command/edit`, { waitUntil: "networkidle" });
+  // Bejelentkezes a valodi urlapon (a token HttpOnly munkamenet-sutire cserelodik).
+  await page.goto(`${BASE}/login?next=${encodeURIComponent(`/weekly/${WEEK}/command/edit`)}`, { waitUntil: "networkidle" });
+  await page.fill("[data-login-token]", TOKENS["Analyst A"]);
+  await page.click("[data-action=sign-in]");
+  await page.waitForURL(`**/weekly/${WEEK}/command/edit`);
+  await page.waitForLoadState("networkidle");
+  ok("sign-in form → session → back to the editor", new URL(page.url()).pathname === `/weekly/${WEEK}/command/edit`);
+  const ck = (await page.context().cookies()).find((c) => c.name === "at_session");
+  ok("session cookie is HttpOnly and SameSite=Strict", !!ck && ck.httpOnly === true && ck.sameSite === "Strict");
+  ok("the token is not kept in browser storage", await page.evaluate((t) => !JSON.stringify({ ...localStorage, ...sessionStorage }).includes(t), TOKENS["Analyst A"]));
   ok("editor opens with status GENERATED", (await page.getAttribute("[data-draft-status]", "data-draft-status")) === "GENERATED");
   const blocks = await page.$$eval("[data-editor-block]", (e) => e.map((x) => x.getAttribute("data-editor-block")));
   ok("page 1 blocks: bottom line, primary KJ, secondary watch, map caption",
@@ -155,7 +198,8 @@ async function viewChecks(page, label) {
   await page.fill(`textarea[data-field="${fid}"]`, NEW_TEXT);
   await page.waitForTimeout(300);
   ok("live preview shows the edited text", (await page.$eval(".cb-preview", (e) => e.innerText)).includes(NEW_TEXT.slice(0, 60)));
-  await page.fill("[data-actor]", "Analyst A");
+  await page.waitForFunction(() => document.querySelector("[data-actor]")?.textContent === "Analyst A");
+  ok("editor shows the signed-in reviewer (not a free-text name)", (await page.$$("input[data-actor]")).length === 0);
   await page.click("[data-action=save]");
   await page.waitForSelector("[data-editor-msg=ok]");
   ok("save → EDITING", (await page.getAttribute("[data-draft-status]", "data-draft-status")) === "EDITING");
@@ -182,7 +226,11 @@ async function viewChecks(page, label) {
   await page.click("[data-action=submit]");
   await page.waitForFunction(() => document.querySelector("[data-draft-status]")?.getAttribute("data-draft-status") === "READY_FOR_APPROVAL");
   ok("submit → READY_FOR_APPROVAL", true);
-  await page.fill("[data-actor]", "Duty Officer");
+  // A jovahagyo masik szemely: sajat tokennel jelentkezik be.
+  await signOut(); await signIn("Duty Officer");
+  await page.reload({ waitUntil: "networkidle" });
+  await page.waitForFunction(() => document.querySelector("[data-actor]")?.textContent === "Duty Officer");
+  ok("second reviewer signed in for approval", true);
   await page.click("[data-action=approve]");
   await page.waitForFunction(() => document.querySelector("[data-draft-status]")?.getAttribute("data-draft-status") === "APPROVED");
   ok("approve → APPROVED", true);
@@ -226,7 +274,10 @@ async function viewChecks(page, label) {
   const after = await api.post(`${BASE}/api/command-brief/${WEEK}/draft`, { data: {
     actor: "Analyst A", expected_revision: st3.draft.revision,
     ops: [{ type: "set", block: "bottom_line", key: "#0", field: "text", value: "A post-release working sentence." }] } });
-  ok("edit after release → EDITING, release kept", after.status() === 200 && (await after.json()).draft.releases.length === 1);
+  const afterJ = await after.json();
+  ok("edit after release → EDITING, release kept", after.status() === 200 && afterJ.draft.releases.length === 1);
+  ok("a spoofed actor field is ignored — the audit carries the signed-in reviewer",
+     afterJ.draft.audit.at(-1).actor === "Duty Officer" && !afterJ.draft.audit.some((x) => x.actor === "x" || x.actor === "Mallory"));
   await page.goto(`${BASE}/weekly/${WEEK}/command`, { waitUntil: "networkidle" });
   ok("public view still shows R-1 and flags the newer draft",
      (await page.$eval("[data-brief-view]", (e) => e.getAttribute("data-brief-view"))) === "release" &&

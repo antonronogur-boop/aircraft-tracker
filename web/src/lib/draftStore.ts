@@ -108,10 +108,6 @@ export async function saveDraft(stored: StoredRow, next: BriefDraft): Promise<Sa
   return { ok: true };
 }
 
-/** Opcionalis vedelem: ha BRIEF_EDITOR_TOKEN be van allitva, az iro
- *  kereseknek x-brief-editor-token fejlecben meg kell adniuk. */
-export function editorAuthorized(req: Request): boolean {
-  const tok = process.env.BRIEF_EDITOR_TOKEN;
-  if (!tok) return true;
-  return req.headers.get("x-brief-editor-token") === tok;
-}
+// RH-01: az irasi jogosultsagot a lib/auth.ts authenticate() donti el
+// (fail closed). A korabbi, beallitas nelkul mindent ateresztő
+// editorAuthorized() megszunt.
