@@ -44,8 +44,7 @@ def main():
     rng.shuffle(rel); rng.shuffle(irr)
     rel, irr = rel[:half], irr[:half]
 
-    import anthropic
-    client = usage.wrap(anthropic.Anthropic())
+    client = usage.client()  # RH-06
     gate = load_gate()
 
     killed = [a for a in rel if gate(client, a) is False]
@@ -62,6 +61,16 @@ def main():
         for a in killed[:25]:
             print("   - " + (a.get("title") or "")[:100].replace("\n", " "))
     usage.report("A VALIDACIO SAJAT KOLTSEGE")
+    # RH-06: a validacio koltsege is a futasnaploba kerul.
+    run = db.start_run("ac_validate_relevance_gate")
+    if run:
+        db.finish_run(run, "success", items_processed=len(rel) + len(irr),
+                      details={"usage": usage.summary(),
+                               "killed": len(killed), "caught": caught})
+    else:
+        print("  [warn] usage not booked in pipeline_runs (apply supabase/"
+              "add_rh_observability.sql); saved to {}".format(
+                  usage.save_local("ac_validate_relevance_gate")))
     return 0
 
 

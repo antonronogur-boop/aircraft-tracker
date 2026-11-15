@@ -13,6 +13,7 @@ Kimenet: kepernyo + data/ops_status_<UTC>.json (a teljes, gepi valtozat).
      es regiok.
   D. Archivum: ac_reports hetek, Command Brief, draft-statusz, kiadas.
   E. Migraciok: ac_events.triage oszlop megvan-e.
+  G. AI-koltseg az elmult 7 napban (scripts/cost_report.py, RH-06).
   F. GAP-orszagok hivatalos jeloltjei: van-e RSS/Atom, elerheto-e az oldal
      (stabil page-polling jelolt), vagy elerhetetlen.
 Csak stdlib + a meglevo scripts/ modulok (feedparser / anthropic nem kell).
@@ -218,6 +219,21 @@ def main():
         OUT["triage_column"] = False
     print("\nE. ac_events.triage column: {}".format("present" if OUT["triage_column"] else
                                                    "NOT present (add_review_triage.sql not applied; triage step skips)"))
+
+    # ---------------- G. AI-koltseg (RH-06) ----------------
+    try:
+        import cost_report
+        c7 = cost_report.summarise(days=7)
+        print("\nG. AI COST last 7 days ({} → {} UTC): ${:.4f} · {} API call(s) · by product {}".format(
+            c7["since"], c7["until"], c7["total"]["usd"], c7["total"]["calls"],
+            json.dumps(c7["by_product"])))
+        if c7["unmeasured_runs"]:
+            print("  unmeasured model-calling runs: {}".format(c7["unmeasured_runs"]))
+        for f in c7["flags"]:
+            print("  flag: " + f)
+        OUT["ai_cost_7d"] = c7
+    except Exception as exc:  # noqa: BLE001
+        print("\nG. AI COST: unavailable ({})".format(str(exc)[:120]))
 
     out = ROOT / "data" / "ops_status_{}.json".format(NOW.strftime("%Y%m%dT%H%M%SZ"))
     out.write_text(json.dumps(OUT, ensure_ascii=False, indent=1, default=str), encoding="utf-8")

@@ -1465,6 +1465,12 @@ RULES:
   Never cut a sentence; never end with an ellipsis."""
 
 
+def _register_synthesis_purpose():
+    """RH-06: a Command Brief szintezis-hivasanak koltseg-cimkeje."""
+    import ac_intel  # lusta import (korkoros import elkerulese)
+    ac_intel.register_purpose(SYNTHESIS_PROMPT, "command_brief_synthesis")
+
+
 def _numbers(text):
     return set(re.findall(r"\d+(?:[.,]\d+)?", text or ""))
 
@@ -1583,6 +1589,7 @@ def synthesize(client, brief, payload, devs, countries_by_id):
         "over_budget_fields": over,
     }
     try:
+        _register_synthesis_purpose()
         out = ac_intel._call(client, SYNTHESIS_PROMPT, req, 4000)
     except Exception as exc:  # noqa: BLE001
         print("  [warn] executive synthesis unavailable: {}".format(

@@ -34,6 +34,7 @@ import ac_hungary  # noqa: E402
 import ac_command_brief  # noqa: E402
 import coverage_audit  # noqa: E402
 import ac_articles  # noqa: E402
+import usage_tracker as usage  # noqa: E402  (RH-06)
 import ac_brief_draft  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -88,13 +89,24 @@ def main():
     payload["coverage"] = cov
     client = None
     if "--synthesis" in args:
-        import anthropic
-        client = anthropic.Anthropic()
+        client = usage.client()  # RH-06: minden hivas elszamolva
     brief = ac_command_brief.build_command_brief(
         payload, countries, coverage=cov, cfg=hu_cfg, client=client,
         events_by_id={e["event_id"]: e for e in events},
         articles_by_id=articles, sources_by_id=sources_by_id)
     payload["command_brief"] = brief
+    if client is not None:
+        # RH-06: a kezi szintezis-futas koltsege is a futasnaploba kerul.
+        usage.report("BACKFILL — COMMAND BRIEF SZINTEZIS")
+        run = db.start_run("ac_backfill_command_brief") if write else None
+        if run:
+            db.finish_run(run, "success", items_processed=1,
+                          details={"usage": usage.summary(), "week": week})
+        else:
+            print("  [info] usage saved to {} (not booked in pipeline_runs{})".format(
+                usage.save_local("ac_backfill_command_brief"),
+                ": dry run" if not write else
+                " — apply supabase/add_rh_observability.sql"))
 
     out = ROOT / "data" / "command_brief_{}.json".format(week)
     out.write_text(json.dumps(brief, ensure_ascii=False, indent=1,

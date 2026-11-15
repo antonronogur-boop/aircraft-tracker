@@ -12,3 +12,4 @@ add_review_triage.sql
 # Reliability Hardening (2026-11) — one small file per logical unit; each records
 # itself in ac_schema_migrations.
 add_rh_review_audit.sql
+add_rh_observability.sql

@@ -44,6 +44,9 @@ Elvárt: csak `SELECT` sorok.
 | `triage_events.py` | `ac_events.triage` | `aircraft_sync.yml` |
 | `generate_weekly_report.py` | `ac_reports`, `ac_report_metrics`, `pipeline_runs` | `weekly_digest.yml` |
 | `apply_source_policy.py` | `ac_sources.enabled` | `source_policy.yml` |
+| `validate_relevance_gate.py` | `pipeline_runs` (`ac_validate_relevance_gate`, csak költségnapló) | `source_policy.yml` |
+| `backup_export.py` | semmit — csak olvas (GET); titkosított fájlt ír a runnerre | `backup.yml` |
+| `restore_check.py` | csak egy helyi, eldobható PostgreSQL-be ír; élesre nem csatlakozhat | `backup.yml` |
 | `backfill_command_brief.py`, `dedupe_events.py`, `add_sources.py`, `reconcile_programmes.py`, `fix_fleet_baseline.py`, `import_*` | jelentés, események, források, programok, flotta | csak kézi futtatás |
 
 Ezek kívülről nem hívhatók; a védelem a titok birtoklása.
@@ -55,3 +58,4 @@ Ezek kívülről nem hívhatók; a védelem a titok birtoklása.
 | `SUPABASE_SERVICE_ROLE_KEY` | Vercel (Production), GitHub Actions secrets, helyi `web/.env.local` |
 | `AT_REVIEWERS`, `AT_SESSION_SECRET` | Vercel (Production) |
 | `ANTHROPIC_API_KEY`, `TELEGRAM_*` | GitHub Actions secrets |
+| `BACKUP_PASSPHRASE` | GitHub Actions secret (csak a `backup.yml` kapja meg) és a jelszókezelő |

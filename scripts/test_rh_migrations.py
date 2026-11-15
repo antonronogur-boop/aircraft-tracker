@@ -25,6 +25,13 @@ ROOT = T.ROOT
 RH = {
     "add_rh_review_audit.sql": {"reviewed_by": "text",
                                 "reviewed_at": "timestamp with time zone"},
+    "add_rh_observability.sql": {},
+}
+# Az egyetlen engedelyezett "drop": a megosztott pipeline_runs whitelist-
+# CHECK ujraepitese (CHECK nem modosithato helyben; ugyanaz a minta, mint az
+# add_programme_layer.sql 7. pontjaban). Az engedelyezett halmaz csak bovul.
+ALLOWED_DROP = {
+    "add_rh_observability.sql": ["drop constraint if exists pipeline_runs_script_name_check"],
 }
 check = T.check
 
@@ -33,13 +40,15 @@ def static(name):
     print("\nA. {} — additive, idempotent (static)".format(name))
     raw = (ROOT / "supabase" / name).read_text(encoding="utf-8")
     sql = T.strip_comments(raw).lower()
+    for ok_stmt in ALLOWED_DROP.get(name, []):
+        sql = sql.replace(ok_stmt, "")
     bad = re.findall(r"\b(drop|delete|truncate|rename|alter\s+column|"
                      r"update\s+\w+\s+set)\b", sql)
     check("no drop / delete / truncate / rename / type change / update",
           not bad, ", ".join(bad))
     adds = re.findall(r"add column (\w+ )?", sql)
     check("every add column is 'if not exists'",
-          all(a.strip() == "if" for a in adds) and bool(adds))
+          all(a.strip() == "if" for a in adds) and (bool(adds) or not RH[name]))
     check("every create table is 'if not exists'",
           all(m == "if" for m in re.findall(r"create table (\w+)", sql)))
     check("listed in supabase/migrations.txt (apply order)",
@@ -147,10 +156,59 @@ def sql_level():
         T.stop_pg(data)
 
 
+def observability():
+    """add_rh_observability.sql: a megosztott pipeline_runs CHECK bovitese."""
+    if not T.PGBIN:
+        return
+    print("\nD. add_rh_observability.sql — shared pipeline_runs CHECK only grows")
+    port, data = "5471", "/tmp/pg_rh_obs"
+    T.start_pg(port, data)
+    try:
+        T.base_tables(port)
+        ok, err = T.apply(port, [f for f in T.manifest() if f != "add_rh_observability.sql"])
+        check("pre-RH-06 migrations apply", ok, err)
+        # A megosztott tabla: mas projektek nevei + egy mar kibovitett CHECK.
+        T.psql(port, "insert into pipeline_runs(script_name,status) values "
+                     "('collect_rss','success'),('ac_process_articles','success'),"
+                     "('bm_weekly_digest','success');")
+        T.psql(port, "alter table pipeline_runs drop constraint if exists pipeline_runs_script_name_check; "
+                     "insert into pipeline_runs(script_name,status) values ('zz_other_project','success'); "
+                     "alter table pipeline_runs add constraint pipeline_runs_script_name_check "
+                     "check (script_name in ('collect_rss','ac_process_articles','bm_weekly_digest',"
+                     "'zz_other_project','zz_allowed_but_unused'));")
+        _, before, _ = T.psql(port, "select md5(string_agg(run_id::text||script_name||status, ',' order by run_id)) from pipeline_runs;")
+        ok, _, err = T.psql(port, "insert into pipeline_runs(script_name,status) values ('ac_validate_relevance_gate','running');")
+        check("before: the new run name is rejected by the CHECK", not ok)
+        for i in (1, 2):
+            ok, err = T.apply(port, ["add_rh_observability.sql"])
+            check("migration applies (run {})".format(i), ok, err)
+        for name in ("ac_validate_relevance_gate", "ac_backfill_command_brief", "collect_rss",
+                     "bm_weekly_digest", "zz_other_project", "zz_allowed_but_unused", "ac_weekly_report"):
+            ok, _, err = T.psql(port, "begin; insert into pipeline_runs(script_name,status) values ('{}','x'); rollback;".format(name))
+            check("after: '{}' allowed".format(name), ok, err[:100])
+        ok, _, _ = T.psql(port, "begin; insert into pipeline_runs(script_name,status) values ('not_a_known_name','x'); rollback;")
+        check("after: an unknown name is still rejected (constraint kept)", not ok)
+        _, after, _ = T.psql(port, "select md5(string_agg(run_id::text||script_name||status, ',' order by run_id)) from pipeline_runs;")
+        check("existing pipeline_runs rows unchanged", before == after and bool(before))
+        _, n, _ = T.psql(port, "select count(*) from ac_schema_migrations where name='add_rh_observability.sql';")
+        check("ledger: one row", n == "1", n)
+    finally:
+        T.stop_pg(data)
+    port, data = "5472", "/tmp/pg_rh_obs2"
+    T.start_pg(port, data)
+    try:
+        T.psql(port, "create table pipeline_runs (run_id bigint primary key, script_name text, status text);")
+        ok, err = T.apply(port, T.manifest())
+        check("empty pipeline_runs (as in a disposable restore DB): all migrations apply", ok, err)
+    finally:
+        T.stop_pg(data)
+
+
 if __name__ == "__main__":
     for f in RH:
         static(f)
     sql_level()
+    observability()
     print("\n{}".format("FAIL: " + "; ".join(T.FAILS) if T.FAILS
                         else "PASS — RH migrations"))
     sys.exit(1 if T.FAILS else 0)

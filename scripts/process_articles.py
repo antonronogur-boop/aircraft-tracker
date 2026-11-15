@@ -262,33 +262,35 @@ def call_claude(client, article):
         article.get("title", ""), article.get("url", ""), body)
 
     last_err = None
-    for attempt in range(3):
-        try:
-            msg = client.messages.create(
-                model=MODEL, max_tokens=3000, system=_cached(PROMPT),
-                messages=[{"role": "user", "content": content}])
-            break
-        except Exception as e:  # noqa: BLE001
-            last_err = e
-            err_name = type(e).__name__
-            # 2026-10-03: ELFOGYOTT KREDIT -> a futas AZONNAL megall. Enelkul a
-            # ciklus minden tovabbi cikket 'failed'-re tett volna (api_error), es azok
-            # kiestek volna a feldolgozasbol. Igy a cikkek 'raw'-ban maradnak, es a
-            # kovetkezo futas — a feltoltes utan — ott folytatja.
-            if "credit balance is too low" in str(e).lower():
-                raise RuntimeError("ANTHROPIC KREDIT ELFOGYOTT — a futas leall, a cikkek 'raw' allapotban maradnak. "
-                                 "Toltsd fel: Console -> Plans & Billing.")
-            print("  [WARN] Anthropic API error ({}/3): {}: {}".format(
-                attempt + 1, err_name, str(e)[:300]))
-            transient = err_name in ("RateLimitError", "InternalServerError",
-                                     "OverloadedError", "APIConnectionError",
-                                     "APITimeoutError", "APIStatusError")
-            if not transient or attempt == 2:
-                return None, "api_error"
-            time.sleep(20 * (attempt + 1))
-    else:
-        print("  [WARN] API error (final): {}".format(last_err))
-        return None, "api_error"
+    # RH-06: egy LOGIKAI hivas; minden kiserlet kulon konyvelesi sor.
+    with usage.call_group("extract"):
+        for attempt in range(3):
+            try:
+                msg = client.messages.create(
+                    model=MODEL, max_tokens=3000, system=_cached(PROMPT),
+                    messages=[{"role": "user", "content": content}])
+                break
+            except Exception as e:  # noqa: BLE001
+                last_err = e
+                err_name = type(e).__name__
+                # 2026-10-03: ELFOGYOTT KREDIT -> a futas AZONNAL megall. Enelkul a
+                # ciklus minden tovabbi cikket 'failed'-re tett volna (api_error), es azok
+                # kiestek volna a feldolgozasbol. Igy a cikkek 'raw'-ban maradnak, es a
+                # kovetkezo futas — a feltoltes utan — ott folytatja.
+                if "credit balance is too low" in str(e).lower():
+                    raise RuntimeError("ANTHROPIC KREDIT ELFOGYOTT — a futas leall, a cikkek 'raw' allapotban maradnak. "
+                                     "Toltsd fel: Console -> Plans & Billing.")
+                print("  [WARN] Anthropic API error ({}/3): {}: {}".format(
+                    attempt + 1, err_name, str(e)[:300]))
+                transient = err_name in ("RateLimitError", "InternalServerError",
+                                         "OverloadedError", "APIConnectionError",
+                                         "APITimeoutError", "APIStatusError")
+                if not transient or attempt == 2:
+                    return None, "api_error"
+                time.sleep(20 * (attempt + 1))
+        else:
+            print("  [WARN] API error (final): {}".format(last_err))
+            return None, "api_error"
 
     raw = "".join(b.text for b in msg.content if b.type == "text").strip()
     if not raw:
@@ -439,9 +441,10 @@ def cheap_relevance_gate(client, article):
     text = "HEADLINE: {}\nSUMMARY: {}".format(
         article.get("title") or "", (article.get("short_summary") or "")[:600])
     try:
-        msg = client.messages.create(
-            model=GATE_MODEL, max_tokens=5, system=GATE_PROMPT,
-            messages=[{"role": "user", "content": text}])
+        with usage.call_group("gate"):
+            msg = client.messages.create(
+                model=GATE_MODEL, max_tokens=5, system=GATE_PROMPT,
+                messages=[{"role": "user", "content": text}])
         raw = "".join(b.text for b in msg.content if b.type == "text").strip().upper()
     except Exception as e:  # noqa: BLE001
         print("  [WARN] relevance gate error ({}), article passes".format(type(e).__name__))
@@ -479,7 +482,7 @@ def main():
     run = db.start_run("ac_process_articles")
     processed = 0
     try:
-        client = usage.wrap(anthropic.Anthropic())
+        client = usage.client()
         type_idx, country_idx, family_idx = build_indexes()
         soft_keys = load_recent_soft_keys()
         # A meglevo programok betoltese, hogy az uj esemeny a MEGLEVO

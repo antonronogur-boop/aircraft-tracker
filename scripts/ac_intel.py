@@ -34,6 +34,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ac_match  # noqa: E402
 import ac_programmes as acprog  # noqa: E402
+import usage_tracker as usage  # noqa: E402  (RH-06 koltseg-elszamolas)
 
 MODEL = os.environ.get("AC_ASSESSMENT_MODEL", "claude-sonnet-4-6")
 
@@ -924,7 +925,27 @@ def _json_from(raw):
         raise
 
 
+# RH-06: minden modellhivas cel-cimket kap a koltseg-elszamolashoz. A cimket a
+# system prompt azonositja, igy a hivasi helyek (es a tesztek _call-csereje)
+# valtozatlanok maradnak. Uj prompt -> register_purpose(), kulonben a hivas
+# "unlabelled" lesz, es a scripts/test_usage_tracker.py elbukik.
+_PURPOSE_BY_PROMPT = {}
+
+
+def register_purpose(prompt, purpose_name):
+    _PURPOSE_BY_PROMPT[prompt] = purpose_name
+
+
+def purpose_of(system):
+    return _PURPOSE_BY_PROMPT.get(system, "unlabelled")
+
+
 def _call(client, system, payload, max_tokens):
+    with usage.call_group(purpose_of(system)):
+        return _call_attempts(client, system, payload, max_tokens)
+
+
+def _call_attempts(client, system, payload, max_tokens):
     for attempt in range(3):
         try:
             tokens = min(max_tokens * (2 ** attempt), 32000)
@@ -2937,3 +2958,10 @@ def mark_unresolved(before, after):
                 i["check"].startswith(p) for p in REWRITABLE):
             i["check"] += " — unresolved after rewrite; analyst review required"
     return after
+
+
+# RH-06: a heti jelentes modellhivasainak cimkei (koltseg-elszamolas).
+register_purpose(DEV_PROMPT, "weekly_developments")
+register_purpose(KJ_PROMPT, "weekly_key_judgements")
+register_purpose(REWRITE_PROMPT, "weekly_rewrite")
+register_purpose(BOTTOM_LINE_PROMPT, "weekly_bottom_line")

@@ -85,6 +85,18 @@ def build_digest():
     if pending:
         lines.append("")
         lines.append("⏳ {} events awaiting review".format(pending))
+    # RH-06: az elmult 7 nap AI-koltsege (megfigyeles, nem jelentes-tartalom).
+    try:
+        import cost_report
+        c7 = cost_report.summarise(days=7)
+        bp = c7["by_product"]
+        lines.append("")
+        lines.append("💲 AI cost 7d: ${:.2f} (report ${:.2f} · brief ${:.2f} · daily ${:.2f}){}".format(
+            c7["total"]["usd"], bp.get("weekly_report", 0.0), bp.get("command_brief", 0.0),
+            bp.get("daily_processing", 0.0),
+            " · {} unmeasured run(s)".format(c7["unmeasured_runs"]) if c7["unmeasured_runs"] else ""))
+    except Exception as exc:  # noqa: BLE001
+        print("[info] AI cost line skipped: {}".format(str(exc)[:120]))
     lines.append("")
     lines.append("Full report: your site /weekly")
     return "\n".join(lines)

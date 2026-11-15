@@ -59,6 +59,7 @@ import ac_hungary  # noqa: E402
 import ac_command_brief  # noqa: E402
 import ac_articles  # noqa: E402
 import ac_brief_draft  # noqa: E402
+import usage_tracker as usage  # noqa: E402  (RH-06)
 import coverage_audit  # noqa: E402
 
 DAY = timedelta(days=1)
@@ -458,8 +459,9 @@ def main(dry_run=False, restate_reason=None):
             },
         }
 
-        import anthropic  # csak a modellhivasokhoz (lazy)
-        client = anthropic.Anthropic()
+        # RH-06: merest vegzo kliens — a heti jelentes es a Command Brief
+        # minden modellhivasa (stream, retry) cel szerint elszamolva.
+        client = usage.client()
 
         # ---------------- elemzoi retegek ----------------
         developments, background = [], []
@@ -736,10 +738,13 @@ def main(dry_run=False, restate_reason=None):
               "{} judgement(s), {} self-check issue(s)).".format(
                   week_label, len(this_week), len(developments),
                   len(payload["key_judgements"]), len(self_checks)))
-        db.finish_run(run, "success", items_processed=len(this_week))
+        usage.report("HETI JELENTES + COMMAND BRIEF — MODELLHIVASOK")
+        db.finish_run(run, "success", items_processed=len(this_week),
+                      details={"usage": usage.summary()})
     except Exception as e:  # noqa: BLE001
         if run is not None:
-            db.finish_run(run, "error", error_message=str(e))
+            db.finish_run(run, "error", error_message=str(e),
+                          details={"usage": usage.summary()})
         raise
 
 
