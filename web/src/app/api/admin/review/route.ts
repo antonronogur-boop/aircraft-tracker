@@ -1,28 +1,32 @@
 import { NextRequest, NextResponse } from "next/server";
 import { authenticate } from "@/lib/auth";
+import { decideApply, type ApplyEvent } from "@/lib/fleetApply";
 
-// Approve / reject an extracted event, optionally applying it to the
-// fleet baseline (action "approve_apply"). Uses the service_role key —
-// server-side only, never exposed to the browser.
+// Review decisions and the (separate) ORBAT apply step. Uses the service_role
+// key — server-side only, never exposed to the browser.
 //
 // RH-01: an authenticated reviewer is REQUIRED (fail closed: 503 when the
 // deployment has no reviewer configuration, 401 without a valid session or
 // token). The decision is stored TOGETHER with the reviewer's name and the
 // time (ac_events.reviewed_by / reviewed_at — supabase/add_rh_review_audit.sql);
 // if the audit trail cannot be written, the decision is not written either.
+//
+// RH S1 (2026-11): APPROVE AND APPLY ARE SEPARATE.
+//   approve / reject  — change ac_events only. Never touch ac_fleets.
+//   apply_check       — read-only: the deterministic policy verdict for one
+//                       approved event (lib/fleetApply.ts).
+//   apply             — only when AT_FLEET_APPLY_ENABLED=1 on the deployment;
+//                       the policy must say eligible, then the database
+//                       function ac_fleet_apply_event() re-checks everything
+//                       and writes fleet rows + log in ONE transaction.
+//   revert_apply      — ac_fleet_revert(): exact undo of one change group.
+//   approve_apply     — REMOVED (400). It booked expected deliveries, first
+//                       flights and restated contracts as inventory (S0b).
+// The browser never writes ac_fleets: every fleet change goes through the
+// logged database functions (supabase/add_rh_s1_fleet_applications.sql).
 
-interface EventRow {
-  event_id: number;
-  event_type: string;
-  country_id: string | null;
-  type_id: string | null;
-  quantity: number | null;
-}
-
-interface FleetRow {
-  fleet_id: number;
-  quantity: number | null;
-}
+const EVENT_COLS = "event_id,event_type,lifecycle_stage,review_status,country_id,type_id,quantity," +
+  "event_date,created_at,summary,variant_raw,article_id,originating_evidence_id";
 
 function supa(supaUrl: string, key: string) {
   const headers = {
@@ -41,63 +45,22 @@ function supa(supaUrl: string, key: string) {
         { method: "PATCH", headers, body: JSON.stringify(body) });
       return r.ok;
     },
-    async post(path: string, body: unknown): Promise<boolean> {
-      const r = await fetch(`${supaUrl}/rest/v1/${path}`,
-        { method: "POST", headers, body: JSON.stringify(body) });
-      return r.ok;
+    /** A database function (PostgREST RPC). Returns the JSON result or the
+     *  database error message (S1-xxx codes) — never throws. */
+    async rpc(name: string, args: unknown): Promise<{ ok: boolean; data: unknown; error: string | null }> {
+      const r = await fetch(`${supaUrl}/rest/v1/rpc/${name}`,
+        { method: "POST", headers: { ...headers, Prefer: "return=representation" }, body: JSON.stringify(args) });
+      const j = await r.json().catch(() => null) as { message?: string } | null;
+      return r.ok ? { ok: true, data: j, error: null } : { ok: false, data: null, error: j?.message ?? `HTTP ${r.status}` };
     },
   };
 }
 
-/** Apply an approved event to ac_fleets.
- *  order      -> on_order += qty
- *  delivery   -> active += qty, on_order -= qty (not below 0)
- *  retirement -> active -= qty (not below 0)
- *  incident   -> active -= qty (not below 0)
- */
-async function applyToFleet(
-  db: ReturnType<typeof supa>, ev: EventRow, reviewer: string
-): Promise<string> {
-  if (!ev.country_id || !ev.type_id || !ev.quantity) return "not applied (unresolved or no quantity)";
-  const base = `ac_fleets?country_id=eq.${ev.country_id}&type_id=eq.${ev.type_id}`;
-  const note = `[event] auto-applied from event #${ev.event_id} by ${reviewer}`;
-
-  const adjust = async (status: string, delta: number) => {
-    const rows = await db.get<FleetRow>(`${base}&fleet_status=eq.${status}&select=fleet_id,quantity`);
-    if (rows.length > 0) {
-      const next = Math.max(0, (rows[0].quantity ?? 0) + delta);
-      await db.patch(`ac_fleets?fleet_id=eq.${rows[0].fleet_id}`,
-        { quantity: next, source_note: note, as_of: new Date().toISOString().slice(0, 10) });
-      return next;
-    }
-    if (delta > 0) {
-      await db.post("ac_fleets", {
-        country_id: ev.country_id, type_id: ev.type_id, fleet_status: status,
-        quantity: delta, source_note: note,
-        as_of: new Date().toISOString().slice(0, 10),
-      });
-      return delta;
-    }
-    return null;
-  };
-
-  const q = ev.quantity;
-  switch (ev.event_type) {
-    case "order":
-      await adjust("on_order", q);
-      return `fleet updated: on_order +${q}`;
-    case "delivery":
-      await adjust("active", q);
-      await adjust("on_order", -q);
-      return `fleet updated: active +${q}, on_order -${q}`;
-    case "retirement":
-    case "incident":
-      await adjust("active", -q);
-      return `fleet updated: active -${q}`;
-    default:
-      return "not applied (event type has no fleet effect)";
-  }
-}
+const today = () => new Date().toISOString().slice(0, 10);
+const applyEnabled = () => (process.env.AT_FLEET_APPLY_ENABLED ?? "").trim() === "1";
+const ACTIONS = ["approve", "reject", "apply_check", "apply", "revert_apply"];
+const s1code = (msg: string | null) => (/^(S1-[A-Z]\d\d)/.exec(msg ?? "") ?? [])[1] ?? null;
+const UUID_RX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export async function POST(req: NextRequest) {
   // Authentication FIRST — before configuration, input or any database call.
@@ -112,17 +75,62 @@ export async function POST(req: NextRequest) {
   }
 
   const body = await req.json().catch(() => null) as
-    { event_id?: number; action?: string } | null;
+    { event_id?: number; action?: string; apply_group?: string; reason?: string } | null;
+  const action = body?.action ?? "";
+  if (action === "approve_apply") {
+    return NextResponse.json({
+      error: "approve_apply was removed (RH S1): approve the event, then apply it to the ORBAT as a separate, checked step",
+    }, { status: 400 });
+  }
+  if (!ACTIONS.includes(action)) {
+    return NextResponse.json({ error: "bad request" }, { status: 400 });
+  }
+  const db = supa(supaUrl, serviceKey);
+
+  if (action === "revert_apply") {
+    const group = String(body?.apply_group ?? "");
+    const reason = String(body?.reason ?? "").trim();
+    if (!UUID_RX.test(group) || reason.length < 10 || reason.length > 500) {
+      return NextResponse.json({ error: "bad request: apply_group (uuid) and a reason (10–500 characters) are required" }, { status: 400 });
+    }
+    if (!applyEnabled()) {
+      return NextResponse.json({ error: "ORBAT writes are disabled on this deployment (AT_FLEET_APPLY_ENABLED)" }, { status: 409 });
+    }
+    const r = await db.rpc("ac_fleet_revert", { p_group: group, p_actor: who.name, p_reason: reason });
+    if (!r.ok) return NextResponse.json({ error: r.error, code: s1code(r.error) }, { status: 409 });
+    return NextResponse.json({ ok: true, result: r.data, by: who.name });
+  }
+
   // The id goes into a PostgREST filter: only a positive integer is accepted,
   // so a crafted value can never widen the filter to other rows.
   const eventId = typeof body?.event_id === "number" ? body.event_id : NaN;
-  if (!Number.isSafeInteger(eventId) || eventId <= 0
-      || !["approve", "reject", "approve_apply"].includes(body?.action ?? "")) {
+  if (!Number.isSafeInteger(eventId) || eventId <= 0) {
     return NextResponse.json({ error: "bad request" }, { status: 400 });
   }
 
-  const db = supa(supaUrl, serviceKey);
-  const newStatus = body!.action === "reject" ? "rejected" : "approved";
+  if (action === "apply_check" || action === "apply") {
+    const rows = await db.get<ApplyEvent>(`ac_events?event_id=eq.${eventId}&select=${EVENT_COLS}`);
+    if (!rows.length) return NextResponse.json({ error: "event not found" }, { status: 404 });
+    const decision = decideApply(rows[0], today());
+    if (action === "apply_check") {
+      return NextResponse.json({ ok: true, decision, apply_enabled: applyEnabled() });
+    }
+    if (!applyEnabled()) {
+      return NextResponse.json({ error: "ORBAT apply is disabled on this deployment (AT_FLEET_APPLY_ENABLED) — the event stays approved, the inventory is unchanged", decision }, { status: 409 });
+    }
+    if (!decision.eligible) {
+      return NextResponse.json({ error: "not applicable to the inventory", decision }, { status: 422 });
+    }
+    const r = await db.rpc("ac_fleet_apply_event", {
+      p_event_id: eventId, p_actor: who.name,
+      p_decision: { variant_family: decision.variant_family, origin_key: decision.origin_key,
+                    policy_version: decision.policy_version, reason: decision.reason },
+    });
+    if (!r.ok) return NextResponse.json({ error: r.error, code: s1code(r.error), decision }, { status: 409 });
+    return NextResponse.json({ ok: true, result: r.data, decision, applied_by: who.name });
+  }
+
+  const newStatus = action === "reject" ? "rejected" : "approved";
   const target = `ac_events?event_id=eq.${eventId}`;
   // No decision without its audit trail: the reviewer and the time are
   // written in the SAME update as the status. If that cannot be stored the
@@ -141,13 +149,6 @@ export async function POST(req: NextRequest) {
     }
     return NextResponse.json({ error: "supabase update failed — no decision was stored" }, { status: 502 });
   }
-
-  let fleetResult: string | null = null;
-  if (body!.action === "approve_apply") {
-    const rows = await db.get<EventRow>(
-      `ac_events?event_id=eq.${eventId}&select=event_id,event_type,country_id,type_id,quantity`);
-    fleetResult = rows.length ? await applyToFleet(db, rows[0], who.name) : "event not found";
-  }
-
-  return NextResponse.json({ ok: true, fleet: fleetResult, reviewed_by: who.name });
+  // S1: approving NEVER changes the inventory — that is the separate apply step.
+  return NextResponse.json({ ok: true, fleet: null, reviewed_by: who.name });
 }

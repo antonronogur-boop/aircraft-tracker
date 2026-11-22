@@ -26,20 +26,30 @@ RH = {
     "add_rh_review_audit.sql": {"reviewed_by": "text",
                                 "reviewed_at": "timestamp with time zone"},
     "add_rh_observability.sql": {},
+    "add_rh_s1_fleet_applications.sql": {},
+    "add_rh_s1_fleet_write_lock.sql": {},
 }
 # Az egyetlen engedelyezett "drop": a megosztott pipeline_runs whitelist-
 # CHECK ujraepitese (CHECK nem modosithato helyben; ugyanaz a minta, mint az
 # add_programme_layer.sql 7. pontjaban). Az engedelyezett halmaz csak bovul.
 ALLOWED_DROP = {
     "add_rh_observability.sql": ["drop constraint if exists pipeline_runs_script_name_check"],
+    # S1: the immutability trigger fires on update/delete (it REFUSES them),
+    # and the write lock revokes those privileges — neither changes data.
+    "add_rh_s1_fleet_applications.sql": ["before update or delete on ac_fleet_applications"],
+    "add_rh_s1_fleet_write_lock.sql": ["revoke insert, update, delete, truncate on"],
 }
+# Function bodies ($fn$ ... $fn$) are runtime code, not migration DDL: the S1
+# write functions update ac_fleets by design (logged, transactional). They are
+# tested separately in scripts/test_s1_fleet_functions.py.
+FN_BODY = re.compile(r"\$fn\$.*?\$fn\$", re.S)
 check = T.check
 
 
 def static(name):
     print("\nA. {} — additive, idempotent (static)".format(name))
     raw = (ROOT / "supabase" / name).read_text(encoding="utf-8")
-    sql = T.strip_comments(raw).lower()
+    sql = FN_BODY.sub("", T.strip_comments(raw)).lower()
     for ok_stmt in ALLOWED_DROP.get(name, []):
         sql = sql.replace(ok_stmt, "")
     bad = re.findall(r"\b(drop|delete|truncate|rename|alter\s+column|"

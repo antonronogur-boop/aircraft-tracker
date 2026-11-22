@@ -92,6 +92,9 @@ export interface ReportPayload {
       period_reading?: string; evidence_kinds?: string[];
       expected_ioc_year?: number | null; delivery_window?: string | null;
       baseline_missing?: boolean; baseline_anomaly?: boolean;
+      // --- RH S1: trust level of each shown figure (scripts/ac_orbat_trust.py) ---
+      trust?: { active?: string; on_order?: string };
+      trust_note?: string | null; orbat_unverified?: boolean;
     }[];
   }[];
   capability_timeline?: {
@@ -839,6 +842,9 @@ export function WeeklyReportView({
             variant-level baseline exists, the figure is withheld rather than approximated.
             &quot;Programme of record&quot; is the canonical programme quantity — the period
             column is <span className="text-slate-400">not additive to it</span>.
+            Figures marked <span className="text-amber-300">unverified</span> (changed by the pre-S1 apply, see the
+            S0b ORBAT audit) or <span className="text-slate-400">est.</span> (July baseline estimate) are not
+            established facts.
           </p>
           <div className="grid gap-3 md:grid-cols-2">
             {payload.orbat_delta!.map((c, i) => (
@@ -898,8 +904,8 @@ export function WeeklyReportView({
                               <span className="block text-[10px] text-slate-500">{e.service}</span>
                             )}
                           </td>
-                          <td className="p-1 text-right">{cell(e.active)}</td>
-                          <td className="p-1 text-right">{cell(e.on_order)}</td>
+                          <td className="p-1 text-right">{cell(e.active)}<TrustMark level={e.trust?.active} note={e.trust_note} /></td>
+                          <td className="p-1 text-right">{cell(e.on_order)}<TrustMark level={e.trust?.on_order} note={e.trust_note} /></td>
                           <td className="p-1 text-right">
                             {e.canonical_quantity != null ? (
                               <span title={e.quantity_basis ? `basis: ${e.quantity_basis}` : undefined}>
@@ -1283,5 +1289,17 @@ export function WeeklyReportView({
         </section>
       )}
     </div>
+  );
+}
+
+/** RH S1 (req. 9): an ORBAT figure that is not verified is never shown as a
+ *  plain fact — it carries its label (estimate / unverified). */
+function TrustMark({ level, note }: { level?: string; note?: string | null }) {
+  if (!level || level === "verified" || level === "logged") return null;
+  return (
+    <span data-orbat-trust={level} title={note ?? undefined}
+          className={`ml-1 align-super text-[9px] ${level === "estimate" ? "text-slate-400" : "text-amber-300"}`}>
+      {level === "estimate" ? "est." : "unverified"}
+    </span>
   );
 }

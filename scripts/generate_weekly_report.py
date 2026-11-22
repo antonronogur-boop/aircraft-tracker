@@ -61,6 +61,7 @@ import ac_articles  # noqa: E402
 import ac_brief_draft  # noqa: E402
 import usage_tracker as usage  # noqa: E402  (RH-06)
 import coverage_audit  # noqa: E402
+import ac_orbat_trust  # noqa: E402  (RH S1)
 
 DAY = timedelta(days=1)
 METHODOLOGY_VERSION = "v3.1"
@@ -241,7 +242,8 @@ def main(dry_run=False, restate_reason=None):
             sources_by_id = {}
         fleets = db.select("ac_fleets", {
             "select": "country_id,type_id,fleet_status,quantity,variant,"
-                      "service,baseline_scope"})
+                      "service,baseline_scope,source_note,"
+                      "verification_verdict,verified_quantity"})
         try:
             programmes = db.select("ac_programmes", {"select": "*"})
         except Exception as exc:  # noqa: BLE001
@@ -466,6 +468,7 @@ def main(dry_run=False, restate_reason=None):
         # ---------------- elemzoi retegek ----------------
         developments, background = [], []
         judgements, self_checks, orbat = None, [], []
+        orbat_unverified = 0
         stage_fixes = []
         try:
             developments, background = ac_intel.build_developments(
@@ -492,6 +495,10 @@ def main(dry_run=False, restate_reason=None):
                 [e for e in this_week if e.get("event_id") in dev_ids]
                 or this_week, fleets, types, countries,
                 programmes_by_id=programmes_by_id)
+            # RH S1 (req. 9): every shown ORBAT figure carries its trust
+            # level; unverified / estimated figures are labelled, never
+            # presented as established fact.
+            orbat_unverified = ac_orbat_trust.annotate(orbat, fleets)
             self_checks = ac_intel.run_self_checks(
                 developments, judgements, wk_start, wk_end, stats,
                 events=this_week, countries_by_id=countries, orbat=orbat)
@@ -605,6 +612,8 @@ def main(dry_run=False, restate_reason=None):
             "intelligence_gaps": (judgements or {}).get(
                 "intelligence_gaps") or [],
             "orbat_delta": orbat,
+            "orbat_trust": {"version": ac_orbat_trust.TRUST_VERSION,
+                            "unverified_figures_shown": orbat_unverified},
             "capability_timeline": timeline,
             "maturity_matrix": matrix.get("introduction"),
             "capability_withdrawal": matrix.get("withdrawal"),

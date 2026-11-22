@@ -15,6 +15,7 @@ import {
   PRESENTATION, TEMPLATE_VERSION, allBlocks, block as schemaBlock, blockLists, blockObject,
   copyFields, getField, hardLimit, itemKey, setField, type SchemaBlock,
 } from "@/lib/presentation";
+import type { GateOverride, GateResult } from "@/lib/releaseGate";
 
 export type DraftStatus = "GENERATED" | "EDITING" | "READY_FOR_APPROVAL" | "APPROVED" | "RELEASED";
 
@@ -22,7 +23,7 @@ export interface CopyOverride { value: string; base: string; at: string; by: str
 
 export interface AuditEntry {
   rev: number; at: string; actor: string;
-  action: "edit" | "revert" | "hide" | "show" | "reorder" | "status" | "release" | "rebase";
+  action: "edit" | "revert" | "hide" | "show" | "reorder" | "status" | "release" | "rebase" | "gate_override";
   field?: string; previous?: unknown; next?: unknown; note?: string;
 }
 
@@ -32,6 +33,8 @@ export interface ReleaseRecord {
   template_version: string; methodology_version?: string | null; hu_model_version?: string | null;
   base_hash: string; content_hash: string;
   brief: CommandBriefV2;
+  /** RH S1: the release-gate result this release passed (findings + overrides). */
+  gate?: GateResult;
 }
 
 export interface BriefDraft {
@@ -47,6 +50,8 @@ export interface BriefDraft {
   approval: { by: string; at: string; rev: number; base_hash: string } | null;
   audit: AuditEntry[];
   releases: ReleaseRecord[];
+  /** RH S1 (D6): documented overrides of OVERRIDABLE gate findings only. */
+  gate_overrides?: GateOverride[];
   created_utc: string; updated_utc: string;
 }
 
@@ -56,7 +61,8 @@ export type DraftOp =
   | { type: "hide" | "show"; block: string; key: string }
   | { type: "order"; block: string; keys: string[] }
   | { type: "status"; to: DraftStatus; note?: string }
-  | { type: "release" };
+  | { type: "release" }
+  | { type: "gate_override"; finding_id: string; reason: string };
 
 export type Hasher = (s: string) => string;
 
@@ -239,8 +245,19 @@ function assertCopyField(brief: CommandBriefV2, blockId: string, key: string, fi
 
 const EDITABLE: DraftStatus[] = ["GENERATED", "EDITING", "READY_FOR_APPROVAL", "APPROVED", "RELEASED"];
 
+/** RH S1: refuse APPROVED / RELEASE while the release gate has an open
+ *  blocking finding. The gate must have been evaluated by the caller (the
+ *  draft API) on the brief as it would be published — no gate, no release. */
+function assertGate(gate: GateResult | null | undefined, what: string) {
+  if (!gate) throw new DraftError(`${what}: the release gate was not evaluated — refused (fail closed)`);
+  if (gate.blocking.length) {
+    const head = gate.blocking.slice(0, 3).map((f) => `${f.code} ${f.item}`).join("; ");
+    throw new DraftError(`${what} refused by the release gate: ${gate.blocking.length} blocking finding(s) — ${head}${gate.blocking.length > 3 ? "; …" : ""}`);
+  }
+}
+
 export function applyOps(state: DraftState, brief: CommandBriefV2, ops: DraftOp[],
-                         actor: string, now: string, hash: Hasher): BriefDraft {
+                         actor: string, now: string, hash: Hasher, gate?: GateResult | null): BriefDraft {
   const who = (actor ?? "").trim();
   if (!who) throw new DraftError("actor (analyst name) is required for every change");
   if (who.length > 80) throw new DraftError("actor name too long");
@@ -320,6 +337,7 @@ export function applyOps(state: DraftState, brief: CommandBriefV2, ops: DraftOp[
       if (!allowed.includes(op.to)) throw new DraftError(`status ${d.status} → ${op.to} is not allowed`);
       const prev = d.status;
       if (op.to === "APPROVED") {
+        assertGate(gate, "approval");
         if (state.stale.length) {
           throw new DraftError(`${state.stale.length} edited field(s) were based on an older generated text — review them first`);
         }
@@ -332,6 +350,7 @@ export function applyOps(state: DraftState, brief: CommandBriefV2, ops: DraftOp[
       changed = true;
     } else if (op.type === "release") {
       if (d.status !== "APPROVED" || !d.approval) throw new DraftError("only an APPROVED draft can be released");
+      assertGate(gate, "release");
       if (d.approval.base_hash !== hashBase(brief, hash)) {
         throw new DraftError("the generated brief changed after approval — re-approve before release");
       }
@@ -348,9 +367,21 @@ export function applyOps(state: DraftState, brief: CommandBriefV2, ops: DraftOp[
         hu_model_version: brief.meta.hu_model_version ?? null,
         base_hash: d.approval.base_hash, content_hash: hash(stableStringify(published)),
         brief: published,
+        ...(gate ? { gate } : {}),
       };
       d.releases.push(rec);
       log({ action: "release", next: `R-${no}`, note: `content ${rec.content_hash.slice(0, 12)}` });
+      changed = true;
+    } else if (op.type === "gate_override") {
+      const reason = String(op.reason ?? "").trim();
+      const f = gate?.findings.find((x) => x.id === op.finding_id);
+      if (!f) throw new DraftError(`unknown gate finding ${op.finding_id} — re-check the gate first`);
+      if (!f.overridable) throw new DraftError(`${f.code} ${f.item} cannot be overridden: it is a data contradiction, missing evidence or an unapproved / changed event`);
+      if (reason.length < 20) throw new DraftError("an override needs a documented reason (at least 20 characters)");
+      if (reason.length > 1000) throw new DraftError("override reason too long");
+      const list = (d.gate_overrides ?? []).filter((o) => o.finding_id !== op.finding_id);
+      d.gate_overrides = [...list, { finding_id: op.finding_id, reason, by: who, at: now }];
+      log({ action: "gate_override", field: op.finding_id, next: reason, note: `${f.code}: ${f.text}`.slice(0, 300) });
       changed = true;
     } else {
       throw new DraftError("unknown operation");

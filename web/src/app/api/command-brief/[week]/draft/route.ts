@@ -14,6 +14,8 @@ import { authenticate } from "@/lib/auth";
 import { applyOps, draftState, normalizeBrief, DraftError, type DraftOp } from "@/lib/briefDraft";
 import type { CommandBriefV2 } from "@/lib/briefTypes";
 import { TEMPLATE_VERSION } from "@/lib/presentation";
+import type { GateOverride } from "@/lib/releaseGate";
+import { gateFor } from "@/lib/gateServer";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -38,8 +40,10 @@ function body(stored: NonNullable<Awaited<ReturnType<typeof load>>>["stored"], b
 export async function GET(_req: Request, { params }: { params: { week: string } }) {
   const x = await load(params.week);
   if (!x) return Response.json({ error: "No v2 Command Brief for this week." }, { status: 404 });
-  const state = draftState(x.stored.draft, x.brief, sha256, nowIso());
-  return Response.json(body(x.stored, x.brief, state), { headers: { "Cache-Control": "no-store" } });
+  const now = nowIso();
+  const state = draftState(x.stored.draft, x.brief, sha256, now);
+  const gate = await gateFor(x.stored.row, x.brief, state.draft, [], now);
+  return Response.json({ ...body(x.stored, x.brief, state), gate }, { headers: { "Cache-Control": "no-store" } });
 }
 
 export async function POST(req: NextRequest, { params }: { params: { week: string } }) {
@@ -61,11 +65,18 @@ export async function POST(req: NextRequest, { params }: { params: { week: strin
     return Response.json({ error: `draft is at revision ${state.draft.revision}, you edited revision ${inp.expected_revision} — reload`,
                            conflict: true }, { status: 409 });
   }
+  // RH S1: approval, release and gate overrides are decided against the
+  // release gate, evaluated NOW on the brief as it would be published.
+  const needsGate = inp.ops.some((o) => o.type === "release" || o.type === "gate_override"
+    || (o.type === "status" && o.to === "APPROVED"));
+  const batchOverrides: GateOverride[] = inp.ops.filter((o) => o.type === "gate_override")
+    .map((o) => ({ finding_id: String((o as { finding_id: string }).finding_id), reason: String((o as { reason: string }).reason ?? "").trim(), by: who.name, at: now }));
+  const gate = needsGate ? await gateFor(x.stored.row, x.brief, state.draft, batchOverrides, now) : null;
   let next;
   try {
-    next = applyOps(state, x.brief, inp.ops, who.name, now, sha256);
+    next = applyOps(state, x.brief, inp.ops, who.name, now, sha256, gate);
   } catch (e) {
-    if (e instanceof DraftError) return Response.json({ error: e.message }, { status: 400 });
+    if (e instanceof DraftError) return Response.json({ error: e.message, gate }, { status: gate && gate.blocking.length ? 409 : 400 });
     throw e;
   }
   if (next.revision === state.draft.revision) {
@@ -75,5 +86,6 @@ export async function POST(req: NextRequest, { params }: { params: { week: strin
   if (!saved.ok) {
     return Response.json({ error: saved.error, conflict: saved.conflict }, { status: saved.conflict ? 409 : 502 });
   }
-  return Response.json(body(x.stored, x.brief, draftState(next, x.brief, sha256, now)));
+  const after = draftState(next, x.brief, sha256, now);
+  return Response.json({ ...body(x.stored, x.brief, after), gate: await gateFor(x.stored.row, x.brief, after.draft, [], now) });
 }

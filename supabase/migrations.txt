@@ -13,3 +13,7 @@ add_review_triage.sql
 # itself in ac_schema_migrations.
 add_rh_review_audit.sql
 add_rh_observability.sql
+# S1 (2026-11): fleet-change log + logged write functions; the write lock is
+# applied only after the functions are verified on the live database.
+add_rh_s1_fleet_applications.sql
+add_rh_s1_fleet_write_lock.sql

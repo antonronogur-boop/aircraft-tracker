@@ -18,9 +18,12 @@ import {
 import {
   PRESENTATION, controlledFields, copyFields, getField, hardLimit, type SchemaBlock,
 } from "@/lib/presentation";
+import type { GateResult } from "@/lib/releaseGate";
 
 export interface EditorPayload extends DraftState {
   week_label: string; generated_at: string; template_version: string; brief: CommandBriefV2;
+  /** RH S1 release gate (G1–G6), evaluated server-side on every load / save. */
+  gate?: GateResult | null;
 }
 
 const cheapHash = (s: string) => {
@@ -148,7 +151,10 @@ export function BriefEditor({ initial }: { initial: EditorPayload }) {
         setMsg({ kind: "err", text: r.status === 503 ? (j.error ?? "Writes are disabled on this deployment.") : "Your session has ended — sign in again. Unsaved edits stay on this page." });
         return;
       }
-      if (!r.ok) { setMsg({ kind: "err", text: j.error ?? `save failed (${r.status})` }); return; }
+      if (!r.ok) {
+        if (j.gate) setSrv((cur) => ({ ...cur, gate: j.gate }));
+        setMsg({ kind: "err", text: j.error ?? `save failed (${r.status})` }); return;
+      }
       setSrv(j as EditorPayload);
       setEdits({}); setReverts([]); setVis({}); setOrders({});
       setMsg({ kind: "ok", text: okText });
@@ -159,6 +165,13 @@ export function BriefEditor({ initial }: { initial: EditorPayload }) {
 
   const status = draft.status as DraftStatus;
   const allowed = PRESENTATION.draft.transitions[status] ?? [];
+  const gate = srv.gate ?? null;
+  const gateBlocks = !gate || gate.blocking.length > 0;
+  const override = (findingId: string) => {
+    const reason = window.prompt("Documented reason for overriding this finding (at least 20 characters). It is logged and travels with the release:") ?? "";
+    if (reason.trim().length < 20) { setMsg({ kind: "err", text: "Override not saved: the reason must be at least 20 characters." }); return; }
+    void post([{ type: "gate_override", finding_id: findingId, reason: reason.trim() }], "Override recorded.");
+  };
   const overflowPages = Object.keys(overflow);
 
   // ---- mezo-szintu UI ----
@@ -304,13 +317,13 @@ export function BriefEditor({ initial }: { initial: EditorPayload }) {
                     className="rounded border border-slate-500 px-3 py-1 disabled:opacity-40">Submit for approval</button>
           )}
           {allowed.includes("APPROVED") && (
-            <button type="button" disabled={busy || dirty || srv.stale.length > 0} data-action="approve"
-                    title={dirty ? "Save or discard changes first" : ""}
+            <button type="button" disabled={busy || dirty || srv.stale.length > 0 || gateBlocks} data-action="approve"
+                    title={gateBlocks ? "The release gate has open blocking findings" : dirty ? "Save or discard changes first" : ""}
                     onClick={() => post([{ type: "status", to: "APPROVED" }], "Approved.")}
                     className="rounded border border-emerald-600 bg-emerald-500/15 px-3 py-1 text-emerald-100 disabled:opacity-40">Approve</button>
           )}
           {allowed.includes("RELEASED") && (
-            <button type="button" disabled={busy || dirty || srv.approval_invalidated} data-action="release"
+            <button type="button" disabled={busy || dirty || srv.approval_invalidated || gateBlocks} data-action="release"
                     onClick={() => post([{ type: "release" }], "Released — the canonical PDF is now the release view.")}
                     className="rounded border border-emerald-500 bg-emerald-500/25 px-3 py-1 font-bold text-emerald-50 disabled:opacity-40">Release</button>
           )}
@@ -326,6 +339,34 @@ export function BriefEditor({ initial }: { initial: EditorPayload }) {
           <a href={`/weekly/${srv.week_label}/command?view=draft`} target="_blank" rel="noopener noreferrer"
              className="ml-auto text-sky-300 hover:underline">Preview / print draft ↗</a>
           <a href={`/api/command-brief/${srv.week_label}/docx?view=draft`} className="text-sky-300 hover:underline">Word working copy (.docx)</a>
+        </div>
+        <div className={`rounded border p-2 text-xs ${gateBlocks ? "border-rose-600/60 bg-rose-500/10" : "border-emerald-700/60 bg-emerald-500/5"}`}
+             data-release-gate={gate ? (gate.blocking.length ? "blocked" : "pass") : "unavailable"}>
+          <p className="font-semibold text-slate-100">
+            Release gate {gate ? `(${gate.version}, checked ${gate.checked_at.slice(0, 16)}, ${gate.events_checked} events)` : ""}:{" "}
+            {!gate ? "not evaluated — approval and release are refused" : gate.blocking.length
+              ? `${gate.blocking.length} blocking finding(s) — approval and release are refused`
+              : `pass${gate.overridden.length ? ` with ${gate.overridden.length} documented override(s)` : ""}`}
+          </p>
+          {gate && gate.findings.length > 0 && (
+            <ul className="mt-1 space-y-0.5">
+              {gate.findings.map((f) => {
+                const ov = gate.overridden.find((o) => o.finding_id === f.id);
+                const open = gate.blocking.some((b) => b.id === f.id);
+                return (
+                  <li key={f.id} data-gate-finding={f.code} className={open ? "text-rose-200" : "text-slate-400"}>
+                    <b>{f.code}</b> {f.item}: {f.text}
+                    {ov && <span className="text-emerald-300"> — overridden by {ov.by}: {ov.reason}</span>}
+                    {open && f.overridable && actor && (
+                      <button type="button" disabled={busy} onClick={() => override(f.id)} data-action="gate-override"
+                              className="ml-2 rounded border border-amber-600 px-1.5 text-amber-200">override with reason</button>
+                    )}
+                    {open && !f.overridable && <span className="text-slate-500"> (not overridable — fix the cause or regenerate)</span>}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
         </div>
         {(msg || previewError || overflowPages.length > 0 || srv.stale.length > 0 || srv.approval_invalidated) && (
           <div className="space-y-0.5 text-[11.5px]">
