@@ -27,9 +27,26 @@
 
 import type { CommandBriefV2 } from "@/lib/briefTypes";
 
-export const GATE_VERSION = "s1-1";
+export const GATE_VERSION = "s1-2";
 
-export type GateCode = "G1" | "G2" | "G3" | "G4" | "G5" | "G6";
+export type GateCode = "G1" | "G2" | "G3" | "G4" | "G5" | "G5R" | "G6";
+
+/** G5R — the RENDERED layout, measured where it is rendered: the editor's
+ *  fixed A4 pages are the DOM the PDF prints. The editor measures every
+ *  fixed page (content height vs. the A4 box) and sends the measurement with
+ *  the approval / release. The server cannot render, so it checks that a
+ *  measurement exists, belongs to the revision being approved, and shows no
+ *  overflow. Overflow = text cut in the PDF → blocking, never overridable.
+ *  No (or a stale / incomplete) measurement → blocking; only a documented
+ *  manual check of the final PDF (override reason) can stand in for it. */
+export interface RenderReport {
+  version: string;          // "r1"
+  revision: number;         // the draft revision the preview showed
+  measured_at: string;
+  pages_measured: number;   // fixed pages measured
+  pages: { page: string; overflow_px: number }[];  // pages with overflow > tolerance
+}
+export const RENDER_TOLERANCE_PX = 2;
 
 export interface GateFinding {
   id: string;            // stable: code|item|detail-key — the override key
@@ -58,6 +75,10 @@ export interface GateResult {
   findings: GateFinding[];
   overridden: GateOverride[];
   blocking: GateFinding[];
+  /** what the render check saw: "not-checked" (preview — no approval in
+   *  this request), "measured", "missing" */
+  render: "not-checked" | "measured" | "missing";
+  render_report?: RenderReport | null;
 }
 
 // A report payload, as written by scripts/generate_weekly_report.py — only
@@ -127,6 +148,11 @@ export function evaluateGate(input: {
   events: Map<number, EventState> | null;   // null = could not be read → fail closed
   overrides?: GateOverride[];
   now: string;
+  /** undefined = not an approval/release request (no render check);
+   *  null = an approval/release WITHOUT a measurement. */
+  render?: RenderReport | null;
+  /** the draft revision being approved (to reject a stale measurement) */
+  revision?: number;
 }): GateResult {
   const { payload, brief, generatedAt, events, now } = input;
   const findings: GateFinding[] = [];
@@ -282,6 +308,28 @@ export function evaluateGate(input: {
   for (const r of brief.page2?.rows ?? []) texts.push([r.ref, `${r.what_changed} ${r.effect}`]);
   for (const [item, t] of texts) if (TRUNCATION_RX.test(t)) add("G5", item, "truncated", `${item}: truncated text (ellipsis) in the published copy`, true);
 
+  // ---- G5R — rendered page fit (separate from the content checks above) ----
+  let renderState: GateResult["render"] = "not-checked";
+  if (input.render !== undefined) {
+    const r = input.render;
+    const usable = r && r.version === "r1" && Number.isInteger(r.pages_measured) && r.pages_measured > 0
+      && Array.isArray(r.pages) && (input.revision === undefined || r.revision === input.revision);
+    if (!usable) {
+      renderState = "missing";
+      const why = !r ? "no page-fit measurement was sent" : r.revision !== input.revision
+        ? `the measurement is of revision ${r.revision}, not ${input.revision}` : "the measurement is incomplete";
+      add("G5R", "render", "missing", `${why} — release needs the editor's page-fit check, or a documented manual check of every page of the final PDF (override reason)`, true);
+    } else {
+      renderState = "measured";
+      for (const pg of r.pages) {
+        if (Number(pg.overflow_px) > RENDER_TOLERANCE_PX) {
+          add("G5R", `page ${pg.page}`, "overflow",
+              `page ${pg.page}: the content is ${Math.round(Number(pg.overflow_px))} px taller than the fixed A4 page — it would be cut in the PDF; shorten or hide items`, false);
+        }
+      }
+    }
+  }
+
   // ---- overrides (D6) ----
   const valid = (input.overrides ?? []).filter((o) => {
     const f = findings.find((x) => x.id === o.finding_id);
@@ -292,6 +340,7 @@ export function evaluateGate(input: {
   return {
     version: GATE_VERSION, checked_at: now, generated_at: generatedAt,
     events_checked: ids.size, findings, overridden: valid, blocking,
+    render: renderState, render_report: input.render,
   };
 }
 

@@ -14,6 +14,9 @@ Every probe is a GET or a POST the server refuses BEFORE any write:
      state the deployment plan keeps until a separate decision;
   E. the fleet change log is readable (migration applied) and empty or only
      holds deliberate changes.
+  P. --preview <url>: a Vercel PREVIEW deployment refuses every write with
+     503 "non-production" BEFORE authentication or any database call — no
+     token is needed and nothing can be written (RH S1 isolation proof).
 Exit 0 = PASS, 1 = FAIL. Stdlib only.
 """
 import json
@@ -61,7 +64,24 @@ def call(method, path, body=None, auth=True):
             return e.code, None
 
 
+def preview_probe(url):
+    """Anonymous POSTs to the write endpoints of a preview deployment."""
+    global BASE
+    keep, BASE = BASE, url.rstrip("/")
+    print("P. Preview isolation: {}".format(BASE))
+    for path, body in (("/api/admin/review", {"event_id": 1, "action": "approve"}),
+                       ("/api/command-brief/2026-W47/draft", {"ops": [{"type": "status", "to": "APPROVED"}]})):
+        st, j = call("POST", path, body, auth=False)
+        err = (j or {}).get("error") or ""
+        check("POST {} → 503 non-production (got {})".format(path, st), st == 503 and "non-production" in err, err)
+    BASE = keep
+
+
 def main():
+    if "--preview" in a:
+        preview_probe(a[a.index("--preview") + 1])
+        print("\n{} — preview isolation ({} failure(s))".format("PASS" if not FAILS else "FAIL", len(FAILS)))
+        return 1 if FAILS else 0
     if not TOKEN:
         print("AT_TOKEN is not set — the authenticated probes need a reviewer token (it is never printed).")
         return 1

@@ -118,6 +118,26 @@ ok("fresh, firm order is eligible", F.decideApply({ ...base, event_type: "order"
    summary: "The ministry signed a contract for six more AH-64E on 2 November 2026." }, TODAY).eligible);
 ok("moves: a delivery is +active / −on_order", JSON.stringify(D({}).moves) === JSON.stringify([{ status: "active", delta: 2 }, { status: "on_order", delta: -2 }]));
 
+// --------------------------------------------------- H. legacy era ----
+console.log("\nH. legacy boundary — every real pre-S1 event is refused, whatever its content");
+{
+  const ctx = { cutoff: "2026-11-25T00:00:00Z", legacyRows: [] };
+  const all = Object.values(byId);
+  const refusedAll = all.every((e) => F.decideApply({ ...e, reviewed_at: e.reviewed_at ?? null }, TODAY, ctx)
+    .refusals.some((r) => r.code === "P-H02"));
+  ok(`all ${all.length} S0b events (created and approved before the boundary) → P-H02`, refusedAll);
+  const fresh = { ...base, created_at: "2026-11-26T08:00:00Z", reviewed_at: "2026-11-26T09:00:00Z", event_date: "2026-11-25" };
+  ok("an event created and approved after the boundary is unaffected by H",
+     F.legacyRefusals(fresh, ctx).length === 0, JSON.stringify(F.legacyRefusals(fresh, ctx)));
+  ok("…re-approved later but created before → P-H02",
+     F.legacyRefusals({ ...fresh, created_at: "2026-11-02T08:00:00Z" }, ctx).some((r) => r.code === "P-H02"));
+  ok("…dated before the boundary → P-H01",
+     F.legacyRefusals({ ...fresh, event_date: "2026-11-20" }, ctx).some((r) => r.code === "P-H01"));
+  ok("…no audited approval time → P-H02",
+     F.legacyRefusals({ ...fresh, reviewed_at: null }, ctx).some((r) => r.code === "P-H02"));
+  ok("no decideApply context = content policy only (unit use); the API always passes one", F.decideApply(fresh, TODAY).refusals.every((r) => !r.code.startsWith("P-H")));
+}
+
 // ---------------------------------------------------------------- API ----
 (async () => {
   console.log("\nB. Review API — Approve and Apply are separate");
@@ -131,18 +151,36 @@ ok("moves: a delivery is +active / −on_order", JSON.stringify(D({}).moves) ===
   let sent = [];
   let eventRow = byId[1086];
   let rpcAnswer = { status: 200, body: { ok: true } };
+  // the test's logged era began 2026-10-01; the S0b events get an audited
+  // approval inside it (the real ones predate the boundary — section H)
+  let cutoffRows = [{ value: "2026-10-01T00:00:00Z" }];
+  let legacyFleet = [];
+  const inEra = (r) => ({ ...r, created_at: r.created_at < "2026-10-01" ? "2026-11-20T09:00:00Z" : r.created_at,
+                          reviewed_at: "2026-11-21T10:00:00Z" });
   global.fetch = async (url, init = {}) => {
     const u = String(url);
     sent.push({ url: u, method: init.method ?? "GET", body: init.body ? JSON.parse(init.body) : null });
     if (u.includes("/rest/v1/ac_events?event_id=eq.") && (init.method ?? "GET") === "GET") {
-      return new Response(JSON.stringify([eventRow]), { status: 200 });
+      return new Response(JSON.stringify([inEra(eventRow)]), { status: 200 });
+    }
+    if (u.includes("/rest/v1/ac_fleet_settings?")) {
+      return cutoffRows ? new Response(JSON.stringify(cutoffRows), { status: 200 }) : new Response("{}", { status: 500 });
+    }
+    if (u.includes("/rest/v1/ac_fleets?") && (init.method ?? "GET") === "GET") {
+      const d = decodeURIComponent(u);
+      const id = (/like\.\*#(\d+)\*/.exec(d) || [])[1];
+      const c = (/country_id=eq\.([^&]+)/.exec(d) || [])[1], t = (/type_id=eq\.([^&]+)/.exec(d) || [])[1];
+      const rows = legacyFleet.filter((r) => id ? r.source_note.includes("#" + id) : r.country_id === c && r.type_id === t);
+      return new Response(JSON.stringify(rows), { status: 200 });
     }
     if (u.includes("/rest/v1/rpc/")) return new Response(JSON.stringify(rpcAnswer.body), { status: rpcAnswer.status });
     return new Response(null, { status: 204 });
   };
   const post = (b) => new NextRequest("https://tracker.example/api/admin/review", { method: "POST",
     headers: { authorization: "Bearer " + TOKEN, "content-type": "application/json" }, body: JSON.stringify(b) });
-  const fleetTouched = () => sent.some((x) => /ac_fleets|rpc\/ac_fleet/.test(x.url));
+  // a WRITE to the fleet table or any call of a fleet function (reading the
+  // legacy rows for the H checks is allowed)
+  const fleetTouched = () => sent.some((x) => (/ac_fleets/.test(x.url) && x.method !== "GET") || /rpc\/ac_fleet/.test(x.url));
 
   sent = [];
   let res = await route.POST(post({ event_id: 1086, action: "approve" }));
@@ -177,7 +215,7 @@ ok("moves: a delivery is +active / −on_order", JSON.stringify(D({}).moves) ===
   res = await route.POST(post({ event_id: 1083, action: "apply" }));
   const rpc = sent.find((x) => x.url.endsWith("/rest/v1/rpc/ac_fleet_apply_event"));
   ok("eligible apply goes ONLY through ac_fleet_apply_event()", res.status === 200 && rpc
-     && !sent.some((x) => /\/rest\/v1\/ac_fleets/.test(x.url)));
+     && !sent.some((x) => /\/rest\/v1\/ac_fleets/.test(x.url) && x.method !== "GET"));
   ok("…with the authenticated reviewer as actor and the policy verdict",
      rpc && rpc.body.p_actor === "Test Reviewer" && rpc.body.p_event_id === 1083 && rpc.body.p_decision.variant_family === "ah-64-e");
 
@@ -186,6 +224,30 @@ ok("moves: a delivery is +active / −on_order", JSON.stringify(D({}).moves) ===
   res = await route.POST(post({ event_id: 1083, action: "apply" }));
   j = await res.json();
   ok("a database refusal (duplicate) is returned as 409 with its code", res.status === 409 && j.code === "S1-D02");
+
+  console.log("\nH. legacy boundary in the API (mirror of S1-H00…H05; the database re-checks)");
+  rpcAnswer = { status: 200, body: { ok: true } };
+  legacyFleet = [{ country_id: "aus", type_id: "ah-64", source_note: "[event] auto-applied from event #1083 by Legacy" }];
+  sent = [];
+  res = await route.POST(post({ event_id: 1083, action: "apply" }));
+  j = await res.json();
+  ok("an event recorded in a legacy fleet note → 422 P-H03 (+P-H05), the database is never called",
+     res.status === 422 && !fleetTouched() && ["P-H03", "P-H05"].every((c) => j.decision.refusals.some((r) => r.code === c)));
+  legacyFleet = [{ country_id: "aus", type_id: "ah-64", source_note: "[event] auto-applied from event #10830" }];
+  res = await route.POST(post({ event_id: 1083, action: "apply_check" }));
+  j = await res.json();
+  ok("…#10830 is not #1083 (no H03), but the row pair is still quarantined (H05)",
+     !j.decision.refusals.some((r) => r.code === "P-H03") && j.decision.refusals.some((r) => r.code === "P-H05"));
+  legacyFleet = [];
+  cutoffRows = null;
+  res = await route.POST(post({ event_id: 1083, action: "apply_check" }));
+  j = await res.json();
+  ok("boundary unreadable → P-H00 (fail closed)", j.decision.eligible === false && j.decision.refusals.some((r) => r.code === "P-H00"));
+  cutoffRows = [];
+  res = await route.POST(post({ event_id: 1083, action: "apply_check" }));
+  j = await res.json();
+  ok("boundary missing → P-H00", j.decision.refusals.some((r) => r.code === "P-H00"));
+  cutoffRows = [{ value: "2026-10-01T00:00:00Z" }];
 
   sent = [];
   res = await route.POST(post({ action: "revert_apply", apply_group: "not-a-uuid", reason: "x" }));

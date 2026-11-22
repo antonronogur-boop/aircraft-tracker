@@ -18,7 +18,7 @@
 // A past event date alone never proves a delivery: a delivery needs an
 // explicit completion statement in the event's own evidence text.
 
-export const POLICY_VERSION = "s1-1";
+export const POLICY_VERSION = "s1-2";
 
 export interface ApplyEvent {
   event_id: number;
@@ -34,6 +34,44 @@ export interface ApplyEvent {
   variant_raw: string | null;
   article_id: string | null;
   originating_evidence_id: string | null;
+  reviewed_at?: string | null;
+}
+
+/** The legacy boundary (RH S1). Before it, approve_apply wrote ac_fleets
+ *  WITHOUT a log, and later applies overwrote the note of earlier ones — so
+ *  the absence of a log row does not prove an event was never applied.
+ *  Mirrors S1-H00…H05 in ac_fleet_apply_event(); the database stays the
+ *  authority, this gives the reviewer the same answer before the call. */
+export interface LegacyContext {
+  /** ac_fleet_settings.legacy_apply_end; null = unreadable → refuse. */
+  cutoff: string | null;
+  /** '[event] …' fleet rows on the event's country/type or naming its id. */
+  legacyRows: { country_id: string; type_id: string; source_note: string | null }[];
+}
+
+export function legacyRefusals(ev: ApplyEvent, ctx: LegacyContext): Refusal[] {
+  const out: Refusal[] = [];
+  const cut = ctx.cutoff ? Date.parse(ctx.cutoff) : NaN;
+  if (!Number.isFinite(cut)) {
+    return [{ code: "P-H00", text: "the legacy boundary could not be read — refused (fail closed)" }];
+  }
+  const cutDay = new Date(cut).toISOString().slice(0, 10);
+  const ed = day(ev.event_date);
+  if (ed && ed < cutDay) out.push({ code: "P-H01", text: `dated ${ed}, before the logged era (${cutDay}) — pre-S1 inventory is reconciled by analyst correction, never by event apply` });
+  const created = Date.parse(ev.created_at ?? "");
+  const reviewed = Date.parse(ev.reviewed_at ?? "");
+  if (!Number.isFinite(created) || created < cut || !Number.isFinite(reviewed) || reviewed < cut) {
+    out.push({ code: "P-H02", text: "created or approved before the logged era (or no audited approval) — an unlogged apply may already have used it" });
+  }
+  const idRx = new RegExp(`#${ev.event_id}(?![0-9])`);
+  const legacy = ctx.legacyRows.filter((r) => (r.source_note ?? "").startsWith("[event]"));
+  if (legacy.some((r) => idRx.test(r.source_note ?? ""))) {
+    out.push({ code: "P-H03", text: "already changed the inventory before S1 (legacy apply recorded in a fleet row)" });
+  }
+  if (legacy.some((r) => r.country_id === ev.country_id && r.type_id === ev.type_id)) {
+    out.push({ code: "P-H05", text: `${ev.country_id} ${ev.type_id} is still a legacy, unverified fleet value — reconcile it by analyst correction (with source) first` });
+  }
+  return out;
 }
 
 export interface Refusal { code: string; text: string }
@@ -146,7 +184,7 @@ const daysBetween = (a: string, b: string) =>
   Math.round((Date.parse(b + "T00:00:00Z") - Date.parse(a + "T00:00:00Z")) / 86400000);
 
 /** The decision for one event. `today` is an ISO date (UTC). */
-export function decideApply(ev: ApplyEvent, today: string): ApplyDecision {
+export function decideApply(ev: ApplyEvent, today: string, legacy?: LegacyContext): ApplyDecision {
   const refusals: Refusal[] = [];
   const no = (code: string, text: string) => refusals.push({ code, text });
   const text = `${ev.summary ?? ""}`;
@@ -192,6 +230,8 @@ export function decideApply(ev: ApplyEvent, today: string): ApplyDecision {
   if (ev.event_type === "incident") {
     if (CUMULATIVE_RX.test(text) || q > 4) no("P-T07", "an aggregate / cumulative loss figure — losses are corrected by an analyst, not applied repeatedly");
   }
+
+  if (legacy) refusals.push(...legacyRefusals(ev, legacy));
 
   const fam = variantFamily(ev.type_id, ev.variant_raw, text);
   if (fam === "ambiguous") no("P-V02", "the evidence names more than one variant family — the change cannot be placed on one row");

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { authenticate } from "@/lib/auth";
-import { decideApply, type ApplyEvent } from "@/lib/fleetApply";
+import { decideApply, type LegacyContext, type ApplyEvent } from "@/lib/fleetApply";
 
 // Review decisions and the (separate) ORBAT apply step. Uses the service_role
 // key — server-side only, never exposed to the browser.
@@ -26,7 +26,7 @@ import { decideApply, type ApplyEvent } from "@/lib/fleetApply";
 // logged database functions (supabase/add_rh_s1_fleet_applications.sql).
 
 const EVENT_COLS = "event_id,event_type,lifecycle_stage,review_status,country_id,type_id,quantity," +
-  "event_date,created_at,summary,variant_raw,article_id,originating_evidence_id";
+  "event_date,created_at,reviewed_at,summary,variant_raw,article_id,originating_evidence_id";
 
 function supa(supaUrl: string, key: string) {
   const headers = {
@@ -39,6 +39,11 @@ function supa(supaUrl: string, key: string) {
     async get<T>(path: string): Promise<T[]> {
       const r = await fetch(`${supaUrl}/rest/v1/${path}`, { headers });
       return r.ok ? ((await r.json()) as T[]) : [];
+    },
+    /** Like get, but null when the read fails (callers fail closed). */
+    async getOrNull<T>(path: string): Promise<T[] | null> {
+      const r = await fetch(`${supaUrl}/rest/v1/${path}`, { headers }).catch(() => null);
+      return r && r.ok ? ((await r.json()) as T[]) : null;
     },
     async patch(path: string, body: unknown): Promise<boolean> {
       const r = await fetch(`${supaUrl}/rest/v1/${path}`,
@@ -58,6 +63,24 @@ function supa(supaUrl: string, key: string) {
 
 const today = () => new Date().toISOString().slice(0, 10);
 const applyEnabled = () => (process.env.AT_FLEET_APPLY_ENABLED ?? "").trim() === "1";
+/** Read-only: the legacy boundary and the '[event]' (pre-S1, unlogged) fleet
+ *  rows that concern this event. Unreadable → cutoff null → P-H00 (closed). */
+async function legacyContext(db: ReturnType<typeof supa>, ev: ApplyEvent): Promise<LegacyContext> {
+  type Row = LegacyContext["legacyRows"][number];
+  const cols = "select=country_id,type_id,source_note";
+  const like = "source_note=like." + encodeURIComponent("[event]*");
+  const [cfg, onTarget, naming] = await Promise.all([
+    db.getOrNull<{ value: string }>("ac_fleet_settings?key=eq.legacy_apply_end&select=value"),
+    ev.country_id && ev.type_id
+      ? db.getOrNull<Row>(`ac_fleets?country_id=eq.${encodeURIComponent(ev.country_id)}&type_id=eq.${encodeURIComponent(ev.type_id)}&${like}&${cols}`)
+      : Promise.resolve([] as Row[]),
+    db.getOrNull<Row>(`ac_fleets?${like}&source_note=like.${encodeURIComponent(`*#${ev.event_id}*`)}&${cols}`),
+  ]);
+  // Any unreadable part → no boundary → P-H00: never "no legacy rows" by accident.
+  if (!cfg || !onTarget || !naming) return { cutoff: null, legacyRows: [] };
+  return { cutoff: cfg[0]?.value ?? null, legacyRows: [...onTarget, ...naming] };
+}
+
 const ACTIONS = ["approve", "reject", "apply_check", "apply", "revert_apply"];
 const s1code = (msg: string | null) => (/^(S1-[A-Z]\d\d)/.exec(msg ?? "") ?? [])[1] ?? null;
 const UUID_RX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -111,7 +134,7 @@ export async function POST(req: NextRequest) {
   if (action === "apply_check" || action === "apply") {
     const rows = await db.get<ApplyEvent>(`ac_events?event_id=eq.${eventId}&select=${EVENT_COLS}`);
     if (!rows.length) return NextResponse.json({ error: "event not found" }, { status: 404 });
-    const decision = decideApply(rows[0], today());
+    const decision = decideApply(rows[0], today(), await legacyContext(db, rows[0]));
     if (action === "apply_check") {
       return NextResponse.json({ ok: true, decision, apply_enabled: applyEnabled() });
     }

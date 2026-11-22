@@ -91,7 +91,16 @@ insert into ac_events(article_id,event_type,country_id,type_id,quantity,event_da
  ('a2','delivery','ukr','gripen',4,'2026-11-01','E12 Gripen C/D delivery (variant cd)','approved','delivery'),
  ('a5','delivery','pol','fa-50',2,'2026-11-05','E13 FA-50PL delivery','approved','delivery'),
  ('a4','order','can','f-35',10,'2026-10-20','E14 order, origin X','approved','contract_signed'),
- ('a3','order','can','f-35',12,'2026-10-25','E15 other order, same origin X','approved','contract_signed');
+ ('a3','order','can','f-35',12,'2026-10-25','E15 other order, same origin X','approved','contract_signed'),
+ ('a5','delivery','pol','fa-50',2,'2026-11-06','E16 delivered, approved BEFORE the boundary','approved','delivery'),
+ ('a5','delivery','pol','fa-50',2,'2026-09-20','E17 delivered, dated BEFORE the boundary','approved','delivery'),
+ ('a1','delivery','ukr','gripen',2,'2026-11-07','E18 delivery onto a legacy (quarantined) row','approved','delivery'),
+ ('a2','delivery','aus','ah-64',1,'2026-11-08','E19 referenced by a legacy fleet note','approved','delivery');
+-- audited approvals inside the logged era, except E16 (approved before it)
+update ac_events set reviewed_at = '2026-11-21T10:00:00Z', reviewed_by = 'Test Analyst' where review_status = 'approved';
+update ac_events set reviewed_at = '2026-09-30T10:00:00Z' where summary like 'E16 %';
+-- the test's logged era starts 2026-10-01 (in production: the migration moment)
+update ac_fleet_settings set value = '2026-10-01T00:00:00Z' where key = 'legacy_apply_end';
 """
 
 
@@ -106,18 +115,97 @@ def main():
     T.start_pg(PORT, DATA)
     try:
         T.base_tables(PORT)
-        # Supabase roles first, so the grants / revokes of the migrations apply.
-        run("create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;")
-        ok, err = T.apply(PORT, T.manifest())
-        check("all migrations apply (incl. S1 log + write lock)", ok, err)
+        # Supabase roles AND Supabase's default privileges first: on Supabase
+        # every new table and function in "public" is granted to anon,
+        # authenticated and service_role automatically (not via PUBLIC). A
+        # migration that only revokes from PUBLIC would leave the write
+        # functions callable with the public anon key — this emulation makes
+        # the test see exactly that.
+        run("create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls; "
+            "grant usage on schema public to anon, authenticated, service_role; "
+            "alter default privileges in schema public grant all on tables to anon, authenticated, service_role; "
+            "alter default privileges in schema public grant all on functions to anon, authenticated, service_role; "
+            "alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;")
+        lock = "add_rh_s1_fleet_write_lock.sql"
+        ok, err = T.apply(PORT, [f for f in T.manifest() if f != lock])
+        check("all migrations up to the S1 log apply", ok, err)
+
+        print("\nP. privileges BEFORE the write lock (migration 1 alone must already be safe)")
+        fns = ["ac_fleet_apply_event(bigint,text,jsonb)", "ac_fleet_revert(uuid,text,text)",
+               "ac_fleet_correct(text,text,text,integer,integer,text,text,jsonb)"]
+        for role in ("anon", "authenticated"):
+            for fn in fns:
+                check("{} cannot EXECUTE {}".format(role, fn.split("(")[0]),
+                      val("select has_function_privilege('{}', '{}', 'execute');".format(role, fn)) == "f")
+            for prv in ("INSERT", "UPDATE", "DELETE", "TRUNCATE"):
+                check("{} has no {} on ac_fleet_applications".format(role, prv),
+                      val("select has_table_privilege('{}', 'ac_fleet_applications', '{}');".format(role, prv)) == "f")
+        for fn in fns:
+            check("service_role CAN execute {}".format(fn.split("(")[0]),
+                  val("select has_function_privilege('service_role', '{}', 'execute');".format(fn)) == "t")
+        cfg = val("select string_agg(proname||':'||prosecdef||':'||array_to_string(proconfig, ','), ' ' order by proname) "
+                  "from pg_proc where proname in ('ac_fleet_apply_event','ac_fleet_revert','ac_fleet_correct');")
+        check("all three are SECURITY DEFINER with a fixed search_path (public, pg_temp last)",
+              cfg.count(":true:search_path=public, pg_temp") == 3, cfg)
+        check("the guard trigger function is NOT security definer",
+              val("select prosecdef from pg_proc where proname='ac_fleet_applications_guard';") in ("f", "false"))
+
+        ok, err = T.apply(PORT, [lock])
+        check("write lock applies", ok, err)
         ok, err = T.apply(PORT, T.manifest())
         check("idempotent: second full run succeeds", ok, err)
-        run("grant usage on schema public to anon, authenticated, service_role; "
-            "grant select on all tables in schema public to anon, authenticated, service_role;")
+        for role in ("anon", "authenticated", "service_role"):
+            for prv in ("INSERT", "UPDATE", "DELETE", "TRUNCATE"):
+                check("after the lock: {} has no {} on ac_fleets".format(role, prv),
+                      val("select has_table_privilege('{}', 'ac_fleets', '{}');".format(role, prv)) == "f")
+        check("after the lock: reads unchanged (anon SELECT on ac_fleets)",
+              val("select has_table_privilege('anon', 'ac_fleets', 'SELECT');") == "t")
         ok, _, err = run(SEED)
         check("seed", ok, err[:200])
         snap = "select string_agg(country_id||'/'||type_id||'/'||fleet_status||'='||quantity, ' ' order by fleet_id) from ac_fleets;"
         base = val(snap)
+
+        print("\nH. legacy boundary — the unlogged pre-S1 applies cannot be repeated")
+        # Every setup below runs inside BEGIN … ROLLBACK (an error aborts the
+        # transaction too), so the H section leaves no trace for later tests.
+        before = val(snap)
+        refused("an event approved before the logged era is refused", apply_ev(eid("E16")), "S1-H02")
+        refused("a fact dated before the logged era is refused", apply_ev(eid("E17")), "S1-H01")
+        refused("a pre-S1 event re-approved after the boundary is still refused (created before it)",
+                "begin; update ac_events set created_at = '2026-09-15T08:00:00Z' where summary like 'E5 %'; "
+                + apply_ev(eid("E5")) + " rollback;", "S1-H02")
+        refused("an approval without an audited review time is refused",
+                "begin; update ac_events set reviewed_at = null where summary like 'E5 %'; " + apply_ev(eid("E5")) + " rollback;", "S1-H02")
+        legacy_note = ("alter table ac_fleets disable trigger all; "
+                       "update ac_fleets set source_note = '[event] auto-applied from event #' || "
+                       "(select event_id from ac_events where summary like 'E19 %') || ' by Legacy' "
+                       "where country_id='pol' and type_id='fa-50' and fleet_status='active'; "
+                       "alter table ac_fleets enable trigger all; ")
+        refused("an event already recorded in a legacy fleet note (#id) is refused",
+                "begin; " + legacy_note + apply_ev(eid("E19")) + " rollback;", "S1-H03")
+        out = val("begin; alter table ac_fleets disable trigger all; update ac_fleets set source_note = "
+                  "'[event] auto-applied from event #' || (select event_id from ac_events where summary like 'E19 %') || '0' "
+                  "where country_id='pol' and type_id='fa-50' and fleet_status='active'; alter table ac_fleets enable trigger all; "
+                  + apply_ev(eid("E19")) + " rollback;")
+        check("…an id that only shares a prefix (#19 vs #190) is not taken for this event", "S1-H03" not in out, out[:160])
+        ukr32 = ("alter table ac_fleets disable trigger all; "
+                 "insert into ac_fleets(country_id,type_id,fleet_status,quantity,source_note,as_of) "
+                 "values ('ukr','gripen','active',32,'[event] auto-applied from event #9999','2026-11-13'); "
+                 "alter table ac_fleets enable trigger all; ")
+        refused("any event onto a country/type with a legacy, unverified row (UKR Gripen Active 32) is refused",
+                "begin; " + ukr32 + apply_ev(eid("E18")) + " rollback;", "S1-H05")
+        out = val("begin; " + ukr32 +
+                  "select ac_fleet_correct('ukr','gripen','active',32,0,'Test Analyst','S0b: expected C/D delivery had been booked as active', "
+                  "'{\"sources\":[{\"url\":\"https://example.org/s0b\"}]}'::jsonb); "
+                  + apply_ev(eid("E18")) + " rollback;")
+        check("an analyst correction (with source) reconciles the legacy row and lifts the quarantine",
+              not out.startswith("ERR") and out.count('"ok": true') >= 1 and "S1-H05" not in out, out[:200])
+        refused("boundary setting missing → refused (fail closed)",
+                "begin; delete from ac_fleet_settings where key='legacy_apply_end'; " + apply_ev(eid("E5")) + " rollback;", "S1-H00")
+        refused("the boundary is not writable by service_role (only the owner moves it)",
+                "set role service_role; update ac_fleet_settings set value = '2000-01-01T00:00:00Z';", "permission denied")
+        check("the H section left fleets and the log exactly as before", val(snap) == before)
+        check("…and wrote no apply", val("select count(*) from ac_fleet_applications;") == "0")
 
         print("\nE. invariants — nothing that has not happened can change the inventory")
         refused("future-dated expected delivery (UKR Gripen C/D 2027) refused", apply_ev(eid("E1")), "S1-E06")
@@ -213,8 +301,8 @@ def main():
             "select quantity from ac_fleets where country_id='usa' and type_id='f-22' and fleet_status='active';") == "185")
 
         print("\nL. log is append-only")
-        refused("deleting a log row refused", "delete from ac_fleet_applications where application_id = 1;", "S1-L01")
-        refused("editing a log row refused", "update ac_fleet_applications set reason = 'x' where application_id = 1;", "S1-L02")
+        refused("deleting a log row refused", "delete from ac_fleet_applications where application_id = (select min(application_id) from ac_fleet_applications);", "S1-L01")
+        refused("editing a log row refused", "update ac_fleet_applications set reason = 'x' where application_id = (select min(application_id) from ac_fleet_applications);", "S1-L02")
 
         print("\nW. write lock")
         refused("service_role cannot UPDATE ac_fleets directly",
@@ -230,6 +318,13 @@ def main():
                 "permission denied")
         refused("anon cannot execute the write functions",
                 "set role anon; " + apply_ev(eid("E13")), "permission denied")
+        refused("authenticated cannot execute the write functions",
+                "set role authenticated; " + apply_ev(eid("E13")), "permission denied")
+        refused("authenticated cannot correct",
+                "set role authenticated; select ac_fleet_correct('usa','f-22','active',185,1,'x','xxxxxxxxxxxxxxxxxxxxxxxx',"
+                "'{\"sources\":[{\"url\":\"https://x\"}]}'::jsonb);", "permission denied")
+        refused("anon cannot TRUNCATE the log (TRUNCATE bypasses RLS)",
+                "set role anon; truncate ac_fleet_applications;", "permission denied")
         ok, out, err = run("set role service_role; select ac_fleet_correct('pol','fa-50','active',12,12,'Test Analyst',"
                            "'service role path check, no value change', '{\"sources\":[{\"url\":\"https://example.org/x\"}]}'::jsonb);")
         check("service_role CAN change fleets through the logged function", ok and '"ok": true' in out, err[:160])

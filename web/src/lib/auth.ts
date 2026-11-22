@@ -23,7 +23,21 @@ export type AuthResult =
   | { ok: true; name: string; via: "session" | "token" }
   | { ok: false; status: 401 | 403 | 503; error: string };
 
-type Env = { AT_SESSION_SECRET?: string; AT_REVIEWERS?: string };
+type Env = { AT_SESSION_SECRET?: string; AT_REVIEWERS?: string; VERCEL_ENV?: string };
+
+/** RH S1 — Preview / Production isolation. Vercel sets VERCEL_ENV to
+ *  "production", "preview" or "development". Preview deployments are built
+ *  from any pushed branch and, unless the variables are scoped, see the same
+ *  Supabase project as production. Therefore NO deployment other than
+ *  production accepts a write, whatever its secrets are — there is no
+ *  switch to turn this off. (Local `next start` has no VERCEL_ENV and keeps
+ *  working against fixtures / a local database.) */
+export const NONPROD_WRITES_REFUSED =
+  "writes are disabled on non-production deployments (VERCEL_ENV is not \"production\") — this deployment cannot change any data";
+export function nonProductionDeployment(env?: Env): boolean {
+  const v = ((env ? env.VERCEL_ENV : process.env.VERCEL_ENV) ?? "").trim();
+  return v !== "" && v !== "production";
+}
 
 const NOT_CONFIGURED =
   "write access is not configured on this deployment (AT_REVIEWERS / AT_SESSION_SECRET) — all writes are disabled";
@@ -134,6 +148,9 @@ function crossOrigin(req: Request): boolean {
 
 /** The single decision point: who is making this request? */
 export async function authenticate(req: Request, env?: Env): Promise<AuthResult> {
+  if (nonProductionDeployment(env) && !(req.method === "GET" || req.method === "HEAD")) {
+    return { ok: false, status: 503, error: NONPROD_WRITES_REFUSED };
+  }
   const cfg = authConfig(env);
   if (!cfg) return { ok: false, status: 503, error: NOT_CONFIGURED };
   const bearer = /^Bearer\s+(.+)$/i.exec(req.headers.get("authorization") ?? "");

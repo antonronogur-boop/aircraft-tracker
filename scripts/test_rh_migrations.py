@@ -36,7 +36,9 @@ ALLOWED_DROP = {
     "add_rh_observability.sql": ["drop constraint if exists pipeline_runs_script_name_check"],
     # S1: the immutability trigger fires on update/delete (it REFUSES them),
     # and the write lock revokes those privileges — neither changes data.
-    "add_rh_s1_fleet_applications.sql": ["before update or delete on ac_fleet_applications"],
+    "add_rh_s1_fleet_applications.sql": ["before update or delete on ac_fleet_applications",
+                                         "revoke insert, update, delete, truncate, references, trigger on ac_fleet_applications",
+                                         "revoke insert, update, delete, truncate, references, trigger on ac_fleet_settings"],
     "add_rh_s1_fleet_write_lock.sql": ["revoke insert, update, delete, truncate on"],
 }
 # Function bodies ($fn$ ... $fn$) are runtime code, not migration DDL: the S1

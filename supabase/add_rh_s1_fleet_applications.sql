@@ -68,6 +68,35 @@ create unique index if not exists ac_fleet_applications_one_live_apply
   on ac_fleet_applications (event_id, fleet_status)
   where kind = 'event_apply' and reverted_at is null;
 
+-- S1 legacy boundary. Before S1, "approve & apply" changed ac_fleets without
+-- any log: the new log cannot know which events were already applied. The
+-- boundary closes that gap (see ac_fleet_apply_event, S1-H codes):
+--   legacy_apply_end — after this moment no unlogged apply happened.
+--                      Default: the moment this migration runs (conservative).
+--                      It may be moved back to the start of C0 (2026-11-22)
+--                      only after the read-only preflight proves no legacy
+--                      apply after that time (docs/S1_DEPLOYMENT.md).
+create table if not exists ac_fleet_settings (
+  key     text primary key,
+  value   text not null,
+  set_at  timestamptz not null default now(),
+  note    text
+);
+insert into ac_fleet_settings (key, value, note)
+values ('legacy_apply_end', to_char(now() at time zone 'utc', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'),
+        'end of the unlogged approve & apply era; events dated or approved before it are never applied')
+on conflict (key) do nothing;
+alter table ac_fleet_settings enable row level security;
+do $$
+begin
+  if not exists (select 1 from pg_policies
+                 where schemaname = current_schema()
+                   and tablename = 'ac_fleet_settings'
+                   and policyname = 'anon read') then
+    create policy "anon read" on ac_fleet_settings for select using (true);
+  end if;
+end $$;
+
 comment on table ac_fleet_applications is
   'Append-only log of every ac_fleets change (RH S1). Written only by ac_fleet_apply_event / ac_fleet_correct / ac_fleet_revert.';
 
@@ -114,7 +143,7 @@ create or replace function ac_fleet_apply_event(p_event_id bigint, p_actor text,
 returns jsonb
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, pg_temp
 as $fn$
 declare
   ev        ac_events%rowtype;
@@ -127,6 +156,7 @@ declare
   v_out     jsonb := '[]'::jsonb;
   v_dup     bigint;
   v_actor   text := btrim(coalesce(p_actor, ''));
+  v_cutoff  timestamptz;
 begin
   if v_actor = '' then
     raise exception 'S1-A01: actor is required';
@@ -159,6 +189,32 @@ begin
   or (ev.event_type = 'retirement' and v_lc <> 'retirement')
   or (ev.event_type = 'incident'   and v_lc <> 'loss') then
     raise exception 'S1-E07: event % is a % with lifecycle stage "%" — not an executed fleet change', p_event_id, ev.event_type, v_lc;
+  end if;
+
+  -- Legacy boundary: nothing from the unlogged "approve & apply" era can be
+  -- applied again as if it were new (S0b: 45 wrong rows, applies not logged).
+  select value::timestamptz into v_cutoff from ac_fleet_settings where key = 'legacy_apply_end';
+  if v_cutoff is null then
+    raise exception 'S1-H00: legacy boundary (ac_fleet_settings.legacy_apply_end) missing — refusing (fail closed)';
+  end if;
+  if ev.event_date < (v_cutoff at time zone 'utc')::date then
+    raise exception 'S1-H01: event % is dated % — before the logged era (%); pre-S1 inventory is reconciled by analyst correction, never by event apply', p_event_id, ev.event_date, v_cutoff;
+  end if;
+  -- created_at as well as reviewed_at: a pre-S1 event that was applied, then
+  -- rejected and approved again, carries a NEW reviewed_at — its creation
+  -- time still places it in the unlogged era.
+  if ev.created_at is null or ev.created_at < v_cutoff or ev.reviewed_at is null or ev.reviewed_at < v_cutoff then
+    raise exception 'S1-H02: event % was created or approved before the logged era (or has no audited approval) — an unlogged apply may already have used it', p_event_id;
+  end if;
+  if exists (select 1 from ac_fleets
+             where source_note like '[event]%'
+               and source_note ~ ('#' || ev.event_id::text || '([^0-9]|$)')) then
+    raise exception 'S1-H03: event % already changed the inventory before S1 (legacy apply recorded in a fleet row)', p_event_id;
+  end if;
+  if exists (select 1 from ac_fleets
+             where country_id = ev.country_id and type_id = ev.type_id
+               and source_note like '[event]%') then
+    raise exception 'S1-H05: % % is still a legacy, unverified fleet value (pre-S1 apply) — reconcile it by analyst correction (with source) before any event is applied', ev.country_id, ev.type_id;
   end if;
 
   -- Duplicates: the same event, the same evidence, or the same real-world fact.
@@ -291,7 +347,7 @@ create or replace function ac_fleet_revert(p_group uuid, p_actor text, p_reason 
 returns jsonb
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, pg_temp
 as $fn$
 declare
   r       record;
@@ -346,7 +402,7 @@ create or replace function ac_fleet_correct(p_country text, p_type text, p_statu
 returns jsonb
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, pg_temp
 as $fn$
 declare
   cur     ac_fleets%rowtype;
@@ -397,20 +453,48 @@ begin
 end
 $fn$;
 
--- Only the server (service role) may call the write functions.
+-- Privileges. On Supabase every new function and table in "public" is
+-- granted to anon, authenticated and service_role BY DEFAULT PRIVILEGES (not
+-- via PUBLIC). Revoking from PUBLIC alone would leave these SECURITY DEFINER
+-- write functions callable with the public anon key. So, explicitly:
+--   * the three write functions: EXECUTE for service_role only;
+--   * the log table: SELECT only for everyone (reads are public, as for every
+--     ac_ table); no INSERT / UPDATE / DELETE / TRUNCATE for anyone — not even
+--     service_role: rows are written only inside the functions (definer).
+-- Verified by scripts/test_s1_fleet_functions.py under emulated Supabase
+-- default privileges.
 do $$
+declare
+  r  text;
+  fn text;
 begin
-  revoke all on function ac_fleet_apply_event(bigint, text, jsonb) from public;
-  revoke all on function ac_fleet_revert(uuid, text, text) from public;
-  revoke all on function ac_fleet_correct(text, text, text, integer, integer, text, text, jsonb) from public;
-  if exists (select 1 from pg_roles where rolname = 'service_role') then
-    grant execute on function ac_fleet_apply_event(bigint, text, jsonb) to service_role;
-    grant execute on function ac_fleet_revert(uuid, text, text) to service_role;
-    grant execute on function ac_fleet_correct(text, text, text, integer, integer, text, text, jsonb) to service_role;
-  end if;
+  foreach fn in array array['ac_fleet_apply_event(bigint, text, jsonb)',
+                            'ac_fleet_revert(uuid, text, text)',
+                            'ac_fleet_correct(text, text, text, integer, integer, text, text, jsonb)'] loop
+    execute format('revoke all on function %s from public', fn);
+    foreach r in array array['anon', 'authenticated', 'service_role'] loop
+      if exists (select 1 from pg_roles where rolname = r) then
+        execute format('revoke all on function %s from %I', fn, r);
+      end if;
+    end loop;
+    if exists (select 1 from pg_roles where rolname = 'service_role') then
+      execute format('grant execute on function %s to service_role', fn);
+    end if;
+  end loop;
+  execute 'revoke all on function ac_fleet_applications_guard() from public';
+  foreach r in array array['anon', 'authenticated', 'service_role'] loop
+    if exists (select 1 from pg_roles where rolname = r) then
+      execute format('revoke all on function ac_fleet_applications_guard() from %I', r);
+      execute format('revoke insert, update, delete, truncate, references, trigger on ac_fleet_applications from %I', r);
+      execute format('revoke all on sequence ac_fleet_applications_application_id_seq from %I', r);
+      execute format('grant select on ac_fleet_applications to %I', r);
+      execute format('revoke insert, update, delete, truncate, references, trigger on ac_fleet_settings from %I', r);
+      execute format('grant select on ac_fleet_settings to %I', r);
+    end if;
+  end loop;
 end $$;
 
 insert into ac_schema_migrations (name, note)
 values ('add_rh_s1_fleet_applications.sql',
-        'RH S1: ac_fleet_applications log + transactional apply / revert / correct functions')
+        'RH S1: ac_fleet_applications log + legacy boundary + transactional apply / revert / correct functions')
 on conflict (name) do nothing;

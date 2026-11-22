@@ -91,6 +91,37 @@ ok("a truncated published text → G5 (overridable)", (() => { const t = G.evalu
 const lie = JSON.parse(JSON.stringify(fbrief)); lie.page1.primary[0].confidence = lie.page1.primary[0].confidence === "high" ? "low" : "high";
 ok("a confidence changed in the brief only → G3", has(G.evaluateGate({ payload: fx.payload, brief: lie, generatedAt: fx.generated_at, events: clean, now: NOW }), "G3", lie.page1.primary[0].id));
 
+console.log("\nC2. G5R — rendered page fit is checked separately from the content checks");
+{
+  const base = { payload: fx.payload, brief: fbrief, generatedAt: fx.generated_at, events: clean, now: NOW, revision: 7 };
+  const g5r = (t) => t.findings.filter((f) => f.code === "G5R");
+  const pre = G.evaluateGate({ ...base });
+  ok("preview (no approval in the request): render not checked, no G5R finding", pre.render === "not-checked" && g5r(pre).length === 0);
+  const fits = G.evaluateGate({ ...base, render: { version: "r1", revision: 7, measured_at: NOW, pages_measured: 4, pages: [] } });
+  ok("measured, every fixed page fits → no G5R, gate passes", fits.render === "measured" && g5r(fits).length === 0 && fits.blocking.length === 0);
+  const over = G.evaluateGate({ ...base, render: { version: "r1", revision: 7, measured_at: NOW, pages_measured: 4, pages: [{ page: "3", overflow_px: 148 }] } });
+  ok("page 3 overflows by 148 px (the W47 cut table) → blocking G5R, NOT overridable",
+     g5r(over).length === 1 && g5r(over)[0].item === "page 3" && !g5r(over)[0].overridable && over.blocking.length === 1);
+  const overOv = G.evaluateGate({ ...base, render: { version: "r1", revision: 7, measured_at: NOW, pages_measured: 4, pages: [{ page: "3", overflow_px: 148 }] },
+    overrides: [{ finding_id: g5r(over)[0].id, reason: "Looks fine to me in the printed copy, release.", by: "X", at: NOW }] });
+  ok("…an override of a real overflow is ignored", overOv.blocking.length === 1);
+  const tol = G.evaluateGate({ ...base, render: { version: "r1", revision: 7, measured_at: NOW, pages_measured: 4, pages: [{ page: "2", overflow_px: 2 }] } });
+  ok("2 px (sub-line rounding) is within tolerance", g5r(tol).length === 0);
+  const none = G.evaluateGate({ ...base, render: null });
+  ok("approval without a measurement → blocking G5R 'missing' (fail closed)", none.render === "missing" && g5r(none).length === 1 && none.blocking.length === 1);
+  const stale = G.evaluateGate({ ...base, render: { version: "r1", revision: 6, measured_at: NOW, pages_measured: 4, pages: [] } });
+  ok("a measurement of an older revision is not accepted", stale.render === "missing" && /revision 6, not 7/.test(g5r(stale)[0].text));
+  const zero = G.evaluateGate({ ...base, render: { version: "r1", revision: 7, measured_at: NOW, pages_measured: 0, pages: [] } });
+  ok("zero pages measured is not a measurement", zero.render === "missing");
+  const att = G.evaluateGate({ ...base, render: null,
+    overrides: [{ finding_id: g5r(none)[0].id, reason: "Manual check of final PDF: pages 1-4 complete, p.3 table all rows legible.", by: "Duty Officer", at: NOW }] });
+  ok("a missing measurement can be replaced ONLY by a documented manual PDF check (override with reason)", att.blocking.length === 0 && att.overridden.length === 1);
+  const S = jiti("../src/lib/gateServer.ts");
+  ok("malformed render reports are treated as no measurement",
+     S.parseRender({ version: "r1", revision: 1, pages_measured: 4, pages: [{ page: "3", overflow_px: "lots" }] }) === null
+     && S.parseRender({ version: "r0", revision: 1, pages_measured: 4, pages: [] }) === null && S.parseRender("x") === null);
+}
+
 (async () => {
   console.log("\nD. Draft API — approval and release refused by the gate");
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "s1gate-"));
@@ -108,10 +139,11 @@ ok("a confidence changed in the brief only → G3", has(G.evaluateGate({ payload
   delete process.env.NEXT_PUBLIC_SUPABASE_URL; delete process.env.SUPABASE_SERVICE_ROLE_KEY;
   const route = jiti("../src/app/api/command-brief/[week]/draft/route.ts");
   const { NextRequest } = require("next/server");
-  const call = async (week, ops, rev) => {
+  const fit = (rev) => ({ version: "r1", revision: rev, measured_at: NOW, pages_measured: 4, pages: [] });
+  const call = async (week, ops, rev, render = "fit") => {
     const res = await route.POST(new NextRequest(`https://tracker.example/api/command-brief/${week}/draft`, { method: "POST",
       headers: { authorization: "Bearer " + TOKEN, "content-type": "application/json" },
-      body: JSON.stringify({ expected_revision: rev, ops }) }), { params: { week } });
+      body: JSON.stringify({ expected_revision: rev, ops, ...(render === undefined ? {} : { render: render === "fit" ? fit(rev) : render }) }) }), { params: { week } });
     return { status: res.status, j: await res.json() };
   };
   const get = async (week) => (await route.GET(new Request("https://x"), { params: { week } })).json();
@@ -134,11 +166,17 @@ ok("a confidence changed in the brief only → G3", has(G.evaluateGate({ payload
   st = await get("2026-W46");
   ok("clean synthetic week: gate passes", st.gate && st.gate.blocking.length === 0);
   x = await call("2026-W46", [{ type: "status", to: "READY_FOR_APPROVAL" }], st.draft.revision);
+  let y = await call("2026-W46", [{ type: "status", to: "APPROVED" }], x.j.draft.revision, null);
+  ok("approval WITHOUT a page-fit measurement → 409 (G5R missing)", y.status === 409 && y.j.gate.blocking.some((f) => f.code === "G5R" && f.item === "render"), y.j.error);
+  y = await call("2026-W46", [{ type: "status", to: "APPROVED" }], x.j.draft.revision,
+                 { version: "r1", revision: x.j.draft.revision, measured_at: NOW, pages_measured: 4, pages: [{ page: "3", overflow_px: 60 }] });
+  ok("approval with a measured overflow → 409 (G5R page 3, not overridable)", y.status === 409 && y.j.gate.blocking.some((f) => f.code === "G5R" && f.item === "page 3" && !f.overridable));
   x = await call("2026-W46", [{ type: "status", to: "APPROVED" }], x.j.draft.revision);
   ok("clean week approved", x.status === 200 && x.j.draft.status === "APPROVED", x.j.error);
   x = await call("2026-W46", [{ type: "release" }], x.j.draft.revision);
   ok("clean week released, the release record carries the gate result",
-     x.status === 200 && x.j.draft.status === "RELEASED" && x.j.draft.releases.at(-1).gate && x.j.draft.releases.at(-1).gate.blocking.length === 0);
+     x.status === 200 && x.j.draft.status === "RELEASED" && x.j.draft.releases.at(-1).gate && x.j.draft.releases.at(-1).gate.blocking.length === 0
+     && x.j.draft.releases.at(-1).gate.render === "measured");
   fs.writeFileSync(statesFile, JSON.stringify([...W47.event_states, ...[...clean.values()].map((e, i) => i === 0 ? { ...e, review_status: "rejected" } : e)]));
   x = await call("2026-W46", [{ type: "status", to: "EDITING" }], x.j.draft.revision);
   x = await call("2026-W46", [{ type: "status", to: "READY_FOR_APPROVAL" }], x.j.draft.revision);

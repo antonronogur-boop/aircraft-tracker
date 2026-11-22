@@ -15,7 +15,7 @@ import { applyOps, draftState, normalizeBrief, DraftError, type DraftOp } from "
 import type { CommandBriefV2 } from "@/lib/briefTypes";
 import { TEMPLATE_VERSION } from "@/lib/presentation";
 import type { GateOverride } from "@/lib/releaseGate";
-import { gateFor } from "@/lib/gateServer";
+import { gateFor, parseRender } from "@/lib/gateServer";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -53,7 +53,7 @@ export async function POST(req: NextRequest, { params }: { params: { week: strin
     return Response.json({ error: who.error }, { status: who.status, headers: { "Cache-Control": "no-store" } });
   }
   const inp = (await req.json().catch(() => null)) as
-    { expected_revision?: number; ops?: DraftOp[] } | null;
+    { expected_revision?: number; ops?: DraftOp[]; render?: unknown } | null;
   if (!inp || !Array.isArray(inp.ops) || !inp.ops.length || inp.ops.length > 200) {
     return Response.json({ error: "bad request: ops[] required" }, { status: 400 });
   }
@@ -71,7 +71,14 @@ export async function POST(req: NextRequest, { params }: { params: { week: strin
     || (o.type === "status" && o.to === "APPROVED"));
   const batchOverrides: GateOverride[] = inp.ops.filter((o) => o.type === "gate_override")
     .map((o) => ({ finding_id: String((o as { finding_id: string }).finding_id), reason: String((o as { reason: string }).reason ?? "").trim(), by: who.name, at: now }));
-  const gate = needsGate ? await gateFor(x.stored.row, x.brief, state.draft, batchOverrides, now) : null;
+  // G5R: approval and release need the page-fit measurement of THIS revision
+  // (the editor sends it); a gate_override alone is checked without it.
+  const decides = inp.ops.some((o) => o.type === "release" || (o.type === "status" && o.to === "APPROVED"));
+  const overridesRender = batchOverrides.some((o) => o.finding_id.startsWith("G5R|render|"));
+  const gate = needsGate
+    ? await gateFor(x.stored.row, x.brief, state.draft, batchOverrides, now,
+                    decides ? parseRender(inp.render) : overridesRender ? null : undefined)
+    : null;
   let next;
   try {
     next = applyOps(state, x.brief, inp.ops, who.name, now, sha256, gate);

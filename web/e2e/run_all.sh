@@ -29,6 +29,7 @@ echo "== fleet apply policy + API";   node e2e/fleet-apply.unit.cjs || rc=1
 echo "== release gate (W47 + API)";  node e2e/release-gate.unit.cjs || rc=1
 echo "== draft model unit tests"; node e2e/draft.unit.cjs "$ROWS" "$WEEK" || rc=1
 echo "== browser E2E";            BASE="http://localhost:$PORT" OUT="$OUT" WEEK="$WEEK" STRESS_WEEK="${STRESS_WEEK-2026-W40}" LEGACY_WEEK="${LEGACY_WEEK:-2026-W45}" node e2e/command-brief.e2e.cjs || rc=1
+echo "== render fit (G5R)";       BASE="http://localhost:$PORT" WEEK="$WEEK" TOKEN="$E2E_TOKEN_A" node e2e/render-fit.e2e.cjs || rc=1
 echo "== PDF / Word parity";      python3 e2e/check_parity.py "$OUT/published_brief.json" "$OUT/command_brief.pdf" "$OUT/command_brief.docx" || rc=1
 echo "== Word template";          python3 e2e/check_template.py "$OUT/Command_Air_Intelligence_Brief.dotx" || rc=1
 pkill -f "next-server" >/dev/null 2>&1

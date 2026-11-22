@@ -62,3 +62,15 @@ Ezek kívülről nem hívhatók; a védelem a titok birtoklása.
 | `AT_REVIEWERS`, `AT_SESSION_SECRET` | Vercel (Production) |
 | `ANTHROPIC_API_KEY`, `TELEGRAM_*` | GitHub Actions secrets |
 | `BACKUP_PASSPHRASE` | GitHub Actions secret (csak a `backup.yml` kapja meg) és a jelszókezelő |
+
+## 6. Környezeti izoláció (RH S1, 2026-11-22)
+
+| Környezet | Írhat? | Védelem |
+|---|---|---|
+| Vercel Production (`VERCEL_ENV=production`) | igen, hitelesítve | `authenticate()` |
+| Vercel Preview / Development | **nem** — minden nem-GET kérés 503, adatbázishívás nélkül, titkoktól függetlenül | `nonProductionDeployment()` az `auth.ts`-ben; nincs kikapcsoló |
+| GitHub Actions, `master` ág | igen | — |
+| GitHub Actions, bármely más ág vagy tag (kézi `workflow_dispatch`) | **nem** — a `supabase_client` minden írást a kérés előtt megtagad (`AT_WRITE_BRANCHES`, alapértelmezés `master`) | `write_refusal()`; tartós párja: GitHub Environments ágszabállyal (javasolt, külön döntés) |
+| Helyi futtatás | igen (a felhasználó gépén, a saját kulcsával) | — |
+
+Megjegyzés: a Vercel Preview scope változóit innen nem lehet ellenőrizni; elvárt állapot: a Preview-ban nincs `SUPABASE_SERVICE_ROLE_KEY`, `AT_REVIEWERS`, `AT_SESSION_SECRET`.
