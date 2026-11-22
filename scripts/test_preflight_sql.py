@@ -49,6 +49,14 @@ def main():
             "alter default privileges in schema public grant all on tables to anon, authenticated, service_role; "
             "alter default privileges in schema public grant all on functions to anon, authenticated, service_role; "
             "alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;")
+        leg = open(os.path.join(os.path.dirname(SQL), "preflight_s1_legacy_readonly.sql")).read()
+        ok, err = T.apply(PORT, [f for f in T.manifest() if "rh_s1" not in f])
+        check("migrations up to (not incl.) S1 apply", ok, err)
+        ok, out, err = run(leg)
+        check("legacy preflight BEFORE migration 1 runs (the table does not exist yet)",
+              ok and out.strip().endswith("migration 1 not applied"), out or err)
+        ok, out, err = run(open(SQL).read())
+        check("security preflight BEFORE migration 1 runs", ok, err)
         ok, err = T.apply(PORT, T.manifest())
         check("all migrations apply", ok, err)
 
@@ -65,9 +73,8 @@ def main():
         check("TRUNCATE by the API roles is reported (RLS does not cover it)", any(x[0] == "B truncate" for x in r))
         check("a table without RLS (pipeline_runs here) is reported", any(x[0] == "G rls off" and x[1] == "pipeline_runs" for x in r))
 
-        leg = open(os.path.join(os.path.dirname(SQL), "preflight_s1_legacy_readonly.sql")).read()
         ok, out, err = run(leg)
-        check("the legacy preflight runs and reads the boundary", ok and out.count("|") == 6 and "T" in out.split("|")[-1], out or err)
+        check("the legacy preflight AFTER migration 1 reads the boundary", ok and out.count("|") == 6 and "T" in out.split("|")[-1], out or err)
 
         print("\nplanted faults")
         before = run("select count(*), sum(n_tup_ins + n_tup_upd + n_tup_del) from pg_stat_user_tables;")[1]

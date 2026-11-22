@@ -19,5 +19,9 @@ select
   (select count(*) from ac_events where review_status = 'approved')                                    as approved_events,
   (select max(as_of)::text from ac_fleets where source_note like '[event]%')                            as last_legacy_note,
   (select max(reviewed_at)::text from ac_events where review_status = 'approved')                      as last_approval,
+  -- the table may not exist yet: read it through a query string, which is
+  -- only parsed when the table is there (a direct reference fails to parse)
   (select case when to_regclass('public.ac_fleet_settings') is null then 'migration 1 not applied'
-               else (select value from ac_fleet_settings where key = 'legacy_apply_end') end)          as boundary;
+               else (xpath('/row/value/text()', query_to_xml(
+                      'select value from ac_fleet_settings where key = ''legacy_apply_end''', false, true, '')))[1]::text
+          end)                                                                                         as boundary;
