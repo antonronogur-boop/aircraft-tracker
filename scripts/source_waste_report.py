@@ -48,6 +48,10 @@ IRRELEVANT = "irrelevant"
 # A 'raw' nem szamit: azt a modell meg nem latta, tehat nem tudjuk rola,
 # mi lett volna. Beleszamitva alulbecsulnenk minden forras aranyat.
 NOT_YET_SEEN = {"raw", None, ""}
+# HF-01 (2026-12): the collector now STORES entries its keyword prefilter
+# does not pass. The model never sees them, so they are neither "seen" nor
+# waste — counting them would dilute the irrelevant share.
+STORED_ONLY = {"prefilter_out", "potentially_relevant"}
 
 
 def arg_value(flag, default=None):
@@ -84,6 +88,8 @@ def main():
         sid = a.get("source_id") or "(nincs forras)"
         st = a.get("status")
         status_mix[sid][st or "(ures)"] += 1
+        if st in STORED_ONLY:
+            continue
         if st in NOT_YET_SEEN:
             raw[sid] += 1
             continue

@@ -112,8 +112,12 @@ export async function loadBundle(): Promise<Bundle> {
     fetchTable<Country>("ac_countries", "select=country_id,name,region"),
     fetchTable<Fleet>("ac_fleets", "select=*"),
     fetchTable<FleetEvent>("ac_events", "select=*&order=created_at.desc"),
+    // HF-01: the collector also stores entries it does not process
+    // (prefilter_out / potentially_relevant). No page links to them, so
+    // they are not loaded — the payload stays what it was before HF-01.
     fetchTable<Article>("ac_articles",
-      "select=article_id,source_id,title,url,publish_date,collected_date"),
+      "select=article_id,source_id,title,url,publish_date,collected_date" +
+      "&or=(status.is.null,status.not.in.(prefilter_out,potentially_relevant))"),
   ]);
   return { types, countries, fleets, events, articles };
 }

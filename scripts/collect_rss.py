@@ -1,9 +1,13 @@
 # -*- coding: utf-8 -*-
 """Collect aircraft-related articles from RSS sources into ac_articles.
 
-Relevance pre-filter: an item is kept if it mentions any catalogue aircraft
-name/alias OR a generic procurement keyword. Everything else is skipped
-before it ever reaches the (paid) AI processing step.
+Relevance pre-filter: an item is PROCESSED if it mentions any catalogue
+aircraft name/alias OR a generic procurement keyword. Since hotfix HF-01
+(2026-12) every other feed entry is STORED as well, with status
+prefilter_out or potentially_relevant and a reason in failure_reason. Those
+rows are never sent to the (paid) AI step — process_articles.py selects
+status=raw only — so the running cost is unchanged, but nothing collected is
+lost any more.
 
 Dedupe: article_id = 'rss-' + sha256(url)[:16]; DB-side on_conflict ignore.
 
@@ -26,7 +30,10 @@ import feedparser
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import supabase_client as db  # noqa: E402
 
-MAX_PER_FEED = 30
+# HF-01: 30 -> 50. Militarnyi publishes ~30 entries in ~28 h (feed snapshot
+# 2026-12-21) and the collector runs once a day, so a busy day overflowed the
+# old cap. Entries are cheap to store; only prefilter-passing ones cost money.
+MAX_PER_FEED = 50
 POLITENESS_DELAY_S = 2
 # Egy forras SOHA nem allithatja meg a gyujtest: minden feed sajat
 # idokorlattal (FETCH_TIMEOUT_S) es sajat hibakezelessel fut; a hibas feed
@@ -81,6 +88,46 @@ def is_relevant(title, summary, type_keywords):
     if any(kw in text for kw in type_keywords):
         return True
     return any(kw in text for kw in GENERIC_KEYWORDS)
+
+
+# HF-01: air-domain news outside the fleet scope (operations, air policing,
+# air defence, C-UAS, air-launched weapons, basing). Tagged
+# potentially_relevant: stored, NOT processed, no model call.
+AIR_DOMAIN_KEYWORDS = [
+    "air defence", "air defense", "air-defence", "air-defense", "drone",
+    "uav", "unmanned aerial", "counter-drone", "c-uas", "shahed", "geran",
+    "missile", "interceptor", "patriot", "iris-t", "nasams", "s-300", "s-400",
+    "airspace", "air base", "airbase", "airfield", "scrambled", "scramble",
+    "intercept", "air policing", "qra", "radar", "air strike", "airstrike",
+    "glide bomb", "cruise missile", "ballistic missile", "sortie",
+    "air force", "airlift", "air traffic",
+]
+
+STATUS_PREFILTER_OUT = "prefilter_out"
+STATUS_POTENTIALLY_RELEVANT = "potentially_relevant"
+
+
+def air_domain(title, summary):
+    text = "{} {}".format(title or "", summary or "").lower()
+    return any(k in text for k in AIR_DOMAIN_KEYWORDS)
+
+
+def classify_row(row, title, summary, english, type_keywords):
+    """HF-01: decide the stored status. Returns the row (mutated).
+    raw -> will be processed; prefilter_out / potentially_relevant -> stored
+    only. Non-English sources are never prefiltered (the Haiku gate decides
+    there, unchanged)."""
+    if not english or is_relevant(title, summary, type_keywords):
+        return row
+    if air_domain(title, summary):
+        row["status"] = STATUS_POTENTIALLY_RELEVANT
+        row["failure_reason"] = ("prefilter: air-domain, outside the current "
+                                 "fleet scope (stored, not processed)")
+    else:
+        row["status"] = STATUS_PREFILTER_OUT
+        row["failure_reason"] = ("prefilter: no fleet or air-domain keyword "
+                                 "(stored, not processed)")
+    return row
 
 
 def article_row(entry, source):
@@ -166,9 +213,10 @@ def apply_feed_url_fixes():
 
 
 def collect_source(source, type_keywords):
-    """Egy forras teljes feldolgozasa. Visszaad: (bekuldott sorok, kihagyott
-    irrelevans, statusz-dict). Kivetelt NEM dob tovabb."""
-    st = {"ok": False, "entries": 0, "submitted": 0}
+    """Egy forras teljes feldolgozasa. Visszaad: (tarolt sorok, ebbol
+    feldolgozasra NEM kerulo, statusz-dict). Kivetelt NEM dob tovabb."""
+    st = {"ok": False, "entries": 0, "submitted": 0, "to_process": 0,
+          "stored_only": 0}
     try:
         feed = fetch_feed(source["rss_url"])
         st["entries"] = len(feed.entries)
@@ -183,13 +231,15 @@ def collect_source(source, type_keywords):
                 continue
             title = entry.get("title") or ""
             summary = entry.get("summary") or entry.get("description") or ""
-            if english and not is_relevant(title, summary, type_keywords):
+            row = classify_row(article_row(entry, source), title, summary,
+                               english, type_keywords)
+            if row["status"] != "raw":
                 skipped += 1
-                continue
-            rows.append(article_row(entry, source))
+            rows.append(row)
         if rows:
             db.insert_ignore_duplicates("ac_articles", rows, "article_id")
-        st.update(ok=True, submitted=len(rows))
+        st.update(ok=True, submitted=len(rows), to_process=len(rows) - skipped,
+                  stored_only=skipped)
         return len(rows), skipped, st
     except Exception as e:  # noqa: BLE001
         st["error"] = "{}: {}".format(type(e).__name__, str(e)[:160])
@@ -206,30 +256,38 @@ def main():
             "rss_url": "not.is.null", "enabled": "eq.true"})
         print("RSS sources: {}".format(len(sources)))
 
-        total, skipped, per_source = 0, 0, {}
+        # total = rows that go on to processing (raw) — the same meaning
+        # items_processed always had; stored = every row written (HF-01).
+        total, skipped, stored, per_source = 0, 0, 0, {}
         for source in sources:
             n, sk, st = collect_source(source, type_keywords)
-            total += n
+            total += n - sk
             skipped += sk
+            stored += n
             per_source[source["source_id"]] = st
             if not st["ok"]:
                 print("  [FAIL] {} — {} (skipped; the other sources continue)"
                       .format(source["source_name"], st["error"]))
-            elif n:
-                print("  [OK] {} — {} relevant items".format(
-                    source["source_name"], n))
+            elif n - sk:
+                print("  [OK] {} — {} stored, {} to process".format(
+                    source["source_name"], n, n - sk))
             else:
-                print("  [--] {} — nothing relevant ({} entries)".format(
-                    source["source_name"], st["entries"]))
+                print("  [--] {} — {} stored, nothing to process ({} entries)"
+                      .format(source["source_name"], n, st["entries"]))
             time.sleep(POLITENESS_DELAY_S)
 
         failed = sorted(k for k, v in per_source.items() if not v["ok"])
-        print("Done. Submitted: {} (irrelevant skipped: {}) · sources ok {} / "
-              "failed {}{}".format(total, skipped, len(sources) - len(failed),
+        print("Done. Stored: {} · to process: {} · stored only, not processed: {} "
+              "· sources ok {} / failed {}{}".format(
+                  stored, total, skipped, len(sources) - len(failed),
                                     len(failed),
                                     " ({})".format(", ".join(failed))
                                     if failed else ""))
+        # HF-01: skipped_irrelevant keeps its name for dashboard continuity
+        # but these entries are now STORED (stored_not_processed).
         details = {"sources_checked": len(sources), "skipped_irrelevant": skipped,
+                   "stored_not_processed": skipped, "stored_total": stored,
+                   "collector_rule": "HF-01",
                    "sources_failed": failed, "sources": per_source}
         if sources and len(failed) == len(sources):
             # Ha EGYETLEN forras sem mukodott, az rendszerhiba (halozat,
