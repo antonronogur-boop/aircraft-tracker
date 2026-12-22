@@ -106,12 +106,19 @@ export interface Bundle {
   articles: Article[];
 }
 
+export const EVENT_COLUMNS = "event_id,article_id,event_type,country_id,type_id,counterparty_country_id," +
+  "quantity,value_usd_m,event_date,summary,confidence,review_status,unresolved_type_name," +
+  "unresolved_country_name,created_at";
+
 export async function loadBundle(): Promise<Bundle> {
   const [types, countries, fleets, events, articles] = await Promise.all([
     fetchTable<AircraftType>("ac_aircraft_types", "select=*"),
     fetchTable<Country>("ac_countries", "select=country_id,name,region"),
     fetchTable<Fleet>("ac_fleets", "select=*"),
-    fetchTable<FleetEvent>("ac_events", "select=*&order=created_at.desc"),
+    // HF-02: only the columns the pages use (FleetEvent). select=* grew past
+    // the 2 MB limit of the Next.js data cache; the refresh could no longer
+    // be stored and the dashboard stayed frozen at its last cached copy.
+    fetchTable<FleetEvent>("ac_events", `select=${EVENT_COLUMNS}&order=created_at.desc,event_id.desc`),
     // HF-01: the collector also stores entries it does not process
     // (prefilter_out / potentially_relevant). No page links to them, so
     // they are not loaded — the payload stays what it was before HF-01.

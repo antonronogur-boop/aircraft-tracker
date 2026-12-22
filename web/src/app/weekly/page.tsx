@@ -1,4 +1,4 @@
-import { loadReports } from "@/lib/reports";
+import { loadReport, loadReportHeads } from "@/lib/reports";
 import { PageHeader } from "@/components/ui";
 import { WeeklyReportView } from "@/components/WeeklyReportView";
 import { PrintButton } from "@/components/PrintButton";
@@ -9,8 +9,8 @@ export const dynamic = "force-dynamic";
 export type { ReportRow } from "@/lib/reports";
 
 export default async function WeeklyPage() {
-  const reports = await loadReports(30);
-  const latest = reports[0];
+  const reports = await loadReportHeads(30);
+  const latest = reports[0] ? await loadReport(reports[0].week_label) : undefined;
 
   return (
     <div>

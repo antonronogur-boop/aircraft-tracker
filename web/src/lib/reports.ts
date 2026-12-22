@@ -29,6 +29,17 @@ export async function loadReports(limit = 30): Promise<ReportRow[]> {
   return fetchTable<ReportRow>("ac_reports", `select=*&order=period_end.desc&limit=${limit}`);
 }
 
+export type ReportHead = Omit<ReportRow, "payload">;
+
+/** The archive list without the report bodies (HF-02): the page used to
+ *  download every full report on each visit just to print the week labels. */
+export async function loadReportHeads(limit = 30): Promise<ReportHead[]> {
+  const fx = await fixtureRows();
+  if (fx) return fx.slice(0, limit).map(({ payload: _p, ...h }) => h);
+  return fetchTable<ReportHead>("ac_reports",
+    `select=report_id,week_label,period_start,period_end,generated_at&order=period_end.desc&limit=${limit}`);
+}
+
 /** week = "2026-W46" vagy "latest" */
 export async function loadReport(week: string): Promise<ReportRow | undefined> {
   const fx = await fixtureRows();
