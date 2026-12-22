@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { EventBadge } from "@/components/ui";
+import { EmploymentReview } from "@/components/EmploymentReview";
 
 interface PendingEvent {
   event_id: number;
@@ -64,7 +65,7 @@ export default function ReviewPage() {
 
   useEffect(() => { void load(); }, []);
 
-  async function decide(ids: number[], action: "approve" | "reject" | "approve_apply") {
+  async function decide(ids: number[], action: "approve" | "reject") {
     setBusy((b) => new Set([...b, ...ids]));
     for (const id of ids) {
       try {
@@ -110,6 +111,8 @@ export default function ReviewPage() {
         <p className="mt-1 text-sm text-slate-500">
           {events.length} pending extracted events — approve what belongs on the public pages.
           The triage is advisory: it sorts the queue, the decision stays yours.
+          Approving never changes the ORBAT — applying an approved event to the inventory is a separate,
+          checked step on <a href="/admin/orbat" className="text-sky-300 hover:underline">ORBAT apply</a>.
         </p>
         <p className="mt-1 flex flex-wrap gap-2 text-[11px]">
           {Object.entries(counts).map(([k, v]) => (
@@ -202,14 +205,6 @@ export default function ReviewPage() {
                 )}
               </div>
               <div className="flex shrink-0 gap-1.5">
-                {e.country_id && e.type_id && e.quantity != null &&
-                  ["order", "delivery", "retirement", "incident"].includes(e.event_type) && (
-                  <button onClick={() => decide([e.event_id], "approve_apply")}
-                          title="Approve AND apply to fleet baseline (order -> on_order, delivery -> active, retirement/incident -> active-)"
-                          className="rounded bg-cyan-600/70 px-2 py-1 text-xs text-white hover:bg-cyan-600">
-                    ✓+fleet
-                  </button>
-                )}
                 <button onClick={() => decide([e.event_id], "approve")}
                         className="rounded bg-emerald-600/70 px-2 py-1 text-xs text-white hover:bg-emerald-600">✓</button>
                 <button onClick={() => decide([e.event_id], "reject")}
@@ -220,6 +215,7 @@ export default function ReviewPage() {
           {events.length === 0 && <p className="text-sm text-slate-600">Queue is empty — nice.</p>}
         </div>
       )}
+      <EmploymentReview />
     </div>
   );
 }

@@ -33,6 +33,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ac_match  # noqa: E402
+import ac_state  # noqa: E402
 import ac_programmes as acprog  # noqa: E402
 import usage_tracker as usage  # noqa: E402  (RH-06 koltseg-elszamolas)
 
@@ -157,8 +158,8 @@ def value_breakdown(events):
     out, years = {}, set()
     for e in events:
         v = e.get("value_usd_m")
-        if v in (None, ""):
-            continue
+        if v in (None, "") or e.get("value_counted") is False:
+            continue      # a shared, planned or earlier contract counts once
         try:
             v = float(v)
         except (TypeError, ValueError):
@@ -899,7 +900,7 @@ def maturity_matrix(developments):
             withdrawal.append({
                 "domain": dom, "label": label, "stage": stage,
                 "effect_timing": d.get("effect_timing"),
-                "note": (d.get("capability_delta") or "")[:160]})
+                "note": first_sentences(d.get("capability_delta") or "", 1, 220)})
             continue
         mat = STAGE_MATURITY.get(stage, "Intent")
         grid.setdefault(dom, {}).setdefault(mat, []).append(label)
@@ -1010,6 +1011,16 @@ Return STRICT JSON only:
 RULES — each traces to a specific failure in earlier editions:
 - ACCOUNT FOR EVERY INPUT EVENT: in a development's event_ids or in
   dropped_event_ids with a reason.
+- OPERATIONAL EVENTS ARE NOT "NO PROCUREMENT EFFECT". A verified loss, air
+  strike, interception, first use of a weapon or drone, or a change in air
+  defence is a development in its own right (lane "operational"). Never drop
+  one because it contains no contract. The Russia-Ukraine air war comes first.
+  Report what is evidenced: that it happened, where, with what. Leave effect,
+  subtype and "first ever" open unless a source proves them.
+- same_incident_reports ARE THE SAME EVENT. Count it once. State the cause
+  given in this event; if an earlier report gave another cause, say that the
+  first attribution was superseded. If the quantity is disputed, say so.
+- contract_state "planned" IS NOT A CONTRACT: write "plans to sign".
 - SELECT ON CAPABILITY EFFECT, NOT ON MONEY OR VOLUME. A $90M counter-UAS
   interceptor buy that fields next year can outrank a multi-billion order that
   reaches IOC in 2033. Aim for 4-8 developments; fewer on a quiet week.
@@ -1100,6 +1111,8 @@ RULES — each traces to a specific failure in earlier editions:
   reporting only the later date understates near-term change.
 - A DELAY IS NOT AN ARRIVAL. If the news is a slip, set milestone_kind to
   "schedule_slip". Never present a delay as a capability milestone.
+- NEVER WRITE A RECORD NUMBER ("event 1473", "per event 1501") in any text
+  field. Name the source or the date instead; ids belong in event_ids only.
 - Write nothing you cannot trace to the events given. BE COMPACT — stay within
   the stated sentence limits so the JSON fits the response budget."""
 
@@ -1166,6 +1179,11 @@ RULES:
   reporting does not establish it, and you may not judge that an adversary
   deliberately denied coverage. If you find yourself writing "demonstrated
   effective counter-X", stop and write what the evidence bounds instead.
+- ONE INCIDENT IS NOT A CONDITION. From one friendly-fire loss or one crash
+  you may judge what was lost, never that procedures, training or readiness
+  are deficient.
+- WRITE THE BOTTOM LINE TO STAND ALONE: no "separate", "also" or "another"
+  that refers to something the reader has not been told.
 - LINEAGE IS COMPUTED, NOT ESTIMATED. Two event records drawn from one article
   are ONE evidence chain. The system recomputes this and will cap your
   confidence accordingly, so do not claim high confidence on single-chain
@@ -1646,12 +1664,9 @@ def propagate_stage_corrections(developments, events):
 # 4-6 sor, es ez teszi a terméket heti hirszerzo termékké.
 
 _WATCH_STATE = {
-    "resolved":  "resolved — the next observable occurred",
-    "escalated": "escalated — new evidence strengthened it",
-    "unchanged": "unchanged — no new evidence this period",
-    "dropped":   "dropped — no longer assessed as priority",
-    "new":       "new this period",
-}
+    "escalated": "impact raised", "unchanged": "still open, on this week's list", "new": "new watch item",
+    "reported": "new reporting this week", "open": "open, no new evidence this week",
+    "closed": "closed: no evidence for four weeks", "dropped": "dropped"}
 
 
 def _norm_key(text):
@@ -1659,6 +1674,46 @@ def _norm_key(text):
     return " ".join(sorted(
         w for w in re.findall(r"[a-z0-9\-]{3,}", str(text or "").lower())
         if w not in _KW_STOP))[:120]
+
+
+_GENERIC_NAMES = {"usaf", "ukraine", "russia", "united", "states", "ioc", "foc", "mod", "nato", "us", "uk"}
+
+
+def _issue_names(text):
+    """Programme names and designators of a watch line or title."""
+    out = set()
+    for t in re.findall(r"[A-Za-z0-9][A-Za-z0-9\-]+", str(text or "")):
+        if (any(c.isdigit() for c in t) and any(c.isalpha() for c in t)) or (t[0].isupper() and len(t) >= 3):
+            out.add(re.sub(r"(?<=\d)[a-z]{1,2}$", "", t.lower()))     # F-16AM ~ F-16
+    return out
+
+
+_NATIONS = {"ital": "ita", "spain": "esp", "spanish": "esp", "german": "deu", "turk": "tur", "ukrain": "ukr", "poland": "pol",
+            "polish": "pol", "czech": "cze", "austria": "aut", "greece": "grc", "greek": "grc", "peru": "per", "canad": "can",
+            "taiwan": "twn", "israel": "isr", "france": "fra", "french": "fra", "united kingdom": "gbr", "raf ": "gbr",
+            "usaf": "usa", "us navy": "usa", "united states": "usa", "russia": "rus", "romania": "rou", "hungar": "hun",
+            "serbia": "srb", "croatia": "hrv", "japan": "jpn", "korea": "kor", "australia": "aus", "thai": "tha", "uzbek": "uzb"}
+
+
+def _nations(text):
+    t = str(text or "").lower()
+    return {c for k, c in _NATIONS.items() if k in t}
+
+
+def _same_issue(a, b):
+    """Same subject: the same designator, or two shared names - and not two
+    different countries' programmes of one type."""
+    na, nb = _nations(a), _nations(b)
+    if na and nb and not na & nb:
+        return False
+    x, y = _issue_names(a), _issue_names(b)
+    both = (x & y) - {"block", "programme", "delivery", "contract", "fighter", "tranche", "lot"}
+    if not both - _GENERIC_NAMES:
+        return False
+    rare = {t for t in both - _GENERIC_NAMES if len(t) >= 4 and not any(t.startswith(k.strip()) for k in _NATIONS)}
+    if rare and na & nb:
+        return True          # same country and the same named programme
+    return any(any(c.isdigit() for c in t) for t in both) and len(both) >= 2 or len(both - _GENERIC_NAMES) >= 2
 
 
 def since_last_week(current, previous, max_rows=6):
@@ -1678,6 +1733,9 @@ def since_last_week(current, previous, max_rows=6):
     def dev_index(payload):
         out = {}
         for d in (payload or {}).get("developments") or []:
+            # an older event with new evidence is not "new to the reporting"
+            if d.get("novelty_class") in (ac_state.EARLIER, ac_state.REPEAT):
+                continue
             key = d.get("programme_id") or _norm_key(
                 d.get("display_label") or d.get("title"))
             if not key:
@@ -1730,33 +1788,50 @@ def since_last_week(current, previous, max_rows=6):
     # --- az elozo heti watchok allapota ---
     prev_watch = (previous or {}).get("priority_watch") or []
     cur_watch = (current or {}).get("priority_watch") or []
-    cur_keys = {_norm_key(w.get("issue")): w for w in cur_watch}
+    # AT-17: every earlier watch item gets a reasoned state. The wording of an
+    # item changes from week to week, so items are matched on their names and
+    # designators, not on the exact sentence; items carried from before stay
+    # on the list until they are reported on, taken up again, or four weeks
+    # pass without evidence.
+    carried = [w for w in ((previous or {}).get("since_last_week") or {}).get("watch") or []
+               if w.get("state") == "open"]
+    have = {_norm_key(w.get("issue")) for w in prev_watch}
+    pool = list(cur_watch)
     watch = []
-    for w in prev_watch:
-        k = _norm_key(w.get("issue"))
-        match = cur_keys.pop(k, None)
+    for w in list(prev_watch) + [c for c in carried if _norm_key(c.get("issue")) not in have]:
+        match = next((c for c in pool if _same_issue(w.get("issue"), c.get("issue"))), None)
+        hit = None if match else next((d for d in cur_d.values() if _same_issue(
+            w.get("issue"), "{} {}".format(d.get("title"), d.get("display_label")))), None)
+        ev = None if (match or hit) else next((e for e in (current or {}).get("week_events") or []
+                                               if ac_state.is_news(e) and _same_issue(w.get("issue"), e.get("summary"))), None)
+        weeks = int(w.get("weeks_open") or 0) + 1
         if match:
-            prev_rank = {"high": 0, "medium": 1, "low": 2}
-            if prev_rank.get(match.get("impact_if_confirmed"), 3) < \
-                    prev_rank.get(w.get("impact_if_confirmed"), 3):
-                st = "escalated"
-            else:
-                st = "unchanged"
+            pool.remove(match)
+            rank = {"high": 0, "medium": 1, "low": 2}
+            st = "escalated" if rank.get(match.get("impact_if_confirmed"), 3) < rank.get(
+                w.get("impact_if_confirmed"), 3) else "unchanged"
+        elif hit or ev:
+            st = "reported"
         else:
-            st = "dropped"
-        watch.append({"issue": w.get("issue"), "state": st,
-                      "state_label": _WATCH_STATE[st],
-                      "next_observable": (match or w).get("next_observable")})
-    for k, w in cur_keys.items():
-        watch.append({"issue": w.get("issue"), "state": "new",
-                      "state_label": _WATCH_STATE["new"],
+            st = "closed" if weeks >= 4 else "open"
+        row = {"issue": w.get("issue"), "state": st, "state_label": _WATCH_STATE[st],
+               "next_observable": (match or w).get("next_observable")}
+        if st == "open":
+            row["weeks_open"] = weeks
+        if hit:
+            row["see"] = hit.get("display_label") or hit.get("title")
+        elif ev:
+            row["see"], row["event_id"] = lead_sentence(ev.get("summary"), 200)[0], ev.get("event_id")
+        watch.append(row)
+    for w in pool:
+        watch.append({"issue": w.get("issue"), "state": "new", "state_label": _WATCH_STATE["new"],
                       "next_observable": w.get("next_observable")})
 
     return {
         "previous_week": (previous.get("report_meta") or {}).get("week_label")
         or previous.get("week_label"),
         "programmes": rows[:max_rows],
-        "watch": watch[:8],
+        "watch": sorted(watch, key=lambda r: ("escalated", "reported", "closed", "new", "unchanged", "open").index(r["state"]))[:24],
         "note": ("Programme-level comparison against the previous published "
                  "report. 'Unchanged' means no new evidence, not that the "
                  "programme stopped."),
@@ -1776,7 +1851,60 @@ def since_last_week(current, previous, max_rows=6):
 #   3. Deep dive               — a het legfontosabb temaja, 4 kerdesre bontva
 #   4. Watch next              — 3-5 watch + az elozo hetiek allapota
 
-def build_briefing(week_label, judgements, developments, timeline, diff, stats):
+_LIN_RX = re.compile(r"across\s+(\d+)\s+independent source chain", re.I)
+
+
+def normalize_lineage(d):
+    """AT-03 for stored payloads: one shown count = the count stated in the
+    deterministic lineage basis. A lower model reading is kept apart."""
+    m = _LIN_RX.search(str(d.get("lineage_basis") or ""))
+    if not m:
+        return d
+    n = max(int(m.group(1)), 1)
+    cur = int(d.get("independent_lineages") or 1)
+    if cur != n:
+        if cur < n:
+            d["model_lineages"] = cur
+        d["independent_lineages"] = n
+    return d
+
+
+def lead_sentence(text, soft_limit):
+    """The first complete sentence (P2/AT-26: never a word cut in half).
+    If even that sentence is longer than the soft limit it is kept whole
+    and the caller marks the field for editing — shortening is an edit,
+    not a truncation."""
+    t = (text or "").strip()
+    if not t:
+        return "", False
+    first = _sentences(t)[0].strip()
+    return first, len(first) > soft_limit
+
+
+def first_sentences(text, n, limit):
+    """Up to n whole sentences within the limit (at least one, never cut)."""
+    out = []
+    for x in _sentences(text or ""):
+        if out and (len(out) >= n or len(" ".join(out + [x])) > limit):
+            break
+        out.append(x)
+    return " ".join(out)
+
+
+def slide_title(d, limit=78):
+    """Country and type written out, without the trailing details: "Czechia —
+    IRIS-T air-to-air missile contract with Diehl Defence for JAS-39 Gripen
+    fleet". Cut only at a comma, a bracket or a dash, never inside a clause."""
+    t = str(d.get("title") or d.get("display_label") or "")
+    while len(t) > limit:
+        cut = max(t.rfind(", "), t.rfind(" ("), t.rfind("; "), t.rfind(" – "), t.rfind(" — ") if t.count(" — ") > 1 else -1)
+        if cut < 30:
+            break
+        t = t[:cut]
+    return t
+
+
+def build_briefing(week_label, judgements, developments, timeline, diff, stats, air_war=None):
     """A briefing-nezet adatretege. Nem hiv modellt: kizarolag a mar
     QA-n atment tartalombol valogat, hogy a kapu ne legyen megkerulhetó."""
     j = judgements or {}
@@ -1792,8 +1920,9 @@ def build_briefing(week_label, judgements, developments, timeline, diff, stats):
     slide1 = {
         "bottom_line": j.get("bottom_line") or "",
         "headline_changes": [{
-            "label": d.get("display_label") or d.get("title"),
-            "what": (d.get("capability_delta") or "")[:180],
+            "label": slide_title(d),
+            "what": lead_sentence(d.get("capability_delta"), 180)[0],
+            "needs_edit": lead_sentence(d.get("capability_delta"), 180)[1],
             "confidence": d.get("confidence"),
             "effect_timing": d.get("effect_timing"),
             "full_capability_timing": d.get("full_capability_timing"),
@@ -1809,8 +1938,23 @@ def build_briefing(week_label, judgements, developments, timeline, diff, stats):
             "comparable": ((stats or {}).get("collection_health") or {})
             .get("wow_comparable"),
         },
+        # one count, from the manifest (AT-02); kept in the data for the
+        # analyst, not printed on the slide
         "withheld": len(j.get("judgements_requiring_review") or []),
     }
+    if not slide1["bottom_line"]:
+        # deterministic, from released items only: never an empty headline
+        slide1["bottom_line"] = " ".join(
+            ac_state.news_sentence(d) for d in top) or (
+            "No newly evidenced air-power change met the release threshold this week.")
+        slide1["bottom_line_origin"] = "deterministic"
+
+    # P1.2: the war opens the deck, in the words of the report chapter
+    war = air_war or {}
+    war_tot = (war.get("ukr") or {}).get("total") or {}
+    if war.get("text") and war_tot.get("launched"):
+        slide1["air_war"] = war["text"][:2]
+        slide1["bottom_line"] = first_sentences(slide1["bottom_line"], 2, 420)
 
     # --- 2. slide: NOW | 1-3 YEARS | >3 YEARS ---
     # Oszloponkent legfeljebb ket program. Az "unknown" horizont nem oszlop:
@@ -1827,9 +1971,10 @@ def build_briefing(week_label, judgements, developments, timeline, diff, stats):
         else:
             continue
         buckets[key].append({
-            "label": d.get("display_label") or d.get("title"),
+            "label": slide_title(d),
             "domain": d.get("capability_domain"),
-            "note": (d.get("capability_delta") or "")[:110],
+            "note": lead_sentence(d.get("capability_delta"), 110)[0],
+            "needs_edit": lead_sentence(d.get("capability_delta"), 110)[1],
             "confidence": d.get("confidence"),
             "significance": d.get("significance") or 1,
             "year": (d.get("ioc_year") or d.get("expected_ioc_year")
@@ -1855,6 +2000,23 @@ def build_briefing(week_label, judgements, developments, timeline, diff, stats):
                        if d.get("effect_timing") in (None, "", "unknown")),
     }
 
+    if war_tot.get("launched"):
+        slide2["air_war"] = {
+            "daily": [{k: x.get(k) for k in ("day", "launched", "launched_jet", "neutralised_combined")}
+                      for x in war["ukr"]["daily"]],
+            "total": war_tot, "prior": (war["ukr"].get("prior") or {}).get("total"),
+            "claim": (war.get("text_rus") or [None])[0],
+            "neighbours": [first_sentences(v["summary"], 1, 170) for v in (war.get("neighbours") or [])[:2]],
+            "limit": "Issuer's own daily counts. Shoot-downs and electronic suppression are one figure, so no interception rate is given.",
+        }
+        for c in slide2["columns"]:      # the strip takes the room of the second row
+            c["items"] = c["items"][:1]
+    elif sum(len(x["label"]) + len(x["note"] or "") for c in slide2["columns"] for x in c["items"]) > 620 or any(
+            sum(len(x["label"]) * 1.3 + len(x["note"] or "") for x in c["items"]) > 330 for c in slide2["columns"]):
+        for c in slide2["columns"]:      # full text of the second item is in the report
+            if sum(len(x["label"]) * 1.3 + len(x["note"] or "") for x in c["items"]) > 330:
+                c["items"] = c["items"][:1]
+
     # --- 3. slide: deep dive a het legfontosabb temajarol ---
     lead = top[0] if top else None
     lead_kj = None
@@ -1871,42 +2033,75 @@ def build_briefing(week_label, judgements, developments, timeline, diff, stats):
         if lead_kj and lead_kj.get("alternative_explanation"):
             unknowns.append("Alternative reading: {}".format(
                 lead_kj["alternative_explanation"]))
-        for g in (j.get("intelligence_gaps") or [])[:3]:
-            unknowns.append(g)
-        if lead.get("independent_lineages", 1) <= 1:
+        # only gaps about THIS item: a gap on another country is noise here
+        about = "{} {} {}".format(lead.get("title"), lead.get("display_label"), lead.get("fact"))
+        ev = {str(i) for i in lead.get("event_ids") or []}
+        for g in j.get("intelligence_gaps") or []:
+            if ev & set(re.findall(r"\b\d{3,5}\b", str(g))) or _same_issue(g, about) or not (
+                    _nations(g) or any(c.isdigit() for t in _issue_names(g) for c in t)):
+                unknowns.append(re.sub(r"\s*\(events?\s[^)]*\)", "", str(g)))
+        if (lead.get("independent_lineages") or 1) <= 1:
             unknowns.append(
                 "All supporting reporting traces to a single evidence chain; "
                 "no independent confirmation is available.")
+        if not unknowns and not (lead.get("ioc_year") or lead.get("expected_ioc_year")):
+            unknowns.append("No entry-into-service date is reported.")
         slide3 = {
-            "title": lead.get("title"),
+            "title": slide_title(lead),
             "programme": lead.get("programme_id"),
-            "what_happened": lead.get("fact"),
-            "capability_delta": lead.get("capability_delta"),
-            "why_it_matters": lead.get("so_what"),
-            "what_we_dont_know": unknowns[:4],
+            # a slide carries the point; the full text is in the report
+            "what_happened": first_sentences(" ".join(
+                [ac_state.news_sentence(lead)] + [x for x in _sentences(lead.get("fact") or "")
+                                                  if x != ac_state.news_sentence(lead)]).strip(), 3, 420),
+            "capability_delta": first_sentences(lead.get("capability_delta"), 2, 260),
+            "why_it_matters": first_sentences(lead.get("so_what"), 2, 300),
+            "what_we_dont_know": [first_sentences(u, 1, 240) for u in unknowns[:2]],
             "confidence": lead.get("confidence"),
             "effect_timing": lead.get("effect_timing"),
             "full_capability_timing": lead.get("full_capability_timing"),
-            "timing_basis": lead.get("effect_timing_basis"),
-            "lineage": lead.get("lineage_basis") or lead.get("lineage_note"),
-            "judgement": (lead_kj or {}).get("judgement"),
+            "timing_basis": first_sentences(lead.get("effect_timing_basis"), 1, 160),
+            "lineage": ("one independent source chain" if (lead.get("independent_lineages") or 1) <= 1 else
+                        "{} independent source chains".format(lead["independent_lineages"])),
+            # the judgement stands in the report and the Command Brief
         }
 
     # --- 4. slide: watch next + az elozo hetiek allapota ---
     slide4 = {
         "watch": [{
             "issue": w.get("issue"),
-            "why": w.get("why_it_matters"),
-            "next_observable": w.get("next_observable"),
+            "why": first_sentences(w.get("why_it_matters"), 1, 180),
+            "next_observable": first_sentences(w.get("next_observable"), 1, 170),
             "horizon": w.get("horizon"),
             "impact": w.get("impact_if_confirmed"),
-        } for w in (j.get("priority_watch") or [])[:5]],
-        "previous_watch": (diff or {}).get("watch") or [],
-        "since_last_week": (diff or {}).get("programmes") or [],
+        } for w in (j.get("priority_watch") or [])[:3]],
+        "previous_watch": [w for w in (diff or {}).get("watch") or [] if w.get("state") not in ("new", "unchanged")][:3],
+        "watch_open": max(0, sum(1 for w in (diff or {}).get("watch") or [] if w.get("state") not in ("new", "unchanged")) - 3),
+        "since_last_week": [r for r in (diff or {}).get("programmes") or [] if r.get("moved")
+                            and not str(r.get("change")).startswith("new to")][:3],
     }
+
+    # One slide = one page: when the sum of bounded texts is still too long,
+    # the least important part stays in the report only.
+    size = lambda o: sum(len(str(v or "")) for v in o.values()) if isinstance(o, dict) else len(str(o or ""))
+    if slide3:
+        body3 = lambda: sum(size(slide3[k]) for k in ("what_happened", "capability_delta", "why_it_matters")) + sum(
+            len(u) for u in slide3["what_we_dont_know"])
+        if body3() > 1130 and len(slide3["what_we_dont_know"]) > 1:
+            slide3["what_we_dont_know"] = slide3["what_we_dont_know"][:1]
+        if body3() > 1130:
+            slide3["what_happened"] = first_sentences(slide3["what_happened"], 2, 320)
+    body4 = lambda: sum(size(w) for w in slide4["watch"]) + sum(90 for _ in slide4["previous_watch"]) + sum(
+        max(110, len(str(x.get("programme") or "")) + len(str(x.get("change") or ""))) for x in slide4["since_last_week"])
+    while body4() > 1330 and (slide4["since_last_week"] or len(slide4["previous_watch"]) > 1):
+        if slide4["since_last_week"]:
+            slide4["since_last_week"] = slide4["since_last_week"][:-1]
+        else:
+            slide4["previous_watch"] = slide4["previous_watch"][:-1]
+            slide4["watch_open"] += 1
 
     return {
         "week_label": week_label,
+        "slide_rule": "bounded-1",       # text limits per slide are applied
         "slides": [
             {"n": 1, "title": "This week in air power", "body": slide1},
             {"n": 2, "title": "What actually changed", "body": slide2},
@@ -1987,11 +2182,13 @@ def check_bottom_line_leak(judgements):
         return {w for w in re.findall(r"[a-z0-9\-]{4,}", t.lower())
                 if w not in stop}
 
-    bl_t = toks(bl)
+    # sentence by sentence: a week's paragraph shares six ordinary words with
+    # almost any judgement; one sentence that does so restates it
+    bl_s = [toks(x) for x in _sentences(bl)]
     out = []
     for j in withheld:
         jt = toks(str(j.get("judgement") or ""))
-        if jt and len(bl_t & jt) >= 6:
+        if jt and any(len(x & jt) >= 6 for x in bl_s):
             out.append({"check": "withheld judgement reappears in the bottom "
                                  "line — QA gate bypassed",
                         "item": str(j.get("id") or "KJ")})
@@ -2038,6 +2235,11 @@ def event_payload(e, types_by_id, countries_by_id, fleets_idx,
         "announcement_date": e.get("announcement_date"),
         # --- evidencia-idorend: a heti tagsag oka lathato ---
         "evidence_kind": e.get("evidence_kind") or "new_event",
+        "novelty": e.get("novelty"), "novelty_reason": e.get("novelty_reason"),
+        "contract_state": e.get("contract_state"),
+        "same_incident_reports": e.get("incident_reports"),
+        "incident_quantity_disputed": e.get("incident_quantity_disputed"),
+        "lane": "operational" if ac_state.is_operational(e) else "capability",
         "first_reported_at": e.get("first_reported_at"),
         "new_evidence_at": e.get("new_evidence_at"),
         "delivery_start_year": e.get("delivery_start_year"),
@@ -2098,10 +2300,18 @@ def build_developments(client, events, types_by_id, countries_by_id, fleets,
          "national_approval", "upgrade_programme", "selection",
          "export_approval", "retirement", "loss", "bid", "rfp",
          "rfi_sources_sought", "requirement", "other"])}
-    ranked = sorted(events, key=lambda e: (
-        stage_rank.get(stage_of(e), 99),
-        -(float(e.get("value_usd_m") or 0)),
-        -(int(e.get("quantity") or 0))))[:max_events]
+    def _rank(e):
+        return (stage_rank.get(stage_of(e), 99),
+                -(float(e.get("value_usd_m") or 0)),
+                -(int(e.get("quantity") or 0)))
+    # P0.3/P1: only this week's news competes for a place; reported use,
+    # losses and engagements have their own lane, so contracts cannot crowd
+    # them out (loss used to rank 11th of 16 stages with 26 places).
+    news = [e for e in events if ac_state.is_news(e)]
+    ops = sorted((e for e in news if ac_state.is_operational(e)),
+                 key=lambda e: -(e.get("confidence") or 0))[:max_events // 2]
+    rest = sorted((e for e in news if e not in ops), key=_rank)
+    ranked = ops + rest[:max_events - len(ops)]
     picked = {id(e) for e in ranked}
     context_titles = [{"event_id": e.get("event_id"),
                        "summary": str(e.get("summary") or "")[:90]}
@@ -2117,6 +2327,9 @@ def build_developments(client, events, types_by_id, countries_by_id, fleets,
         return [], []
     devs = out.get("developments") or []
     by_id = {e.get("event_id"): e for e in ranked}
+    for e in events:                 # evidence only; not offered as an item
+        if e.get("same_incident_as"):
+            by_id.setdefault(e.get("event_id"), e)
     for d in devs:
         scrub_nullish(d)
         try:
@@ -2124,7 +2337,11 @@ def build_developments(client, events, types_by_id, countries_by_id, fleets,
         except (TypeError, ValueError):
             d["significance"] = 1
 
-        src_events = [by_id[i] for i in (d.get("event_ids") or []) if i in by_id]
+        # AT-22: the other reports of the same incident are its evidence too
+        extra = [r["event_id"] for i in (d.get("event_ids") or []) for r in
+                 (by_id.get(i) or {}).get("incident_reports") or []]
+        d["event_ids"] = list(dict.fromkeys(list(d.get("event_ids") or []) + extra))
+        src_events = [by_id[i] for i in d["event_ids"] if i in by_id]
 
         # ---- LINEAGE: DETERMINISZTIKUS, nem a modell becslese ----
         # A W33-ban a modell 2 fuggetlen lancot allitott az iráni MQ-9/MQ-1C
@@ -2138,15 +2355,21 @@ def build_developments(client, events, types_by_id, countries_by_id, fleets,
         except (TypeError, ValueError):
             model_lin = 1
         d["reports_count"] = max(actual_rep, 1)
-        d["independent_lineages"] = min(max(model_lin, 1), actual_lin)
+        # P0 (AT-03): ONE count, from the source chains — the number shown
+        # and the sentence in lineage_basis can no longer disagree. A lower
+        # model reading is kept as a caution and still caps confidence.
+        d["independent_lineages"] = max(actual_lin, 1)
         if model_lin > actual_lin:
             d["auto_adjustment"] = _add_adj(
                 d, "independent lineages corrected {} -> {}: {}".format(
                     model_lin, actual_lin, lin_note))
+        elif model_lin < actual_lin:
+            d["model_lineages"] = max(model_lin, 1)
         d["lineage_basis"] = lin_note
-        # A confidence-t a lanc korlatozza.
+        # A confidence-t a lanc korlatozza (a ketto kozul a szigorubb).
         capped, why = cap_confidence_by_lineage(
-            d.get("confidence"), d["independent_lineages"])
+            d.get("confidence"), min(d["independent_lineages"],
+                                     d.get("model_lineages") or 99))
         if why:
             d["confidence"] = capped
             d["auto_adjustment"] = _add_adj(d, why)
@@ -2308,7 +2531,7 @@ def _kw(text):
 
 
 def _sentences(text):
-    return re.split(r"(?<=[.!?])\s+", text or "")
+    return re.split(r"(?<!\bU\.S\.)(?<!\bU\.K\.)(?<=[.!?])\s+", text or "")
 
 
 def _flag(rx, text):
@@ -2440,6 +2663,11 @@ def run_self_checks(developments, judgements, window_start, window_end,
             # az ugyanugy cafolja a mechanizmus-allitast.
             with_gaps = body + " " + " ".join(
                 (judgements or {}).get("intelligence_gaps") or [])
+            if scope != "development" and SINGLE_INCIDENT_RX.search(o.get("judgement") or "") and len(
+                    {e.get("same_incident_as") or e.get("event_id") for e in (events or [])
+                     if e.get("event_id") in set(o.get("supporting_event_ids") or [])}) <= 1:
+                issues.append(("judgement generalises from a single incident to a standing "
+                               "condition of a force", label))
             mech_claim = _flag(MECHANISM_CLAIM_RX, body)
             mech_unknown = bool(MECHANISM_UNKNOWN_RX.search(with_gaps))
             if mech_claim and mech_unknown:
@@ -2676,7 +2904,7 @@ def run_self_checks(developments, judgements, window_start, window_end,
             unknown = {m.replace(" ", "-").upper()
                        for m in DESIGNATION_RX.findall(body)} - src
             unknown -= DESIGNATION_ALLOW
-            unknown = {u for u in unknown if not re.fullmatch(r"20\d\d", u)}
+            unknown = {u for u in unknown if not re.fullmatch(r"(?:(?:IOC|FOC|FY|CY)-?)?20\d\d", u)}
             if unknown:
                 issues.append((
                     "designation not present in this period's source "
@@ -2760,6 +2988,7 @@ def run_self_checks(developments, judgements, window_start, window_end,
 
 
 REWRITABLE = (
+    "judgement generalises from a single incident",
     "FACT ERROR:", "designation not present in this period's source",
     "self-sufficiency claim contradicted", "grammar artifact",
     "capability claim beyond procurement", "delivery events presented as",
@@ -2780,6 +3009,7 @@ REWRITABLE = (
 )
 
 KJ_BLOCKING = (
+    "judgement generalises from a single incident",
     "judgement asserts what the gaps say is unknown",
     "judgement uses trend language",
     "judgement asserts combat capability from procurement data",
@@ -2813,6 +3043,8 @@ Downgrade rules:
 - deterministic -> "could / is likely to increase".
 - assertive at low confidence -> "provides the first available indication that
   ... could".
+- judgement generalising from a single incident -> state that the incident
+  happened and what it cost; do not infer a standing condition from one case.
 - judgement asserting what gaps call unknown -> state the observation, then
   explicitly decline the unproven part.
 - duplicated word or grammar artifact -> fix the typo only.
@@ -2924,6 +3156,13 @@ def qa_language_gate(client, developments, judgements, issues):
             judgements["bottom_line"] = text
             applied += 1
     return applied
+
+
+# "IFF procedures were not reliably maintained in that environment" from one
+# friendly-fire loss (W50): one case shows that it happened, not a condition.
+SINGLE_INCIDENT_RX = re.compile(
+    r"\b(?:not (?:being )?(?:reliably|consistently|adequately)|systematic(?:ally)?|procedures? (?:were|are) not|"
+    r"structural (?:weakness|deficien)|chronic|endemic|pattern of|routinely|procedural (?:risk|failure))\b", re.I)
 
 
 def gate_key_judgements(judgements, issues):

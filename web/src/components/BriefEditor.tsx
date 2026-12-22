@@ -18,9 +18,12 @@ import {
 import {
   PRESENTATION, controlledFields, copyFields, getField, hardLimit, type SchemaBlock,
 } from "@/lib/presentation";
+import type { GateResult } from "@/lib/releaseGate";
 
 export interface EditorPayload extends DraftState {
   week_label: string; generated_at: string; template_version: string; brief: CommandBriefV2;
+  /** RH S1 release gate (G1–G6), evaluated server-side on every load / save. */
+  gate?: GateResult | null;
 }
 
 const cheapHash = (s: string) => {
@@ -65,6 +68,7 @@ export function BriefEditor({ initial }: { initial: EditorPayload }) {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
   const [overflow, setOverflow] = useState<Record<string, number>>({});
+  const [pagesMeasured, setPagesMeasured] = useState(0);
   const previewRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -123,14 +127,24 @@ export function BriefEditor({ initial }: { initial: EditorPayload }) {
     const root = previewRef.current;
     if (!root) return;
     const out: Record<string, number> = {};
+    let measured = 0;
     root.querySelectorAll<HTMLElement>(".cb-page").forEach((pg) => {
       const n = pg.getAttribute("data-cb-page") ?? "?";
       const body = pg.querySelector<HTMLElement>(".cb-body");
       if (!body || pg.classList.contains("cb-flow")) return;
-      const over = body.scrollHeight - body.clientHeight;
-      if (over > 2) out[n] = over;
+      measured += 1;
+      // vertical AND horizontal: a table wider than the page is cut too.
+      // Same measure as the browser E2E (every element inside the A4 box).
+      const b = body.getBoundingClientRect();
+      let over = Math.max(body.scrollHeight - body.clientHeight, body.scrollWidth - body.clientWidth);
+      body.querySelectorAll<HTMLElement>("*").forEach((c) => {
+        const r = c.getBoundingClientRect();
+        over = Math.max(over, r.bottom - b.bottom, r.right - b.right);
+      });
+      if (over > 2) out[n] = Math.round(over);
     });
     setOverflow(out);
+    setPagesMeasured(measured);
   }, [shown]);
 
   const post = useCallback(async (ops: DraftOp[], okText: string) => {
@@ -140,7 +154,16 @@ export function BriefEditor({ initial }: { initial: EditorPayload }) {
       const r = await fetch(`/api/command-brief/${encodeURIComponent(srv.week_label)}/draft`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ expected_revision: srv.draft.revision, ops }),
+        // G5R: an approval / release carries the page-fit measurement of the
+        // revision this preview shows (the PDF prints this same DOM).
+        body: JSON.stringify({
+          expected_revision: srv.draft.revision, ops,
+          ...(ops.some((o) => o.type === "release" || (o.type === "status" && o.to === "APPROVED")) ? {
+            render: { version: "r1", revision: srv.draft.revision, measured_at: new Date().toISOString(),
+                      pages_measured: pagesMeasured,
+                      pages: Object.entries(overflow).map(([page, px]) => ({ page, overflow_px: Math.round(px) })) },
+          } : {}),
+        }),
       });
       const j = await r.json();
       if (r.status === 401 || r.status === 403 || r.status === 503) {
@@ -148,17 +171,27 @@ export function BriefEditor({ initial }: { initial: EditorPayload }) {
         setMsg({ kind: "err", text: r.status === 503 ? (j.error ?? "Writes are disabled on this deployment.") : "Your session has ended — sign in again. Unsaved edits stay on this page." });
         return;
       }
-      if (!r.ok) { setMsg({ kind: "err", text: j.error ?? `save failed (${r.status})` }); return; }
+      if (!r.ok) {
+        if (j.gate) setSrv((cur) => ({ ...cur, gate: j.gate }));
+        setMsg({ kind: "err", text: j.error ?? `save failed (${r.status})` }); return;
+      }
       setSrv(j as EditorPayload);
       setEdits({}); setReverts([]); setVis({}); setOrders({});
       setMsg({ kind: "ok", text: okText });
     } catch (e) {
       setMsg({ kind: "err", text: String(e) });
     } finally { setBusy(false); }
-  }, [actor, srv]);
+  }, [actor, srv, overflow, pagesMeasured]);
 
   const status = draft.status as DraftStatus;
   const allowed = PRESENTATION.draft.transitions[status] ?? [];
+  const gate = srv.gate ?? null;
+  const gateBlocks = !gate || gate.blocking.length > 0;
+  const override = (findingId: string) => {
+    const reason = window.prompt("Documented reason for overriding this finding (at least 20 characters). It is logged and travels with the release:") ?? "";
+    if (reason.trim().length < 20) { setMsg({ kind: "err", text: "Override not saved: the reason must be at least 20 characters." }); return; }
+    void post([{ type: "gate_override", finding_id: findingId, reason: reason.trim() }], "Override recorded.");
+  };
   const overflowPages = Object.keys(overflow);
 
   // ---- mezo-szintu UI ----
@@ -304,13 +337,13 @@ export function BriefEditor({ initial }: { initial: EditorPayload }) {
                     className="rounded border border-slate-500 px-3 py-1 disabled:opacity-40">Submit for approval</button>
           )}
           {allowed.includes("APPROVED") && (
-            <button type="button" disabled={busy || dirty || srv.stale.length > 0} data-action="approve"
-                    title={dirty ? "Save or discard changes first" : ""}
+            <button type="button" disabled={busy || dirty || srv.stale.length > 0 || gateBlocks || overflowPages.length > 0} data-action="approve"
+                    title={gateBlocks ? "The release gate has open blocking findings" : dirty ? "Save or discard changes first" : ""}
                     onClick={() => post([{ type: "status", to: "APPROVED" }], "Approved.")}
                     className="rounded border border-emerald-600 bg-emerald-500/15 px-3 py-1 text-emerald-100 disabled:opacity-40">Approve</button>
           )}
           {allowed.includes("RELEASED") && (
-            <button type="button" disabled={busy || dirty || srv.approval_invalidated} data-action="release"
+            <button type="button" disabled={busy || dirty || srv.approval_invalidated || gateBlocks || overflowPages.length > 0} data-action="release"
                     onClick={() => post([{ type: "release" }], "Released — the canonical PDF is now the release view.")}
                     className="rounded border border-emerald-500 bg-emerald-500/25 px-3 py-1 font-bold text-emerald-50 disabled:opacity-40">Release</button>
           )}
@@ -327,12 +360,46 @@ export function BriefEditor({ initial }: { initial: EditorPayload }) {
              className="ml-auto text-sky-300 hover:underline">Preview / print draft ↗</a>
           <a href={`/api/command-brief/${srv.week_label}/docx?view=draft`} className="text-sky-300 hover:underline">Word working copy (.docx)</a>
         </div>
+        <div className={`rounded border p-2 text-xs ${gateBlocks ? "border-rose-600/60 bg-rose-500/10" : "border-emerald-700/60 bg-emerald-500/5"}`}
+             data-release-gate={gate ? (gate.blocking.length ? "blocked" : "pass") : "unavailable"}>
+          <p className="font-semibold text-slate-100">
+            Release gate {gate ? `(${gate.version}, checked ${gate.checked_at.slice(0, 16)}, ${gate.events_checked} events)` : ""}:{" "}
+            {!gate ? "not evaluated — approval and release are refused" : gate.blocking.length
+              ? `${gate.blocking.length} blocking finding(s) — approval and release are refused`
+              : `pass${gate.overridden.length ? ` with ${gate.overridden.length} documented override(s)` : ""}`}
+          </p>
+          <p data-render-fit={overflowPages.length ? "overflow" : pagesMeasured ? "fits" : "unmeasured"}
+             className={overflowPages.length ? "text-rose-200" : "text-slate-400"}>
+            <b>G5R</b> page fit (this preview = the PDF layout): {pagesMeasured} fixed page(s) measured
+            {overflowPages.length ? ` — page ${overflowPages.join(", ")} overflow(s); approval and release are refused` : ", all fit"}.
+            Sent with the approval / release and checked by the server.
+          </p>
+          {gate && gate.findings.length > 0 && (
+            <ul className="mt-1 space-y-0.5">
+              {gate.findings.map((f) => {
+                const ov = gate.overridden.find((o) => o.finding_id === f.id);
+                const open = gate.blocking.some((b) => b.id === f.id);
+                return (
+                  <li key={f.id} data-gate-finding={f.code} className={open ? "text-rose-200" : "text-slate-400"}>
+                    <b>{f.code}</b> {f.item}: {f.text}
+                    {ov && <span className="text-emerald-300"> — overridden by {ov.by}: {ov.reason}</span>}
+                    {open && f.overridable && actor && (
+                      <button type="button" disabled={busy} onClick={() => override(f.id)} data-action="gate-override"
+                              className="ml-2 rounded border border-amber-600 px-1.5 text-amber-200">override with reason</button>
+                    )}
+                    {open && !f.overridable && <span className="text-slate-500"> (not overridable — fix the cause or regenerate)</span>}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
         {(msg || previewError || overflowPages.length > 0 || srv.stale.length > 0 || srv.approval_invalidated) && (
           <div className="space-y-0.5 text-[11.5px]">
             {msg && <p className={msg.kind === "ok" ? "text-emerald-300" : "text-red-300"} data-editor-msg={msg.kind}>{msg.text}</p>}
             {previewError && <p className="text-red-300" data-editor-error>{previewError}</p>}
             {overflowPages.map((n) => (
-              <p key={n} className="text-amber-300" data-overflow-page={n}>Page {n}: text does not fit the fixed A4 page ({overflow[n]} px over) — shorten it.</p>
+              <p key={n} className="text-amber-300" data-overflow-page={n}>Page {n}: content does not fit the fixed A4 page ({overflow[n]} px over) — it would be cut in the PDF; shorten or hide items.</p>
             ))}
             {srv.stale.length > 0 && <p className="text-red-300">{srv.stale.length} edited field(s) were written against an older generated text (restatement) — review them before approval.</p>}
             {srv.approval_invalidated && <p className="text-red-300">The generated brief changed after approval — approval is no longer valid.</p>}

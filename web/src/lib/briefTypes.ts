@@ -116,7 +116,9 @@ export interface CommandBriefV2 {
   };
   page2: {
     rows: RegionalRow[];
+    air_war?: import("@/components/AirWar").AirWarBrief | null;
     no_material_change: { name: string; coverage: string }[];
+    no_change_scope?: string | null; no_material_change_excluded?: string[];
     collection_gap: string[];
     collection_requirements: CollectionRequirement[];
     note?: string;

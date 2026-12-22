@@ -1,0 +1,759 @@
+{
+ "_note": "PILOT. Collected by Claude from public pages on 22 December 2026 for an isolated regeneration. Not in the database, not approved in the review queue. Figures are the issuers' own.",
+ "_left_out": [
+  {
+   "claim": "482 / 892 drones destroyed as an established result",
+   "reason": "ministry claim only, no independent evidence; published as a claim"
+  },
+  {
+   "claim": "interception rate of 80%",
+   "reason": "combined shot-down/suppressed figure, reports issued with drones still airborne"
+  },
+  {
+   "claim": "Russian 24-hour total of 146 on 13 December and daytime totals",
+   "reason": "overlap with the overnight reports; would double count"
+  },
+  {
+   "claim": "Romanian F-16s shot down a drone over the Black Sea (19 December, Romanian Defence Ministry)",
+   "reason": "after the window closed; belongs to week 52"
+  }
+ ],
+ "articles": [
+  {
+   "article_id": "pilot-ua-2026-12-02",
+   "url": "https://inshe.tv/suspilstvo/2026-12-02/1030757/",
+   "title": "Вночі збито 57 ворожих БпЛА",
+   "publish_date": "2026-12-02",
+   "collected_date": "2026-12-22",
+   "source_id": null,
+   "source_name": "Inshe TV (Air Force statement)",
+   "short_summary": ""
+  },
+  {
+   "article_id": "pilot-ua-2026-12-03",
+   "url": "https://prichernomorie.com.ua/odessa/news/armed/2026-12-03/250360.php",
+   "title": "Повітряні сили ЗСУ: вночі знешкоджено 76 засобів повітряного нападу",
+   "publish_date": "2026-12-03",
+   "collected_date": "2026-12-22",
+   "source_id": null,
+   "source_name": "Prichernomorie (Air Force statement)",
+   "short_summary": ""
+  },
+  {
+   "article_id": "pilot-ua-2026-12-04",
+   "url": "https://armyinform.com.ua/2026/12/04/povitryani-syly-vnochi-zbyto-ta-podavleno-44-vorozhi-bpla/",
+   "title": "Повітряні Сили: вночі збито та подавлено 44 ворожі БПЛА",
+   "publish_date": "2026-12-04",
+   "collected_date": "2026-12-22",
+   "source_id": null,
+   "source_name": "ArmyInform",
+   "short_summary": ""
+  },
+  {
+   "article_id": "pilot-ua-2026-12-05",
+   "url": "https://ostannipodii.com/a/202612/vnochi-zbitopodavleno-92-zi-13-bpla-ta-vsi-25-krilati-raketi-100035860/",
+   "title": "Вночі збито/подавлено 92 БпЛА та всі 25 крилаті ракети",
+   "publish_date": "2026-12-05",
+   "collected_date": "2026-12-22",
+   "source_id": null,
+   "source_name": "Ostanni Podii (Air Force statement)",
+   "short_summary": ""
+  },
+  {
+   "article_id": "pilot-ua-2026-12-06",
+   "url": "https://ostannipodii.com/a/202612/vnochi-zbitopodavleno-117-zi-127-vorozhih-bpla-100035865/",
+   "title": "Вночі збито/подавлено 117 зі 127 ворожих БпЛА",
+   "publish_date": "2026-12-06",
+   "collected_date": "2026-12-22",
+   "source_id": null,
+   "source_name": "Ostanni Podii (Air Force statement)",
+   "short_summary": ""
+  },
+  {
+   "article_id": "pilot-ua-2026-12-07",
+   "url": "https://ostannipodii.com/a/202612/vnochi-zbitopodavleno-88-bpla-zi-114-vorozhih-ciley-100035866/",
+   "title": "Вночі збито/подавлено 88 БпЛА зі 114 ворожих цілей",
+   "publish_date": "2026-12-07",
+   "collected_date": "2026-12-22",
+   "source_id": null,
+   "source_name": "Ostanni Podii (Air Force statement)",
+   "short_summary": ""
+  },
+  {
+   "article_id": "pilot-ua-2026-12-08",
+   "url": "https://ostannipodii.com/a/202612/vnochi-zbitopodavleno-96-zi-129-vorozhih-bpla-100035870/",
+   "title": "Вночі збито/подавлено 96 зі 129 ворожих БПЛА",
+   "publish_date": "2026-12-08",
+   "collected_date": "2026-12-22",
+   "source_id": null,
+   "source_name": "Ostanni Podii (Air Force statement)",
+   "short_summary": ""
+  },
+  {
+   "article_id": "pilot-ua-2026-12-09",
+   "url": "https://ostannipodii.com/a/202612/vnochi-zbitopodavleno-50-iz-76-reaktivnih-bpla-takozh-vorog-atakuvav-balistikoyu-100035874/",
+   "title": "Вночі збито/подавлено 50 із 76 реактивних БпЛА. Також ворог атакував балістикою",
+   "publish_date": "2026-12-09",
+   "collected_date": "2026-12-22",
+   "source_id": null,
+   "source_name": "Ostanni Podii (Air Force statement)",
+   "short_summary": ""
+  },
+  {
+   "article_id": "pilot-ua-2026-12-10",
+   "url": "https://censor.net/en/news/4037956/shahed-attack-on-night-of-december-10-air-defense-forces-shot-down-81-uavs-out-of-105-launched-by",
+   "title": "Shahed attack on night of December 10: Air defense forces shot down 81 UAVs out of 105",
+   "publish_date": "2026-12-10",
+   "collected_date": "2026-12-22",
+   "source_id": null,
+   "source_name": "Censor.net (Air Force statement)",
+   "short_summary": ""
+  },
+  {
+   "article_id": "pilot-ua-2026-12-11",
+   "url": "https://ostannipodii.com/a/202612/vnochi-ta-vranci-zbitopodavleno-130-zi-158-bpla-ta-34-raketi-u-tch-3-balistichni-100035885/",
+   "title": "Вночі та вранці збито/подавлено 130 зі 158 БпЛА та 34 ракети",
+   "publish_date": "2026-12-11",
+   "collected_date": "2026-12-22",
+   "source_id": null,
+   "source_name": "Ostanni Podii (Air Force statement)",
+   "short_summary": ""
+  },
+  {
+   "article_id": "pilot-ua-2026-12-12",
+   "url": "https://armyinform.com.ua/2026/12/12/povitryani-syly-vnochi-zbyto-ta-podavleno-134-vorozhi-bpla/",
+   "title": "Повітряні Сили: вночі збито та подавлено 134 ворожі БПЛА",
+   "publish_date": "2026-12-12",
+   "collected_date": "2026-12-22",
+   "source_id": null,
+   "source_name": "ArmyInform",
+   "short_summary": ""
+  },
+  {
+   "article_id": "pilot-ua-2026-12-13",
+   "url": "https://armyinform.com.ua/2026/12/13/protyvnyk-atakuvav-ukrayinu-105-udarnymy-bpla-bilshist-z-yakyh-vdalosya-perehopyty/",
+   "title": "Противник атакував Україну 105 ударними БПЛА, більшість з яких вдалося перехопити",
+   "publish_date": "2026-12-13",
+   "collected_date": "2026-12-22",
+   "source_id": null,
+   "source_name": "ArmyInform",
+   "short_summary": ""
+  },
+  {
+   "article_id": "pilot-ua-2026-12-14",
+   "url": "https://suspilne.media/1464942-u-nic-na-14-grudna-ukrainska-ppo-zneskodila-93-rosijskih-bpla-povitrani-sili/",
+   "title": "Повітряні сили: у ніч на 14 грудня українська ППО знешкодила 93 російських БпЛА",
+   "publish_date": "2026-12-14",
+   "collected_date": "2026-12-22",
+   "source_id": null,
+   "source_name": "Suspilne (Air Force statement)",
+   "short_summary": ""
+  },
+  {
+   "article_id": "pilot-ua-2026-12-15",
+   "url": "https://ostannipodii.com/a/202612/vnochi-zbitopodavleno-113-zi-131-vorozhih-bpla-100035900/",
+   "title": "Вночі збито/подавлено 113 зі 131 ворожих БпЛА",
+   "publish_date": "2026-12-15",
+   "collected_date": "2026-12-22",
+   "source_id": null,
+   "source_name": "Ostanni Podii (Air Force statement)",
+   "short_summary": ""
+  },
+  {
+   "article_id": "pilot-ru-2026-12-09",
+   "url": "https://www.vedomosti.ru/politics/news/2026/12/09/1419169-nad-rossiei-unichtozhili",
+   "title": "Над Россией уничтожили 125 украинских беспилотников за ночь",
+   "publish_date": "2026-12-09",
+   "collected_date": "2026-12-22",
+   "source_id": null,
+   "source_name": "Vedomosti (MoD statement)",
+   "short_summary": ""
+  },
+  {
+   "article_id": "pilot-ru-2026-12-10",
+   "url": "https://www.vedomosti.ru/politics/news/2026/12/10/1419584-unichtozhili-bespilotnika",
+   "title": "Над Россией уничтожили 122 украинских беспилотника за ночь",
+   "publish_date": "2026-12-10",
+   "collected_date": "2026-12-22",
+   "source_id": null,
+   "source_name": "Vedomosti (MoD statement)",
+   "short_summary": ""
+  },
+  {
+   "article_id": "pilot-ru-2026-12-11",
+   "url": "https://www.kommersant.ru/doc/9168662",
+   "title": "Системы ПВО за ночь сбили 482 дрона ВСУ над Россией",
+   "publish_date": "2026-12-11",
+   "collected_date": "2026-12-22",
+   "source_id": null,
+   "source_name": "Kommersant (MoD statement)",
+   "short_summary": ""
+  },
+  {
+   "article_id": "pilot-ru-2026-12-12",
+   "url": "https://www.vedomosti.ru/politics/news/2026/12/12/1420282-pvo-unichtozhila",
+   "title": "ПВО за ночь уничтожила 892 БПЛА над Россией",
+   "publish_date": "2026-12-12",
+   "collected_date": "2026-12-22",
+   "source_id": null,
+   "source_name": "Vedomosti (MoD statement)",
+   "short_summary": ""
+  },
+  {
+   "article_id": "pilot-ru-2026-12-13",
+   "url": "https://life.ru/p/ot-bryanschiny-do-chernogo-morya-minoborony-raskrylo-itogi-nochnoy-raboty-pvo",
+   "title": "Минобороны: ПВО за ночь уничтожила 14 украинских беспилотников",
+   "publish_date": "2026-12-13",
+   "collected_date": "2026-12-22",
+   "source_id": null,
+   "source_name": "Life.ru (MoD statement)",
+   "short_summary": ""
+  },
+  {
+   "article_id": "pilot-ru-2026-12-14",
+   "url": "https://ria.ru/20261214/minoborony-2138181666.html",
+   "title": "Силы ПВО уничтожили 248 украинских БПЛА над российскими регионами за ночь",
+   "publish_date": "2026-12-14",
+   "collected_date": "2026-12-22",
+   "source_id": null,
+   "source_name": "RIA Novosti (MoD statement)",
+   "short_summary": ""
+  },
+  {
+   "article_id": "pilot-ru-2026-12-15",
+   "url": "https://www.vedomosti.ru/politics/news/2026/12/15/1420818-sili-pvo-za-noch",
+   "title": "Силы ПВО за ночь уничтожили 27 украинских беспилотников",
+   "publish_date": "2026-12-15",
+   "collected_date": "2026-12-22",
+   "source_id": null,
+   "source_name": "Vedomosti (MoD statement)",
+   "short_summary": ""
+  },
+  {
+   "article_id": "pilot-pl-1209",
+   "url": "https://www.yahoo.com/news/world/articles/nato-fighter-jets-scrambled-russia-111254787.html",
+   "title": "NATO fighter jets scrambled as Russia launches fresh Ukraine attack",
+   "publish_date": "2026-12-09",
+   "collected_date": "2026-12-22",
+   "source_id": null,
+   "source_name": "Newsweek (Polish military statement)",
+   "short_summary": ""
+  },
+  {
+   "article_id": "pilot-md-1209",
+   "url": "https://www.yahoo.com/news/world/articles/two-russian-drones-violate-moldovas-071700660.html",
+   "title": "Two Russian drones violate Moldova's airspace",
+   "publish_date": "2026-12-09",
+   "collected_date": "2026-12-22",
+   "source_id": null,
+   "source_name": "Ukrainska Pravda (Moldovan Defence Ministry statement)",
+   "short_summary": ""
+  },
+  {
+   "article_id": "pilot-md-1210",
+   "url": "https://thedefensepost.com/2026/12/10/moldova-wreckage-russian-drone/",
+   "title": "Moldova Finds Wreckage of Suspected Russian Jet-Powered Drone",
+   "publish_date": "2026-12-10",
+   "collected_date": "2026-12-22",
+   "source_id": null,
+   "source_name": "The Defense Post (Moldovan police statement)",
+   "short_summary": ""
+  }
+ ],
+ "records": [
+  {
+   "article_id": "pilot-ua-2026-12-02",
+   "record_kind": "daily_tally",
+   "side": "ukr",
+   "issuer": "Air Force of the Armed Forces of Ukraine",
+   "window": "overnight",
+   "report_day": "2026-12-02",
+   "published_at": "2026-12-02",
+   "issuer_period": "18:00 1 Dec - 08:30 2 Dec",
+   "tally": {
+    "unit": "Shahed-type strike drones, Gerbera and Parodiya decoys, as issued",
+    "launched": 77,
+    "launched_jet": 52,
+    "neutralised_combined": 57,
+    "hit_locations": 12,
+    "debris_locations": 4,
+    "missiles_launched": null,
+    "missiles_neutralised": null,
+    "preliminary": true
+   },
+   "summary": "",
+   "review_status": "pilot"
+  },
+  {
+   "article_id": "pilot-ua-2026-12-03",
+   "record_kind": "daily_tally",
+   "side": "ukr",
+   "issuer": "Air Force of the Armed Forces of Ukraine",
+   "window": "overnight",
+   "report_day": "2026-12-03",
+   "published_at": "2026-12-03",
+   "issuer_period": "18:00 2 Dec - 08:00 3 Dec",
+   "tally": {
+    "unit": "Shahed-type strike drones, Gerbera and Parodiya decoys, as issued",
+    "launched": 88,
+    "launched_jet": 36,
+    "neutralised_combined": 76,
+    "hit_locations": 11,
+    "debris_locations": 4,
+    "missiles_launched": null,
+    "missiles_neutralised": null,
+    "preliminary": true
+   },
+   "summary": "",
+   "review_status": "pilot"
+  },
+  {
+   "article_id": "pilot-ua-2026-12-04",
+   "record_kind": "daily_tally",
+   "side": "ukr",
+   "issuer": "Air Force of the Armed Forces of Ukraine",
+   "window": "overnight",
+   "report_day": "2026-12-04",
+   "published_at": "2026-12-04",
+   "issuer_period": "18:00 3 Dec - 08:00 4 Dec",
+   "tally": {
+    "unit": "Shahed-type strike drones, Gerbera and Parodiya decoys, as issued",
+    "launched": 71,
+    "launched_jet": 51,
+    "neutralised_combined": 44,
+    "hit_locations": 12,
+    "debris_locations": 6,
+    "missiles_launched": null,
+    "missiles_neutralised": null,
+    "preliminary": true
+   },
+   "summary": "",
+   "review_status": "pilot"
+  },
+  {
+   "article_id": "pilot-ua-2026-12-05",
+   "record_kind": "daily_tally",
+   "side": "ukr",
+   "issuer": "Air Force of the Armed Forces of Ukraine",
+   "window": "overnight",
+   "report_day": "2026-12-05",
+   "published_at": "2026-12-05",
+   "issuer_period": "18:30 4 Dec - 10:00 5 Dec",
+   "tally": {
+    "unit": "Shahed-type strike drones, Gerbera and Parodiya decoys, as issued",
+    "launched": 123,
+    "launched_jet": 105,
+    "neutralised_combined": 92,
+    "hit_locations": 36,
+    "debris_locations": 8,
+    "missiles_launched": 25,
+    "missiles_neutralised": 25,
+    "preliminary": true
+   },
+   "summary": "",
+   "review_status": "pilot"
+  },
+  {
+   "article_id": "pilot-ua-2026-12-06",
+   "record_kind": "daily_tally",
+   "side": "ukr",
+   "issuer": "Air Force of the Armed Forces of Ukraine",
+   "window": "overnight",
+   "report_day": "2026-12-06",
+   "published_at": "2026-12-06",
+   "issuer_period": "18:00 5 Dec - 07:30 6 Dec",
+   "tally": {
+    "unit": "Shahed-type strike drones, Gerbera and Parodiya decoys, as issued",
+    "launched": 127,
+    "launched_jet": 54,
+    "neutralised_combined": 117,
+    "hit_locations": 6,
+    "debris_locations": 5,
+    "missiles_launched": null,
+    "missiles_neutralised": null,
+    "preliminary": true
+   },
+   "summary": "",
+   "review_status": "pilot"
+  },
+  {
+   "article_id": "pilot-ua-2026-12-07",
+   "record_kind": "daily_tally",
+   "side": "ukr",
+   "issuer": "Air Force of the Armed Forces of Ukraine",
+   "window": "overnight",
+   "report_day": "2026-12-07",
+   "published_at": "2026-12-07",
+   "issuer_period": "18:00 6 Dec - 08:00 7 Dec",
+   "tally": {
+    "unit": "Shahed-type strike drones, Gerbera and Parodiya decoys, as issued",
+    "launched": 114,
+    "launched_jet": 78,
+    "neutralised_combined": 88,
+    "hit_locations": 19,
+    "debris_locations": 6,
+    "missiles_launched": null,
+    "missiles_neutralised": null,
+    "preliminary": true
+   },
+   "summary": "",
+   "review_status": "pilot"
+  },
+  {
+   "article_id": "pilot-ua-2026-12-08",
+   "record_kind": "daily_tally",
+   "side": "ukr",
+   "issuer": "Air Force of the Armed Forces of Ukraine",
+   "window": "overnight",
+   "report_day": "2026-12-08",
+   "published_at": "2026-12-08",
+   "issuer_period": "18:00 7 Dec - 08:00 8 Dec",
+   "tally": {
+    "unit": "Shahed-type strike drones, Gerbera and Parodiya decoys, as issued",
+    "launched": 129,
+    "launched_jet": 76,
+    "neutralised_combined": 96,
+    "hit_locations": 15,
+    "debris_locations": 8,
+    "missiles_launched": null,
+    "missiles_neutralised": null,
+    "preliminary": true
+   },
+   "summary": "",
+   "review_status": "pilot"
+  },
+  {
+   "article_id": "pilot-ua-2026-12-09",
+   "record_kind": "daily_tally",
+   "side": "ukr",
+   "issuer": "Air Force of the Armed Forces of Ukraine",
+   "window": "overnight",
+   "report_day": "2026-12-09",
+   "published_at": "2026-12-09",
+   "issuer_period": "18:00 8 Dec - 07:30 9 Dec",
+   "tally": {
+    "unit": "Shahed-type strike drones, Gerbera and Parodiya decoys, as issued",
+    "launched": 76,
+    "launched_jet": 76,
+    "neutralised_combined": 50,
+    "hit_locations": 24,
+    "debris_locations": 4,
+    "missiles_launched": null,
+    "missiles_neutralised": null,
+    "preliminary": true
+   },
+   "summary": "",
+   "review_status": "pilot"
+  },
+  {
+   "article_id": "pilot-ua-2026-12-10",
+   "record_kind": "daily_tally",
+   "side": "ukr",
+   "issuer": "Air Force of the Armed Forces of Ukraine",
+   "window": "overnight",
+   "report_day": "2026-12-10",
+   "published_at": "2026-12-10",
+   "issuer_period": "night to 10 Dec - 08:00",
+   "tally": {
+    "unit": "Shahed-type strike drones, Gerbera and Parodiya decoys, as issued",
+    "launched": 105,
+    "launched_jet": 87,
+    "neutralised_combined": 81,
+    "hit_locations": 18,
+    "debris_locations": 7,
+    "missiles_launched": null,
+    "missiles_neutralised": null,
+    "preliminary": true
+   },
+   "summary": "",
+   "review_status": "pilot"
+  },
+  {
+   "article_id": "pilot-ua-2026-12-11",
+   "record_kind": "daily_tally",
+   "side": "ukr",
+   "issuer": "Air Force of the Armed Forces of Ukraine",
+   "window": "overnight",
+   "report_day": "2026-12-11",
+   "published_at": "2026-12-11",
+   "issuer_period": "18:00 10 Dec - 12:00 11 Dec",
+   "tally": {
+    "unit": "Shahed-type strike drones, Gerbera and Parodiya decoys, as issued",
+    "launched": 158,
+    "launched_jet": 107,
+    "neutralised_combined": 130,
+    "hit_locations": 23,
+    "debris_locations": 11,
+    "missiles_launched": 36,
+    "missiles_neutralised": 31,
+    "preliminary": true
+   },
+   "summary": "",
+   "review_status": "pilot"
+  },
+  {
+   "article_id": "pilot-ua-2026-12-12",
+   "record_kind": "daily_tally",
+   "side": "ukr",
+   "issuer": "Air Force of the Armed Forces of Ukraine",
+   "window": "overnight",
+   "report_day": "2026-12-12",
+   "published_at": "2026-12-12",
+   "issuer_period": "18:00 11 Dec - 07:30 12 Dec",
+   "tally": {
+    "unit": "Shahed-type strike drones, Gerbera and Parodiya decoys, as issued",
+    "launched": 151,
+    "launched_jet": 86,
+    "neutralised_combined": 134,
+    "hit_locations": 9,
+    "debris_locations": 11,
+    "missiles_launched": null,
+    "missiles_neutralised": null,
+    "preliminary": true
+   },
+   "summary": "",
+   "review_status": "pilot"
+  },
+  {
+   "article_id": "pilot-ua-2026-12-13",
+   "record_kind": "daily_tally",
+   "side": "ukr",
+   "issuer": "Air Force of the Armed Forces of Ukraine",
+   "window": "overnight",
+   "report_day": "2026-12-13",
+   "published_at": "2026-12-13",
+   "issuer_period": "night to 13 Dec - 07:30",
+   "tally": {
+    "unit": "Shahed-type strike drones, Gerbera and Parodiya decoys, as issued",
+    "launched": 105,
+    "launched_jet": 98,
+    "neutralised_combined": 80,
+    "hit_locations": 18,
+    "debris_locations": 9,
+    "missiles_launched": null,
+    "missiles_neutralised": null,
+    "preliminary": true
+   },
+   "summary": "",
+   "review_status": "pilot"
+  },
+  {
+   "article_id": "pilot-ua-2026-12-14",
+   "record_kind": "daily_tally",
+   "side": "ukr",
+   "issuer": "Air Force of the Armed Forces of Ukraine",
+   "window": "overnight",
+   "report_day": "2026-12-14",
+   "published_at": "2026-12-14",
+   "issuer_period": "night to 14 Dec - 08:30",
+   "tally": {
+    "unit": "Shahed-type strike drones, Gerbera and Parodiya decoys, as issued",
+    "launched": 123,
+    "launched_jet": 99,
+    "neutralised_combined": 93,
+    "hit_locations": 21,
+    "debris_locations": 7,
+    "missiles_launched": null,
+    "missiles_neutralised": null,
+    "preliminary": true
+   },
+   "summary": "",
+   "review_status": "pilot"
+  },
+  {
+   "article_id": "pilot-ua-2026-12-15",
+   "record_kind": "daily_tally",
+   "side": "ukr",
+   "issuer": "Air Force of the Armed Forces of Ukraine",
+   "window": "overnight",
+   "report_day": "2026-12-15",
+   "published_at": "2026-12-15",
+   "issuer_period": "18:00 14 Dec - 07:30 15 Dec",
+   "tally": {
+    "unit": "Shahed-type strike drones, Gerbera and Parodiya decoys, as issued",
+    "launched": 131,
+    "launched_jet": 102,
+    "neutralised_combined": 113,
+    "hit_locations": 12,
+    "debris_locations": null,
+    "missiles_launched": null,
+    "missiles_neutralised": null,
+    "preliminary": true
+   },
+   "summary": "",
+   "review_status": "pilot"
+  },
+  {
+   "article_id": "pilot-ru-2026-12-09",
+   "record_kind": "daily_tally",
+   "side": "rus",
+   "issuer": "Ministry of Defence of the Russian Federation",
+   "window": "overnight",
+   "report_day": "2026-12-09",
+   "published_at": "2026-12-09",
+   "tally": {
+    "unit": "Ukrainian fixed-wing unmanned aerial vehicles, as claimed",
+    "neutralised_combined": 125
+   },
+   "summary": "",
+   "review_status": "pilot"
+  },
+  {
+   "article_id": "pilot-ru-2026-12-10",
+   "record_kind": "daily_tally",
+   "side": "rus",
+   "issuer": "Ministry of Defence of the Russian Federation",
+   "window": "overnight",
+   "report_day": "2026-12-10",
+   "published_at": "2026-12-10",
+   "tally": {
+    "unit": "Ukrainian fixed-wing unmanned aerial vehicles, as claimed",
+    "neutralised_combined": 122
+   },
+   "summary": "",
+   "review_status": "pilot"
+  },
+  {
+   "article_id": "pilot-ru-2026-12-11",
+   "record_kind": "daily_tally",
+   "side": "rus",
+   "issuer": "Ministry of Defence of the Russian Federation",
+   "window": "overnight",
+   "report_day": "2026-12-11",
+   "published_at": "2026-12-11",
+   "tally": {
+    "unit": "Ukrainian fixed-wing unmanned aerial vehicles, as claimed",
+    "neutralised_combined": 482
+   },
+   "summary": "",
+   "review_status": "pilot"
+  },
+  {
+   "article_id": "pilot-ru-2026-12-12",
+   "record_kind": "daily_tally",
+   "side": "rus",
+   "issuer": "Ministry of Defence of the Russian Federation",
+   "window": "overnight",
+   "report_day": "2026-12-12",
+   "published_at": "2026-12-12",
+   "tally": {
+    "unit": "Ukrainian fixed-wing unmanned aerial vehicles, as claimed",
+    "neutralised_combined": 892
+   },
+   "summary": "",
+   "review_status": "pilot"
+  },
+  {
+   "article_id": "pilot-ru-2026-12-13",
+   "record_kind": "daily_tally",
+   "side": "rus",
+   "issuer": "Ministry of Defence of the Russian Federation",
+   "window": "overnight",
+   "report_day": "2026-12-13",
+   "published_at": "2026-12-13",
+   "tally": {
+    "unit": "Ukrainian fixed-wing unmanned aerial vehicles, as claimed",
+    "neutralised_combined": 14
+   },
+   "summary": "",
+   "review_status": "pilot"
+  },
+  {
+   "article_id": "pilot-ru-2026-12-14",
+   "record_kind": "daily_tally",
+   "side": "rus",
+   "issuer": "Ministry of Defence of the Russian Federation",
+   "window": "overnight",
+   "report_day": "2026-12-14",
+   "published_at": "2026-12-14",
+   "tally": {
+    "unit": "Ukrainian fixed-wing unmanned aerial vehicles, as claimed",
+    "neutralised_combined": 248
+   },
+   "summary": "",
+   "review_status": "pilot"
+  },
+  {
+   "article_id": "pilot-ru-2026-12-15",
+   "record_kind": "daily_tally",
+   "side": "rus",
+   "issuer": "Ministry of Defence of the Russian Federation",
+   "window": "overnight",
+   "report_day": "2026-12-15",
+   "published_at": "2026-12-15",
+   "tally": {
+    "unit": "Ukrainian fixed-wing unmanned aerial vehicles, as claimed",
+    "neutralised_combined": 27
+   },
+   "summary": "",
+   "review_status": "pilot"
+  },
+  {
+   "article_id": "pilot-pl-1209",
+   "record_kind": "employment",
+   "side": "third",
+   "war_related": true,
+   "country_id": "pol",
+   "location": "Polish airspace",
+   "context": "air_policing",
+   "role": "air_policing",
+   "equipment": "fighter aircraft and ground-based air defence",
+   "equipment_level": "category",
+   "equipment_category": "fighter",
+   "use_status": "confirmed_by_operator",
+   "result_status": "none_stated",
+   "event_start": "2026-12-09",
+   "event_end": "2026-12-09",
+   "published_at": "2026-12-09",
+   "incident_key": "pol-qra-2026-12-09",
+   "issuer": "Polish Armed Forces",
+   "review_status": "pilot",
+   "summary": "Poland activated its air defence and scrambled aircraft during the Russian attack on Ukraine. The Polish military reported no confirmed violation of Polish airspace."
+  },
+  {
+   "article_id": "pilot-md-1209",
+   "record_kind": "employment",
+   "side": "third",
+   "war_related": true,
+   "country_id": "mda",
+   "location": "northern Moldova",
+   "context": "operational_use",
+   "role": "one_way_attack",
+   "equipment": "strike drone",
+   "equipment_level": "category",
+   "equipment_category": "one-way attack drone",
+   "use_status": "confirmed_by_operator",
+   "result_status": "none_stated",
+   "event_start": "2026-12-09",
+   "event_end": "2026-12-09",
+   "published_at": "2026-12-09",
+   "incident_key": "mda-airspace-2026-12-09",
+   "issuer": "Ministry of Defence of Moldova",
+   "review_status": "pilot",
+   "summary": "Moldova's Defence Ministry reported two Russian drones crossing northern Moldovan airspace. Flights in the area were stopped for eight minutes."
+  },
+  {
+   "article_id": "pilot-md-1210",
+   "record_kind": "employment",
+   "side": "third",
+   "war_related": true,
+   "country_id": "mda",
+   "location": "Tîrnova, northern Moldova",
+   "context": "operational_use",
+   "role": "one_way_attack",
+   "equipment": "Geran drone, suspected jet-powered version",
+   "equipment_level": "family",
+   "equipment_category": "one-way attack drone",
+   "use_status": "confirmed_by_operator",
+   "result_status": "none_stated",
+   "event_start": null,
+   "event_end": null,
+   "report_day": "2026-12-09",
+   "published_at": "2026-12-10",
+   "incident_key": "mda-wreck-2026-12-09",
+   "issuer": "Moldovan police",
+   "review_status": "pilot",
+   "summary": "Moldovan police found the wreck of a Geran drone near Tîrnova, with a turbojet engine about 650 metres away. When it came down is not established, so it is not linked to the two drones reported the same day."
+  }
+ ]
+}

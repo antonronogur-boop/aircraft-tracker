@@ -1,0 +1,606 @@
+[
+ {
+  "country": "aut",
+  "kind": "mod",
+  "site": "https://www.bundesheer.at/",
+  "feeds": []
+ },
+ {
+  "country": "bel",
+  "kind": "mod",
+  "site": "https://www.mil.be/",
+  "feeds": []
+ },
+ {
+  "country": "hrv",
+  "kind": "mod",
+  "site": "https://www.morh.hr/",
+  "feeds": []
+ },
+ {
+  "country": "deu",
+  "kind": "mod",
+  "site": "https://www.bmvg.de/de",
+  "feeds": []
+ },
+ {
+  "country": "deu",
+  "kind": "af",
+  "site": "https://www.bundeswehr.de/de/organisation/luftwaffe",
+  "feeds": []
+ },
+ {
+  "country": "pol",
+  "kind": "mod",
+  "site": "https://www.gov.pl/web/national-defence",
+  "feeds": []
+ },
+ {
+  "country": "pol",
+  "kind": "af",
+  "site": "https://www.do.wp.mil.pl/",
+  "feeds": []
+ },
+ {
+  "country": "svk",
+  "kind": "af",
+  "site": "https://www.mil.sk/",
+  "feeds": []
+ },
+ {
+  "country": "tur",
+  "kind": "mod",
+  "site": "https://www.msb.gov.tr/",
+  "feeds": []
+ },
+ {
+  "country": "*",
+  "kind": "org",
+  "site": "https://ac.nato.int/",
+  "feeds": []
+ },
+ {
+  "country": "*",
+  "kind": "org",
+  "site": "https://shape.nato.int/",
+  "feeds": []
+ },
+ {
+  "country": "*",
+  "kind": "org",
+  "site": "https://www.occar.int/",
+  "feeds": []
+ },
+ {
+  "country": "ukr",
+  "kind": "war",
+  "site": "https://armyinform.com.ua/tag/povitryani-syly/",
+  "feeds": []
+ },
+ {
+  "country": "ukr",
+  "kind": "war",
+  "site": "https://armyinform.com.ua/tag/ppo/",
+  "feeds": []
+ },
+ {
+  "country": "ukr",
+  "kind": "war",
+  "site": "https://militarnyi.com/en/",
+  "feeds": [
+   "https://militarnyi.com/en/feed/"
+  ]
+ },
+ {
+  "country": "ukr",
+  "kind": "war",
+  "site": "https://en.defence-ua.com/",
+  "feeds": []
+ },
+ {
+  "country": "ukr",
+  "kind": "war",
+  "site": "https://www.pravda.com.ua/eng/",
+  "feeds": [
+   "https://www.pravda.com.ua/eng/rss/view_news/"
+  ]
+ },
+ {
+  "country": "ukr",
+  "kind": "war",
+  "site": "https://kyivindependent.com/",
+  "feeds": [
+   "https://kyivindependent.com/news-archive/rss/"
+  ]
+ },
+ {
+  "country": "ukr",
+  "kind": "war",
+  "site": "https://www.ukrinform.net/rubric-ato",
+  "feeds": []
+ },
+ {
+  "country": "ukr",
+  "kind": "war",
+  "site": "https://gur.gov.ua/en/",
+  "feeds": []
+ },
+ {
+  "country": "ukr",
+  "kind": "war",
+  "site": "https://euromaidanpress.com/",
+  "feeds": [
+   "https://euromaidanpress.com/feed/"
+  ]
+ },
+ {
+  "country": "*",
+  "kind": "war",
+  "site": "https://understandingwar.org/",
+  "feeds": []
+ },
+ {
+  "country": "*",
+  "kind": "war",
+  "site": "https://www.oryxspioenkop.com/",
+  "feeds": [
+   "https://www.oryxspioenkop.com/feeds/posts/default"
+  ]
+ },
+ {
+  "country": "rus",
+  "kind": "war",
+  "site": "https://meduza.io/en",
+  "feeds": [
+   "https://meduza.io/rss/en/all"
+  ]
+ },
+ {
+  "country": "rus",
+  "kind": "war",
+  "site": "https://www.themoscowtimes.com/",
+  "feeds": [
+   "https://www.themoscowtimes.com/rss/news"
+  ]
+ },
+ {
+  "country": "rus",
+  "kind": "state",
+  "site": "https://tass.com/",
+  "feeds": [
+   "https://tass.com/rss/v2.xml"
+  ]
+ },
+ {
+  "country": "rus",
+  "kind": "trade",
+  "site": "https://bmpd.livejournal.com/",
+  "feeds": [
+   "https://bmpd.livejournal.com/data/rss"
+  ]
+ },
+ {
+  "country": "blr",
+  "kind": "news",
+  "site": "https://reform.news/",
+  "feeds": []
+ },
+ {
+  "country": "blr",
+  "kind": "news",
+  "site": "https://belsat.eu/en/",
+  "feeds": []
+ },
+ {
+  "country": "*",
+  "kind": "uas",
+  "site": "https://www.unmannedairspace.info/",
+  "feeds": [
+   "https://www.unmannedairspace.info/feed/"
+  ]
+ },
+ {
+  "country": "*",
+  "kind": "uas",
+  "site": "https://www.suasnews.com/",
+  "feeds": [
+   "https://www.suasnews.com/feed/"
+  ]
+ },
+ {
+  "country": "*",
+  "kind": "uas",
+  "site": "https://dronexl.co/",
+  "feeds": [
+   "https://dronexl.co/feed/"
+  ]
+ },
+ {
+  "country": "*",
+  "kind": "uas",
+  "site": "https://dronelife.com/",
+  "feeds": [
+   "https://dronelife.com/feed/"
+  ]
+ },
+ {
+  "country": "*",
+  "kind": "uas",
+  "site": "https://cuashub.com/en/",
+  "feeds": []
+ },
+ {
+  "country": "*",
+  "kind": "uas",
+  "site": "https://dronewars.net/",
+  "feeds": [
+   "https://dronewars.net/feed/"
+  ]
+ },
+ {
+  "country": "srb",
+  "kind": "trade",
+  "site": "https://tangosix.rs/",
+  "feeds": [
+   "https://tangosix.rs/feed/"
+  ]
+ },
+ {
+  "country": "srb",
+  "kind": "trade",
+  "site": "https://www.balkansec.net/",
+  "feeds": []
+ },
+ {
+  "country": "hrv",
+  "kind": "trade",
+  "site": "https://obris.org/",
+  "feeds": [
+   "https://obris.org/feed/"
+  ]
+ },
+ {
+  "country": "bih",
+  "kind": "news",
+  "site": "https://sarajevotimes.com/",
+  "feeds": [
+   "https://sarajevotimes.com/feed/"
+  ]
+ },
+ {
+  "country": "xkx",
+  "kind": "news",
+  "site": "https://balkaninsight.com/",
+  "feeds": [
+   "https://balkaninsight.com/feed/"
+  ]
+ },
+ {
+  "country": "mne",
+  "kind": "news",
+  "site": "https://www.cdm.me/english/",
+  "feeds": []
+ },
+ {
+  "country": "mkd",
+  "kind": "news",
+  "site": "https://mia.mk/en",
+  "feeds": []
+ },
+ {
+  "country": "alb",
+  "kind": "news",
+  "site": "https://www.tiranatimes.com/",
+  "feeds": []
+ },
+ {
+  "country": "bgr",
+  "kind": "trade",
+  "site": "https://bulgarianmilitary.com/",
+  "feeds": [
+   "https://bulgarianmilitary.com/feed/"
+  ]
+ },
+ {
+  "country": "bgr",
+  "kind": "trade",
+  "site": "https://www.pan.bg/",
+  "feeds": []
+ },
+ {
+  "country": "grc",
+  "kind": "trade",
+  "site": "https://www.ptisidiastima.com/",
+  "feeds": [
+   "https://www.ptisidiastima.com/feed/"
+  ]
+ },
+ {
+  "country": "grc",
+  "kind": "trade",
+  "site": "https://doureios.com/",
+  "feeds": [
+   "https://doureios.com/feed/"
+  ]
+ },
+ {
+  "country": "grc",
+  "kind": "trade",
+  "site": "https://defencereview.gr/",
+  "feeds": [
+   "https://defencereview.gr/feed/"
+  ]
+ },
+ {
+  "country": "tur",
+  "kind": "trade",
+  "site": "https://turdef.com/",
+  "feeds": []
+ },
+ {
+  "country": "cze",
+  "kind": "trade",
+  "site": "https://www.czdefence.com/",
+  "feeds": []
+ },
+ {
+  "country": "cze",
+  "kind": "trade",
+  "site": "https://www.armadninoviny.cz/",
+  "feeds": []
+ },
+ {
+  "country": "svk",
+  "kind": "trade",
+  "site": "https://www.securitymagazin.cz/",
+  "feeds": []
+ },
+ {
+  "country": "pol",
+  "kind": "trade",
+  "site": "https://zbiam.pl/",
+  "feeds": [
+   "https://zbiam.pl/feed/"
+  ]
+ },
+ {
+  "country": "pol",
+  "kind": "trade",
+  "site": "https://dziennikzbrojny.pl/",
+  "feeds": []
+ },
+ {
+  "country": "hun",
+  "kind": "trade",
+  "site": "https://htka.hu/",
+  "feeds": [
+   "https://htka.hu/feed/"
+  ]
+ },
+ {
+  "country": "hun",
+  "kind": "trade",
+  "site": "https://jetfly.hu/",
+  "feeds": []
+ },
+ {
+  "country": "hun",
+  "kind": "trade",
+  "site": "https://airportal.hu/",
+  "feeds": [
+   "https://airportal.hu/feed/"
+  ]
+ },
+ {
+  "country": "rou",
+  "kind": "trade",
+  "site": "https://www.romaniamilitary.ro/",
+  "feeds": [
+   "https://www.romaniamilitary.ro/feed"
+  ]
+ },
+ {
+  "country": "aut",
+  "kind": "trade",
+  "site": "https://www.austrianwings.info/",
+  "feeds": []
+ },
+ {
+  "country": "che",
+  "kind": "trade",
+  "site": "https://www.skynews.ch/",
+  "feeds": []
+ },
+ {
+  "country": "che",
+  "kind": "trade",
+  "site": "https://www.cockpit.aero/",
+  "feeds": []
+ },
+ {
+  "country": "bel",
+  "kind": "trade",
+  "site": "https://www.hangarflying.eu/",
+  "feeds": []
+ },
+ {
+  "country": "nld",
+  "kind": "trade",
+  "site": "https://www.upinthesky.nl/",
+  "feeds": [
+   "https://www.upinthesky.nl/feed/"
+  ]
+ },
+ {
+  "country": "dnk",
+  "kind": "trade",
+  "site": "https://olfi.dk/",
+  "feeds": [
+   "https://olfi.dk/feed/"
+  ]
+ },
+ {
+  "country": "nor",
+  "kind": "trade",
+  "site": "https://www.forsvaretsforum.no/",
+  "feeds": []
+ },
+ {
+  "country": "swe",
+  "kind": "news",
+  "site": "https://www.thelocal.se/",
+  "feeds": []
+ },
+ {
+  "country": "fin",
+  "kind": "trade",
+  "site": "https://www.lentoposti.fi/",
+  "feeds": []
+ },
+ {
+  "country": "est",
+  "kind": "news",
+  "site": "https://news.err.ee/",
+  "feeds": [
+   "https://news.err.ee/rss"
+  ]
+ },
+ {
+  "country": "lva",
+  "kind": "news",
+  "site": "https://eng.lsm.lv/",
+  "feeds": [
+   "https://eng.lsm.lv/rss/"
+  ]
+ },
+ {
+  "country": "ltu",
+  "kind": "news",
+  "site": "https://www.lrt.lt/en/news-in-english",
+  "feeds": []
+ },
+ {
+  "country": "irl",
+  "kind": "news",
+  "site": "https://www.irishexaminer.com/",
+  "feeds": []
+ },
+ {
+  "country": "mlt",
+  "kind": "news",
+  "site": "https://timesofmalta.com/",
+  "feeds": []
+ },
+ {
+  "country": "cyp",
+  "kind": "news",
+  "site": "https://cyprus-mail.com/",
+  "feeds": [
+   "https://cyprus-mail.com/feed/"
+  ]
+ },
+ {
+  "country": "isl",
+  "kind": "news",
+  "site": "https://www.icelandreview.com/",
+  "feeds": [
+   "https://www.icelandreview.com/feed/"
+  ]
+ },
+ {
+  "country": "geo",
+  "kind": "news",
+  "site": "https://civil.ge/",
+  "feeds": [
+   "https://civil.ge/feed"
+  ]
+ },
+ {
+  "country": "arm",
+  "kind": "news",
+  "site": "https://armenpress.am/en",
+  "feeds": []
+ },
+ {
+  "country": "prt",
+  "kind": "trade",
+  "site": "https://www.operacional.pt/",
+  "feeds": [
+   "https://www.operacional.pt/feed/"
+  ]
+ },
+ {
+  "country": "prt",
+  "kind": "trade",
+  "site": "https://www.passarodeferro.com/",
+  "feeds": [
+   "https://www.passarodeferro.com/feeds/posts/default"
+  ]
+ },
+ {
+  "country": "esp",
+  "kind": "trade",
+  "site": "https://www.defensa.com/",
+  "feeds": []
+ },
+ {
+  "country": "ita",
+  "kind": "trade",
+  "site": "https://www.analisidifesa.it/",
+  "feeds": [
+   "https://www.analisidifesa.it/feed/"
+  ]
+ },
+ {
+  "country": "ita",
+  "kind": "trade",
+  "site": "https://www.difesaonline.it/",
+  "feeds": []
+ },
+ {
+  "country": "deu",
+  "kind": "trade",
+  "site": "https://www.flugrevue.de/",
+  "feeds": []
+ },
+ {
+  "country": "deu",
+  "kind": "trade",
+  "site": "https://augengeradeaus.net/",
+  "feeds": [
+   "https://augengeradeaus.net/feed/"
+  ]
+ },
+ {
+  "country": "gbr",
+  "kind": "trade",
+  "site": "https://www.key.aero/",
+  "feeds": []
+ },
+ {
+  "country": "*",
+  "kind": "trade",
+  "site": "https://www.airforce-technology.com/",
+  "feeds": [
+   "https://www.airforce-technology.com/feed/"
+  ]
+ },
+ {
+  "country": "*",
+  "kind": "trade",
+  "site": "https://www.janes.com/osint-insights/defence-news",
+  "feeds": []
+ },
+ {
+  "country": "*",
+  "kind": "trade",
+  "site": "https://aviationweek.com/defense",
+  "feeds": []
+ },
+ {
+  "country": "*",
+  "kind": "trade",
+  "site": "https://breakingdefense.com/category/air-warfare/",
+  "feeds": []
+ }
+]

@@ -70,6 +70,361 @@
       "policy": "haiku_gate",
       "name": "Czech Ministry of Defence",
       "measured": "new 2026-11-08 — non-English official feed: the English keyword prefilter is skipped, so the cheap Haiku gate decides relevance"
+    },
+    "ACS-0021": {
+      "policy": "haiku_gate",
+      "name": "Ministry of Defence of Ukraine",
+      "measured": "P1 proposal, probed 20261222: 4.0/day, air share 0.21"
+    },
+    "ACS-0022": {
+      "policy": "use_only",
+      "name": "ArmyInform",
+      "measured": "P1 proposal, probed 20261222: 80.0/day, air share 0.5"
+    },
+    "ACS-0023": {
+      "policy": "use_only",
+      "name": "Ukrainska Pravda (English)",
+      "measured": "P1 proposal, probed 20261222: 96.0/day, air share 0.4"
+    },
+    "ACS-0024": {
+      "policy": "use_only",
+      "name": "Euromaidan Press",
+      "measured": "P1 proposal, probed 20261222: 13.4/day, air share 0.45"
+    },
+    "ACS-0025": {
+      "policy": "use_only",
+      "name": "Kyiv Independent",
+      "measured": "P1 proposal, probed 20261222: 13.8/day, air share 0.27"
+    },
+    "ACS-0026": {
+      "policy": "use_only",
+      "name": "TASS",
+      "measured": "P1 proposal, probed 20261222: 218.2/day, air share 0.1"
+    },
+    "ACS-0027": {
+      "policy": "use_only",
+      "name": "The Moscow Times",
+      "measured": "P1 proposal, probed 20261222: 8.2/day, air share 0.12"
+    },
+    "ACS-0028": {
+      "policy": "haiku_gate",
+      "name": "bmpd",
+      "measured": "P1 proposal, probed 20261222: 0.8/day, air share 0.68"
+    },
+    "ACS-0029": {
+      "policy": "haiku_gate",
+      "name": "Defense Romania",
+      "measured": "P1 proposal, probed 20261222: 10.2/day, air share 0.42"
+    },
+    "ACS-0030": {
+      "policy": "haiku_gate",
+      "name": "Defence24.pl",
+      "measured": "P1 proposal, probed 20261222: 42.9/day, air share 0.3"
+    },
+    "ACS-0031": {
+      "policy": "haiku_gate",
+      "name": "Tango Six",
+      "measured": "P1 proposal, probed 20261222: 1.9/day, air share 0.8"
+    },
+    "ACS-0032": {
+      "policy": "haiku_gate",
+      "name": "Obris",
+      "measured": "P1 proposal, probed 20261222: 0.9/day, air share 0.3"
+    },
+    "ACS-0033": {
+      "policy": "haiku_gate",
+      "name": "Hungarian Defence Forces",
+      "measured": "P1 proposal, probed 20261222: None/day, air share 0.1"
+    },
+    "ACS-0034": {
+      "policy": "haiku_gate",
+      "name": "Airportal.hu",
+      "measured": "P1 proposal, probed 20261222: 4.6/day, air share 0.67"
+    },
+    "ACS-0035": {
+      "policy": "haiku_gate",
+      "name": "Austrian Wings",
+      "measured": "P1 proposal, probed 20261222: 3.5/day, air share 0.12"
+    },
+    "ACS-0036": {
+      "policy": "haiku_gate",
+      "name": "Ministry of Defence of Slovenia",
+      "measured": "P1 proposal, probed 20261222: None/day, air share 0.11"
+    },
+    "ACS-0037": {
+      "policy": "haiku_gate",
+      "name": "Security Magazin",
+      "measured": "P1 proposal, probed 20261222: 2.4/day, air share 0.3"
+    },
+    "ACS-0038": {
+      "policy": "haiku_gate",
+      "name": "Armadni noviny",
+      "measured": "P1 proposal, probed 20261222: 2.5/day, air share 0.6"
+    },
+    "ACS-0039": {
+      "policy": "haiku_gate",
+      "name": "Moldovan National Army",
+      "measured": "P1 proposal, probed 20261222: None/day, air share 0.1"
+    },
+    "ACS-0040": {
+      "policy": "haiku_gate",
+      "name": "ZBiAM",
+      "measured": "P1 proposal, probed 20261222: 15.3/day, air share 0.29"
+    },
+    "ACS-0041": {
+      "policy": "haiku_gate",
+      "name": "Zone Militaire (Opex360)",
+      "measured": "P1 proposal, probed 20261222: 3.2/day, air share 0.7"
+    },
+    "ACS-0042": {
+      "policy": "haiku_gate",
+      "name": "Air & Cosmos",
+      "measured": "P1 proposal, probed 20261222: 2.8/day, air share 0.38"
+    },
+    "ACS-0043": {
+      "policy": "haiku_gate",
+      "name": "hartpunkt",
+      "measured": "P1 proposal, probed 20261222: 9.6/day, air share 0.3"
+    },
+    "ACS-0044": {
+      "policy": "haiku_gate",
+      "name": "Augen geradeaus!",
+      "measured": "P1 proposal, probed 20261222: 1.7/day, air share 0.0"
+    },
+    "ACS-0045": {
+      "policy": "haiku_gate",
+      "name": "Aviation Report",
+      "measured": "P1 proposal, probed 20261222: 2.2/day, air share 1.0"
+    },
+    "ACS-0046": {
+      "policy": "haiku_gate",
+      "name": "Infodefensa",
+      "measured": "P1 proposal, probed 20261222: 30.2/day, air share 0.47"
+    },
+    "ACS-0047": {
+      "policy": "pass",
+      "name": "Royal Air Force",
+      "measured": "P1 proposal, probed 20261222: 0.7/day, air share 0.65"
+    },
+    "ACS-0048": {
+      "policy": "haiku_gate",
+      "name": "UK Defence Journal",
+      "measured": "P1 proposal, probed 20261222: 34.3/day, air share 0.5"
+    },
+    "ACS-0049": {
+      "policy": "haiku_gate",
+      "name": "Ministry of Defence of Estonia",
+      "measured": "P1 proposal, probed 20261222: None/day, air share 0.1"
+    },
+    "ACS-0050": {
+      "policy": "use_only",
+      "name": "ERR News",
+      "measured": "P1 proposal, probed 20261222: 22.6/day, air share 0.08"
+    },
+    "ACS-0051": {
+      "policy": "haiku_gate",
+      "name": "Ministry of Defence of Latvia",
+      "measured": "P1 proposal, probed 20261222: 0.6/day, air share 0.0"
+    },
+    "ACS-0052": {
+      "policy": "use_only",
+      "name": "LSM",
+      "measured": "P1 proposal, probed 20261222: 11.3/day, air share 0.02"
+    },
+    "ACS-0053": {
+      "policy": "use_only",
+      "name": "LRT English",
+      "measured": "P1 proposal, probed 20261222: 6.6/day, air share 0.04"
+    },
+    "ACS-0054": {
+      "policy": "haiku_gate",
+      "name": "Hellenic Ministry of Defence",
+      "measured": "P1 proposal, probed 20261222: 0.8/day, air share 0.0"
+    },
+    "ACS-0055": {
+      "policy": "haiku_gate",
+      "name": "Defence Review Greece",
+      "measured": "P1 proposal, probed 20261222: 24.0/day, air share 0.4"
+    },
+    "ACS-0056": {
+      "policy": "haiku_gate",
+      "name": "Savunma Sanayi ST",
+      "measured": "P1 proposal, probed 20261222: 8.0/day, air share 0.4"
+    },
+    "ACS-0057": {
+      "policy": "haiku_gate",
+      "name": "Ministry of Defence of Azerbaijan",
+      "measured": "P1 proposal, probed 20261222: 4.7/day, air share 0.16"
+    },
+    "ACS-0058": {
+      "policy": "haiku_gate",
+      "name": "Ministry of Defence of Kazakhstan",
+      "measured": "P1 proposal, probed 20261222: 0.9/day, air share 0.18"
+    },
+    "ACS-0059": {
+      "policy": "use_only",
+      "name": "Civil Georgia",
+      "measured": "P1 proposal, probed 20261222: 3.2/day, air share 0.0"
+    },
+    "ACS-0060": {
+      "policy": "haiku_gate",
+      "name": "Luxembourg Directorate of Defence",
+      "measured": "P1 proposal, probed 20261222: 0.1/day, air share 0.02"
+    },
+    "ACS-0061": {
+      "policy": "haiku_gate",
+      "name": "Hangar Flying",
+      "measured": "P1 proposal, probed 20261222: 0.3/day, air share 0.2"
+    },
+    "ACS-0062": {
+      "policy": "haiku_gate",
+      "name": "Government of Belgium news",
+      "measured": "P1 proposal, probed 20261222: 0.5/day, air share 0.0"
+    },
+    "ACS-0063": {
+      "policy": "haiku_gate",
+      "name": "Skynews.ch",
+      "measured": "P1 proposal, probed 20261222: 0.9/day, air share 0.5"
+    },
+    "ACS-0064": {
+      "policy": "haiku_gate",
+      "name": "OLFI",
+      "measured": "P1 proposal, probed 20261222: 2.1/day, air share 0.0"
+    },
+    "ACS-0065": {
+      "policy": "haiku_gate",
+      "name": "Lentoposti",
+      "measured": "P1 proposal, probed 20261222: 2.1/day, air share 0.2"
+    },
+    "ACS-0066": {
+      "policy": "use_only",
+      "name": "The Local Sweden",
+      "measured": "P1 proposal, probed 20261222: None/day, air share 0.0"
+    },
+    "ACS-0067": {
+      "policy": "haiku_gate",
+      "name": "Up in the Sky",
+      "measured": "P1 proposal, probed 20261222: 8.0/day, air share 0.0"
+    },
+    "ACS-0068": {
+      "policy": "use_only",
+      "name": "Iceland Review",
+      "measured": "P1 proposal, probed 20261222: 7.2/day, air share 0.0"
+    },
+    "ACS-0069": {
+      "policy": "use_only",
+      "name": "Irish Examiner",
+      "measured": "P1 proposal, probed 20261222: 43.2/day, air share 0.0"
+    },
+    "ACS-0070": {
+      "policy": "use_only",
+      "name": "Times of Malta",
+      "measured": "P1 proposal, probed 20261222: 96.0/day, air share 0.0"
+    },
+    "ACS-0071": {
+      "policy": "use_only",
+      "name": "Cyprus Mail",
+      "measured": "P1 proposal, probed 20261222: 120.0/day, air share 0.0"
+    },
+    "ACS-0072": {
+      "policy": "use_only",
+      "name": "MIA",
+      "measured": "P1 proposal, probed 20261222: 240.0/day, air share 0.04"
+    },
+    "ACS-0073": {
+      "policy": "use_only",
+      "name": "Tirana Times",
+      "measured": "P1 proposal, probed 20261222: 1.2/day, air share 0.0"
+    },
+    "ACS-0074": {
+      "policy": "use_only",
+      "name": "Balkan Insight",
+      "measured": "P1 proposal, probed 20261222: 4.9/day, air share 0.0"
+    },
+    "ACS-0075": {
+      "policy": "use_only",
+      "name": "Government of Monaco",
+      "measured": "P1 proposal, probed 20261222: 1.4/day, air share 0.1"
+    },
+    "ACS-0076": {
+      "policy": "haiku_gate",
+      "name": "Unmanned Airspace",
+      "measured": "P1 proposal, probed 20261222: 8.3/day, air share 0.8"
+    },
+    "ACS-0077": {
+      "policy": "haiku_gate",
+      "name": "DroneXL",
+      "measured": "P1 proposal, probed 20261222: 27.7/day, air share 0.87"
+    },
+    "ACS-0078": {
+      "policy": "haiku_gate",
+      "name": "MILMAG",
+      "measured": "P1 proposal, probed 20261222: 5.7/day, air share 0.3"
+    },
+    "ACS-0079": {
+      "policy": "haiku_gate",
+      "name": "EDR Magazine",
+      "measured": "P1 proposal, probed 20261222: 9.2/day, air share 0.4"
+    },
+    "ACS-0080": {
+      "policy": "haiku_gate",
+      "name": "The War Zone",
+      "measured": "P1 proposal, probed 20261222: 3.9/day, air share 0.52"
+    },
+    "ACS-0081": {
+      "policy": "haiku_gate",
+      "name": "Ministry of National Defence of Poland",
+      "measured": "P1 proposal, probed 20261222: None/day, air share 0.0"
+    },
+    "ACS-0082": {
+      "policy": "haiku_gate",
+      "name": "Polish Armed Forces Operational Command",
+      "measured": "P1 proposal, probed 20261222: None/day, air share 0.0"
+    },
+    "ACS-0083": {
+      "policy": "haiku_gate",
+      "name": "Ministry of National Defence of Romania",
+      "measured": "P1 proposal, probed 20261222: None/day, air share 0.0"
+    },
+    "ACS-0084": {
+      "policy": "haiku_gate",
+      "name": "Finnish Air Force",
+      "measured": "P1 proposal, probed 20261222: None/day, air share 0.8"
+    },
+    "ACS-0085": {
+      "policy": "haiku_gate",
+      "name": "Portuguese Air Force",
+      "measured": "P1 proposal, probed 20261222: None/day, air share 0.75"
+    },
+    "ACS-0086": {
+      "policy": "haiku_gate",
+      "name": "Ministry of Defence of Spain",
+      "measured": "P1 proposal, probed 20261222: None/day, air share 0.03"
+    },
+    "ACS-0087": {
+      "policy": "haiku_gate",
+      "name": "Ministry of Defence of Albania",
+      "measured": "P1 proposal, probed 20261222: None/day, air share 0.0"
+    },
+    "ACS-0088": {
+      "policy": "haiku_gate",
+      "name": "Ministry of Defence of Belarus",
+      "measured": "P1 proposal, probed 20261222: None/day, air share 0.0"
+    },
+    "ACS-0089": {
+      "policy": "haiku_gate",
+      "name": "Ministry of Defence of Armenia",
+      "measured": "P1 proposal, probed 20261222: None/day, air share 0.0"
+    },
+    "ACS-0090": {
+      "policy": "haiku_gate",
+      "name": "NATO Allied Air Command",
+      "measured": "P1 proposal, probed 20261222: None/day, air share 0.0"
+    },
+    "ACS-0091": {
+      "policy": "use_only",
+      "name": "Ostanni Podii (daily Air Force statement)",
+      "measured": "P1 proposal, probed 20261222: None/day, air share 0.07"
     }
   }
 }

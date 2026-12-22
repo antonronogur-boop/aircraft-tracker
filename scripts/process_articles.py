@@ -28,6 +28,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import supabase_client as db  # noqa: E402
 import usage_tracker as usage  # noqa: E402
 import source_policy  # noqa: E402
+import employment_extract  # noqa: E402  (P1.1)
+import ac_triage  # noqa: E402  (P0 triage categories)
 import ac_match  # noqa: E402
 import ac_programmes as acprog  # noqa: E402
 
@@ -412,10 +414,13 @@ def load_recent_soft_keys():
 # ---------------------------------------------------------------------------
 GATE_MODEL = "claude-haiku-4-5-20251001"
 
-GATE_PROMPT = """Filter for a military-aircraft FLEET tracker. Input: headline + short summary.
+GATE_PROMPT = """Filter for a military-aircraft FLEET tracker. Input: headline + short summary,
+possibly in Serbian, Croatian, Slovak, Czech, Polish, Ukrainian, Russian or another
+language — judge the meaning, not the language.
 
 ALWAYS YES — these are fleet changes even when they read like incident news:
-- any military aircraft crash, loss, shoot-down, destruction, write-off;
+- any military aircraft crash, loss, shoot-down, destruction, write-off, or a
+  precautionary / emergency landing or grounding after a failure;
 - any aircraft hit, struck, damaged or destroyed on the ground or in the air,
   including strikes on airbases (e.g. "Tu-95 destroyed at Engels",
   "aircraft hit at airbase", "F-16 goes down", "landing gear collapses");
@@ -423,23 +428,50 @@ ALWAYS YES — these are fleet changes even when they read like incident news:
   availability problems, flight-hour or service-life milestones of a type.
 
 ALSO YES: order, contract, purchase, delivery, acceptance, upgrade or
-modernisation, export sale or approval (DSCA), type selection or programme
-decision (e.g. GCAP, CCA, F-35 choices), negotiation or request, budget
-approval, production milestone, retirement or withdrawal, a service buying any
-aircraft or UAV. Fighters, bombers, helicopters, transports, tankers, trainers,
-maritime patrol, AEW, military UAVs and CCAs all count.
+modernisation, weapon integration on an aircraft, export sale or approval
+(DSCA), type selection or programme decision (e.g. GCAP, CCA, F-35 choices),
+negotiation or request, budget approval, production milestone, retirement or
+withdrawal, a service buying any aircraft or UAV. Fighters, bombers,
+helicopters, transports, tankers, trainers, maritime patrol, AEW, military UAVs
+and CCAs all count.
 
-NO only if it is clearly nothing but: a deployment or exercise with no loss
-or damage, an air show or flypast, airline or civil aviation, naval ships,
-ground vehicles, ground-based air defence systems, missiles or space.
+AIR — air-domain military news that is NOT a fleet change: air policing, QRA
+scramble or interception, airspace violation or incursion, drone or missile
+attack on or over a country, air defence system or engagement, military air
+exercise, deployment or basing of air units, air base works, aircraft
+sustainment or simulator support, training of aircrew or drone operators.
 
-Answer with one word: YES or NO. If unsure, YES."""
+NO only if it is clearly none of the above: ceremonies, anniversaries,
+personnel, religion, sport, politics without an air topic, ground or naval
+forces, civil aviation, space.
+
+Answer with one word: YES, AIR or NO. If unsure, YES."""
 
 
-def cheap_relevance_gate(client, article):
-    """True / False / None. A None (= nem sikerult donteni) ATMEGY."""
-    text = "HEADLINE: {}\nSUMMARY: {}".format(
-        article.get("title") or "", (article.get("short_summary") or "")[:600])
+GATE_FULLTEXT_CHARS = 1500
+
+
+def gate_input(article, fetch=None):
+    """(text, insufficient, enriched). P0.3: when the RSS summary is empty,
+    boilerplate or only the headline again (ministry feeds: 21 of 455), the
+    public article page is fetched and its opening used instead — a NO on a
+    bare headline is not a verdict. Only if that fails does the gate see the
+    headline alone, and a NO then becomes insufficient_content."""
+    title = article.get("title") or ""
+    summary = article.get("short_summary") or ""
+    if not ac_triage.summary_insufficient(title, summary):
+        return ("HEADLINE: {}\nSUMMARY: {}".format(title, summary[:600]), False, False)
+    body = (fetch or fetch_fulltext)(article.get("url"))
+    if body:
+        return ("HEADLINE: {}\nARTICLE OPENING: {}".format(
+            title, ac_triage.article_opening(body, title)[:GATE_FULLTEXT_CHARS]), False, True)
+    return ("HEADLINE: {}\nSUMMARY: {}".format(title, summary[:600]), True, False)
+
+
+def cheap_relevance_gate(client, article, text=None):
+    """'YES' / 'AIR' / 'NO' / None. A None (= nem sikerult donteni) ATMEGY."""
+    if text is None:
+        text = gate_input(article)[0]
     try:
         with usage.call_group("gate"):
             msg = client.messages.create(
@@ -449,10 +481,23 @@ def cheap_relevance_gate(client, article):
     except Exception as e:  # noqa: BLE001
         print("  [WARN] relevance gate error ({}), article passes".format(type(e).__name__))
         return None
-    if raw.startswith("NO"):
-        return False
-    if raw.startswith("YES"):
-        return True
+    # P0 triage: YES / AIR / NO / None (undecided -> passes)
+    return ac_triage.gate_verdict(raw)
+
+
+def find_original(art):
+    """article_id of the already stored original of a repost, or None."""
+    want = ac_triage.base_title(art.get("title"))
+    try:
+        rows = db.select("ac_articles", {
+            "select": "article_id,title", "source_id": "eq." + str(art.get("source_id")),
+            "article_id": "neq." + art["article_id"],
+            "title": "ilike.*" + want[:60].replace("*", "") + "*", "limit": "5"})
+    except Exception:  # noqa: BLE001
+        return None
+    for r in rows or []:
+        if not ac_triage.is_repost(r.get("title")) and ac_triage.base_title(r.get("title")) == want:
+            return r["article_id"]
     return None
 
 
@@ -478,6 +523,31 @@ def _safe_date(value):
         return None
 
 
+def store_employment(client, art, country_idx, type_idx, family_idx, stats):
+    """P1.1: pending records of documented use from one air-domain article.
+    Returns the number stored; a failure never affects the fleet pipeline."""
+    if not stats.get("on") or stats["calls"] >= employment_extract.LIMIT:
+        return 0
+    stats["calls"] += 1
+    try:
+        body = fetch_fulltext(art.get("url", "")) or art.get("short_summary") or ""
+        if len(body) < 200:
+            return 0
+        found = employment_extract.call(client, MODEL, art, body, usage)
+        rows = employment_extract.rows(found, art, lambda v: match(v, country_idx),
+                                       lambda v: match_aircraft(v, type_idx, family_idx)[0])
+        db.insert_ignore_duplicates("ac_employment", rows, "record_hash")
+        stats["records"] += len(rows)
+        print("  -> {} documented-use record(s), pending review".format(len(rows)))
+        return len(rows)
+    except Exception as exc:  # noqa: BLE001
+        if "credit balance is too low" in str(exc).lower():
+            raise RuntimeError("ANTHROPIC KREDIT ELFOGYOTT — a futas leall, a cikkek 'raw' allapotban maradnak.")
+        stats["failed"] += 1
+        print("  [warn] documented-use extraction: {}: {}".format(type(exc).__name__, str(exc)[:120]))
+        return 0
+
+
 def main():
     run = db.start_run("ac_process_articles")
     processed = 0
@@ -485,6 +555,8 @@ def main():
         client = usage.client()
         type_idx, country_idx, family_idx = build_indexes()
         soft_keys = load_recent_soft_keys()
+        # off until supabase/add_p1_employment.sql is applied
+        employment = {"on": employment_extract.available(db), "calls": 0, "records": 0, "failed": 0}
         # A meglevo programok betoltese, hogy az uj esemeny a MEGLEVO
         # programhoz kotodjon, ne ujat nyisson minden heten.
         try:
@@ -498,7 +570,7 @@ def main():
                   "inserted without programme linkage; run "
                   "supabase/add_programme_layer.sql".format(str(exc)[:100]))
         articles = db.select("ac_articles", {
-            "select": "article_id,source_id,title,url,short_summary",
+            "select": "article_id,source_id,title,url,short_summary,publish_date,collected_date",
             "status": "eq.raw", "order": "collected_date.asc",
             "limit": str(BATCH_LIMIT)})
         print("Raw articles to process: {}".format(len(articles)))
@@ -519,29 +591,62 @@ def main():
                 print("- {}".format((art.get("title") or "?")[:80]))
                 # ── FORRAS-SZINTU KAPU (config/source_policy.json) ─────────────
                 pol = source_policy.policy_for(art.get("source_id"))
+                key = {"article_id": "eq." + art["article_id"]}
+                if pol == source_policy.USE_ONLY:       # read below, ordered, under its own ceiling
+                    db.update("ac_articles", key, {
+                        "status": "potentially_relevant", "failure_reason": "queued: documented use"})
+                    processed += 1
+                    continue
                 if pol == source_policy.DROP:
-                    db.update("ac_articles", {"article_id": "eq." + art["article_id"]},
-                              {"status": "irrelevant"})
+                    db.update("ac_articles", key, {
+                        "status": "irrelevant",
+                        "failure_reason": "source policy: drop"})
                     gate_stats["dropped"] += 1
                     processed += 1
                     continue
+                # P0 triage: a gallery / video repost of a stored headline is
+                # a duplicate, not a new article (Croatian MoD: 97 of 279).
+                if ac_triage.is_repost(art.get("title")):
+                    orig = find_original(art)
+                    if orig:
+                        db.update("ac_articles", key, {
+                            "status": "duplicate",
+                            "failure_reason": "repost of " + orig})
+                        processed += 1
+                        continue
                 if pol == source_policy.HAIKU_GATE:
-                    if cheap_relevance_gate(client, art) is False:
-                        db.update("ac_articles", {"article_id": "eq." + art["article_id"]},
-                                  {"status": "irrelevant"})
+                    gtext, insufficient, enriched = gate_input(art)
+                    if enriched:
+                        gate_stats["enriched"] = gate_stats.get("enriched", 0) + 1
+                    verdict = cheap_relevance_gate(client, art, gtext)
+                    stop = ac_triage.after_gate(verdict, insufficient)
+                    if stop and stop[0] == "potentially_relevant" and store_employment(
+                            client, art, country_idx, type_idx, family_idx, employment):
+                        stop = ("processed", "documented use, no fleet change")
+                    if stop:
+                        db.update("ac_articles", key, {"status": stop[0],
+                                                       "failure_reason": stop[1]})
                         gate_stats["gated_out"] += 1
                         processed += 1
                         continue
                     gate_stats["gated_in"] += 1
                 result, failure = call_claude(client, art)
                 if failure:
-                    db.update("ac_articles", {"article_id": "eq." + art["article_id"]},
+                    db.update("ac_articles", key,
                               {"status": "failed", "failure_reason": failure})
                     continue
 
+                if (not result.get("relevant") or not result.get("events")) and employment_extract.looks_operational(art) \
+                        and store_employment(client, art, country_idx, type_idx, family_idx, employment):
+                    db.update("ac_articles", key, {"status": "processed", "failure_reason": "documented use, no fleet change"})
+                    processed += 1
+                    continue
                 if not result.get("relevant") or not result.get("events"):
-                    db.update("ac_articles", {"article_id": "eq." + art["article_id"]},
-                              {"status": "irrelevant"})
+                    db.update("ac_articles", key, {
+                        "status": "irrelevant",
+                        "failure_reason": "extraction: no fleet event in the full text"
+                        if result.get("relevant") is False
+                        else "extraction: relevant but no event extracted"})
                     processed += 1
                     continue
 
@@ -695,6 +800,26 @@ def main():
                 except Exception:  # noqa: BLE001
                     pass
 
+        # P1.1: air-domain articles stored without processing (prefilter, war
+        # sources): the ones about operations are read for documented use.
+        if employment["on"]:
+            since = time.strftime("%Y-%m-%d", time.gmtime(time.time() - 3 * 86400))
+            waiting = db.select("ac_articles", {
+                "select": "article_id,source_id,title,url,short_summary,publish_date,collected_date,failure_reason",
+                "status": "eq.potentially_relevant", "collected_date": "gte." + since, "order": "collected_date.desc", "limit": "400"})
+            waiting = [a for a in waiting if not str(a.get("failure_reason") or "").startswith("read:")]
+            for art in employment_extract.ordered(waiting):
+                if employment["calls"] >= employment_extract.LIMIT or time.monotonic() - t0 > TIME_BUDGET_S:
+                    break
+                failed = employment["failed"]
+                n = store_employment(client, art, country_idx, type_idx, family_idx, employment)
+                if employment["failed"] > failed:
+                    continue             # stays queued for the next run
+                db.update("ac_articles", {"article_id": "eq." + art["article_id"]}, {
+                    "status": "processed" if n else "potentially_relevant",
+                    "failure_reason": "documented use, no fleet change" if n else "read: no documented use found"})
+            print("Documented use: {}".format(employment))
+
         print("Done. Processed: {}/{}{}".format(
             processed, len(articles),
             " (batch limit {} reached — more raw articles may be waiting)".format(
@@ -705,7 +830,7 @@ def main():
                 failed_articles))
         usage.report()
         db.finish_run(run, "success", items_processed=processed,
-                      details={"usage": usage.summary(), "gate": gate_stats,
+                      details={"usage": usage.summary(), "gate": gate_stats, "employment": employment,
                                "batch_limit": BATCH_LIMIT,
                                "stopped_by_time_budget": stopped_early,
                                "failed_articles": failed_articles})

@@ -291,6 +291,18 @@ export async function buildCommandBriefDocx(b: CommandBriefV2, svg2png: Svg2Png,
   const P2 = schemaPage(2);
   body.push(heading(ctx, 1, `2. ${P2.title}`));
   body.push(caption(ctx, `${P2.subtitle}.`));
+  const war = p2.air_war;
+  if (war && !ctx.template) {
+    body.push(heading(ctx, 2, "Russia–Ukraine air war"));
+    for (const [t, s] of [[war.text.join(" "), [...war.sources.slice(0, 1), ...war.sources.slice(-1)]], [war.text_rus.join(" "), war.rus.sources.slice(-1)],
+      [war.why ?? "", []]] as [string, string[]][]) if (t) body.push(para([tr(s.length ? `${t} [${[...new Set(s)].join(", ")}]` : t)], { after: 60 }));
+    if (war.daily.length) {
+      body.push(table(ctx, ["Night to", "Launched", "Jet-powered", "Shot down or suppressed"], [25, 25, 25, 25],
+        war.daily.map((d) => [d.day, String(d.launched ?? "no report"), String(d.launched_jet ?? "—"), String(d.neutralised_combined ?? "—")])));
+    }
+    for (const i of war.items) body.push(para([tr(`${i.country ?? ""}${i.day ? `, ${i.day}` : ""}. `, { bold: true }), tr(`${i.text ?? ""}${i.sources?.length ? ` [${i.sources.join(", ")}]` : ""}`)], { after: 40 }));
+    if (war.limits.length) body.push(caption(ctx, war.limits.join(" ")));
+  }
   if (p2.rows.length) {
     body.push(table(ctx, ["Country", "What changed", "Capability / operational effect", "HU relevance", "SIG", "CONF · horizon", "Next observable", "Sources"],
       [10, 22, 20, 14, 5, 8, 13, 8],
@@ -312,6 +324,7 @@ export async function buildCommandBriefDocx(b: CommandBriefV2, svg2png: Svg2Png,
   body.push(para([...fixed(ctx, [tr("No material change identified: ", { bold: true })]),
                   ...ctl(ctx, "C", "CB_P2_NO_CHANGE", "No material change identified",
                          [tr(p2.no_material_change.map((x) => `${x.name} (${x.coverage.toLowerCase()})`).join(" · ") || "—")])], { after: 40 }));
+  if (p2.no_change_scope) body.push(para([...fixed(ctx, [tr(p2.no_change_scope, { color: "475569" })])], { after: 40 }));
   body.push(para([...fixed(ctx, [tr("Collection gap: ", { bold: true })]),
                   ...ctl(ctx, "C", "CB_P2_COLLECTION_GAP", "Collection gap", [tr(p2.collection_gap.join(" · ") || "—")]),
                   ...fixed(ctx, [tr(". Absence of reporting is not evidence of inactivity.")])], { after: 40 }));

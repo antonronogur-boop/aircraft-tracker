@@ -1,0 +1,231 @@
+{
+ "_fixture": "RECONSTRUCTION of the W51 payload (2026-W51, generated 2026-12-16 16:00 UTC) from the published PDFs F51 (Aircraft Tracker51.pdf sha256 091cef14…), C51 (d5cab64d…), B51 (57c1dc5e…). Texts and event ids are as published. INFERRED, not published: the withheld KJs' supporting_event_ids (KJ-01 from the gap text 'events 1609, 1524, 1517, 1516'; KJ-05 and D-06 event ids). Replace by the real row once the read-only export is available.",
+ "developments": [
+  {
+   "ref": "D-01",
+   "title": "USAF CCA Increment 1 production contracts awarded to Anduril (YFQ-44A) and General Atomics (YFQ-42A), targeting 150+ aircraft by 2030",
+   "display_label": "US CCA Incr1 x150+",
+   "event_ids": [
+    1609,
+    1524,
+    1517,
+    1516
+   ],
+   "significance": 5,
+   "confidence": "moderate",
+   "effect_timing": ">3 years",
+   "independent_lineages": 3,
+   "lineage_basis": "4 event record(s) across 3 independent source chain(s)",
+   "fact": "The USAF awarded production contracts to Anduril Industries (YFQ-44A Fury) and General Atomics (YFQ-42A Vengeance) on 17 June 2026 under CCA Increment 1, as reported across multiple confirmation events this week. Event 1517 notes the first production-model YFQ-44A was delivered from Anduril's Arsenal-1 facility in Ohio in July 2026 and that USAF began independent operation in September 2026.",
+   "capability_delta": "Marks the transition from prototype/EMD to production for two distinct CCA designs, with the first production YFQ-44A reportedly already delivered and in USAF independent operation as of September 2026. If the programme reaches its 150-aircraft milestone by 2030, it would introduce a new class of expendable/attritable combat-wingman capacity to USAF fighter operations.",
+   "so_what": "The first production deliveries represent a genuine near-term capability milestone for USAF autonomous wingman concepts; however, available data does not confirm weapons clearance, mission-autonomy certification, or operational integration with crewed fighters at scale."
+  },
+  {
+   "ref": "D-02",
+   "title": "Israel contracts third squadron of 25 F-35I Adir, bringing total programme to 75 aircraft",
+   "display_label": "IL F-35I sq3 x25",
+   "event_ids": [
+    1586,
+    1600
+   ],
+   "significance": 4,
+   "confidence": "moderate",
+   "effect_timing": "1-3 years",
+   "independent_lineages": 2,
+   "lineage_basis": "2 event record(s) across 2 independent source chain(s)",
+   "baseline_moved": true,
+   "fact": "Reporting announced on 15 December 2026 (event 1586) describes a contract for 25 F-35I Adir jets under a $3 billion deal, with deliveries to begin in 2028. Event 1600 records the same 25-aircraft, $3 billion agreement with a contract date of June 2024.",
+   "capability_delta": "Adds a planned third F-35I squadron to the Israeli Air Force order book. First deliveries of this batch reported from 2028. The batch would, once delivered and integrated, expand the LO strike and ISR capacity of the existing F-35I force.",
+   "so_what": "Sustains Israeli LO strike capacity growth into the early 2030s."
+  },
+  {
+   "ref": "D-03",
+   "title": "Taiwan receives first MQ-9B SkyGuardian aircraft; two-batch delivery 2026–2027 under 2022 contract",
+   "display_label": "TW MQ-9B delivery",
+   "event_ids": [
+    1537,
+    1538
+   ],
+   "significance": 3,
+   "confidence": "moderate",
+   "effect_timing": "immediate",
+   "independent_lineages": 1,
+   "fact": "Taiwan signed a contract in 2022 for four MQ-9B SkyGuardian drones. Context event 1538 notes Taiwan's Air Force received its first two MQ-9B aircraft at a Taiwanese base.",
+   "capability_delta": "Introduces MALE persistent ISR capability to Taiwan's Air Force; four aircraft represent a limited initial capacity. Operational employment for maritime surveillance, strait monitoring, and overland ISR would begin subject to crew training and ground-control-station activation.",
+   "so_what": "Relevant to cross-strait monitoring, though at four aircraft the scale is limited."
+  },
+  {
+   "ref": "D-04",
+   "title": "Israel CH-53K King Stallion: final assembly begun, first two aircraft delivery 2028",
+   "display_label": "IL CH-53K del 2028",
+   "event_ids": [
+    1590
+   ],
+   "significance": 3,
+   "confidence": "moderate",
+   "effect_timing": "1-3 years",
+   "independent_lineages": 1,
+   "fact": "Sikorsky began final assembly of the first Israeli CH-53K in August 2025, with the first two helicopters scheduled for delivery in 2028.",
+   "capability_delta": "The CH-53K would introduce a significantly enhanced heavy-lift rotary capability compared to legacy Israeli heavy-lift types, with greater payload, range, and survivability.",
+   "so_what": "Marks the beginning of an Israeli heavy-lift capability transition."
+  },
+  {
+   "ref": "D-05",
+   "title": "Canada MQ-9B SkyGuardian programme: FMS contract modification adds hardware; IOC 2030",
+   "display_label": "CA MQ-9B IOC 2030",
+   "event_ids": [
+    1526,
+    1527
+   ],
+   "significance": 3,
+   "confidence": "high",
+   "effect_timing": ">3 years",
+   "independent_lineages": 2,
+   "fact": "On 9 December 2026, the USAF awarded a $54.4 million contract modification to General Atomics for MQ-9B hardware under the FMS channel for Canada (event 1527).",
+   "capability_delta": "Continued execution of the existing 11-aircraft Canadian programme; this week's $54.4 million modification funds hardware production.",
+   "so_what": "The FMS modification confirms programme production is active."
+  },
+  {
+   "ref": "D-06",
+   "title": "UK awards £27 million Project NYX R&D contract to Anduril UK for autonomous Apache-wingman UAS",
+   "display_label": "UK NYX CCA dev",
+   "event_ids": [
+    1529,
+    1530,
+    1531
+   ],
+   "significance": 3,
+   "confidence": "moderate",
+   "effect_timing": ">3 years",
+   "independent_lineages": 3,
+   "fact": "The British Army and UK MoD awarded Anduril UK a £27 million contract on 10 December 2026 under Project NYX to develop prototype autonomous combat aircraft.",
+   "capability_delta": "No capability change at this stage. This is an R&D prototype contract.",
+   "so_what": "Signals UK Army intent to integrate autonomous wingman concepts into attack helicopter operations, mirroring USAF CCA investment."
+  },
+  {
+   "ref": "D-07",
+   "title": "Czech Republic F-35A programme: first six aircraft to US training base 2029, in-country deliveries 2031–2034, FOC 2035",
+   "display_label": "CZ F-35A del 2029-34",
+   "event_ids": [
+    1560
+   ],
+   "significance": 3,
+   "confidence": "moderate",
+   "effect_timing": ">3 years",
+   "independent_lineages": 1,
+   "fact": "Reporting confirmed this week that the Czech Republic signed an agreement on 29 January 2024 to purchase 24 F-35A fighters.",
+   "capability_delta": "Would introduce 24 F-35A LO multirole fighters into Czech Air Force service, replacing a legacy fleet. In-country deliveries begin 2031; FOC 2035.",
+   "so_what": "Czech F-35A FOC in 2035 is beyond the 36-month planning horizon."
+  },
+  {
+   "ref": "D-08",
+   "title": "L3Harris and Lockheed Martin contract for Viper Shield EW suites ($544 million)",
+   "display_label": "F-16 Viper Shield EW",
+   "event_ids": [
+    1567
+   ],
+   "significance": 3,
+   "confidence": "low",
+   "effect_timing": "unknown",
+   "independent_lineages": 1,
+   "fact": "Event 1567 reports the L3Harris–Lockheed Martin contract of 8 December 2026 for Viper Shield suites.",
+   "capability_delta": "Could represent a generational EW upgrade for a significant F-16 fleet; the end-user is not identified.",
+   "so_what": "Cannot be incorporated into regional order-of-battle until the recipient is identified."
+  }
+ ],
+ "judgements": {
+  "bottom_line": "This period's assessable developments are concentrated in procurement and early-production milestones across fighter, ISR, and rotary-lift programmes, with no withheld items reaching the analytical threshold for inclusion this edition. Israel's contracting of a third F-35I squadron and Taiwan's receipt of its first MQ-9B SkyGuardians represent the most immediate capability-relevant events, though both carry timing or scale constraints that limit near-term operational effect. A fleet-scale F-16 electronic warfare contract and continued execution of several established programmes round out the week's activity. One item is held for analyst review.",
+  "key_judgements": [
+   {
+    "id": "KJ-02",
+    "judgement": "Israel's contracting of a third F-35I squadron indicates that the Israeli Air Force is sustaining a planned expansion of its low-observable strike capacity.",
+    "supporting_event_ids": [
+     1586,
+     1600
+    ]
+   },
+   {
+    "id": "KJ-03",
+    "judgement": "Taiwan's receipt of its first two MQ-9B SkyGuardians indicates that a persistent MALE ISR capability is now physically present in the Taiwanese inventory.",
+    "supporting_event_ids": [
+     1537
+    ]
+   },
+   {
+    "id": "KJ-04",
+    "judgement": "The $544 million Viper Shield contract provides the first available indication that one or more F-16 operators could receive a fleet-scale EW self-protection upgrade.",
+    "supporting_event_ids": [
+     1567
+    ]
+   }
+  ],
+  "judgements_requiring_review": [
+   {
+    "id": "KJ-01",
+    "judgement": "The USAF CCA programme provides the first available indication that the United States could be crossing the threshold from developmental to early-production autonomous wingman capability, with the first YFQ-44A production aircraft in independent USAF operation as of September 2026, though operational integration with crewed fighters at meaningful scale remains undemonstrated.",
+    "supporting_event_ids": [
+     1609,
+     1524,
+     1517,
+     1516
+    ],
+    "review_reasons": [
+     "judgement asserts what the gaps say is unknown — unresolved after rewrite"
+    ]
+   },
+   {
+    "id": "KJ-05",
+    "judgement": "The UK Project NYX R&D contract indicates intent to integrate autonomous wingman capability into Apache attack helicopter operations by 2030, but as a prototype development award with no production commitment, it introduces no near-term capability change and the stated 24-aircraft ambition is contingent on a production decision not yet taken.",
+    "supporting_event_ids": [
+     1529
+    ],
+    "review_reasons": [
+     "judgement asserts what the gaps say is unknown — unresolved after rewrite"
+    ]
+   }
+  ],
+  "priority_watch": [
+   {
+    "issue": "USAF CCA Increment 1 — weapons integration and crewed-uncrewed teaming status",
+    "why_it_matters": "Production delivery and independent operation of YFQ-44A have occurred, but the gap between independent flight and combat-integrated employment is the decisive capability threshold; closing it would confirm a materially new USAF force-employment option.",
+    "next_observable": "USAF IOC declaration for YFQ-44A or YFQ-42A specifying weapons cleared and an assigned operational unit",
+    "horizon": "quarters",
+    "impact_if_confirmed": "high"
+   },
+   {
+    "issue": "Viper Shield EW end-user identification",
+    "why_it_matters": "A $544 million fleet-scale F-16 EW upgrade changes the electronic survivability calculus for the recipient's entire F-16 force.",
+    "next_observable": "DSCA notification or State Department export licence approval naming the Viper Shield recipient country",
+    "horizon": "weeks",
+    "impact_if_confirmed": "high"
+   },
+   {
+    "issue": "Taiwan MQ-9B — operational employment commencement",
+    "why_it_matters": "Physical delivery of MALE ISR platforms is a threshold event for cross-strait surveillance architecture.",
+    "next_observable": "Taiwanese Air Force announcement of first MQ-9B operational sortie or declared patrol area",
+    "horizon": "months",
+    "impact_if_confirmed": "medium"
+   },
+   {
+    "issue": "Peru F-16 Block 70 — delivery schedule confirmation",
+    "why_it_matters": "A 36-aircraft AESA-equipped fighter acquisition; the absence of a delivery schedule prevents any near-term capability assessment.",
+    "next_observable": "Lockheed Martin production slot announcement or Peruvian MoD delivery timeline statement",
+    "horizon": "quarters",
+    "impact_if_confirmed": "medium"
+   },
+   {
+    "issue": "Canada MQ-9B — delivery schedule adherence",
+    "why_it_matters": "Canada's 2030 IOC for persistent MALE ISR is the key date for Arctic and maritime surveillance planning.",
+    "next_observable": "General Atomics or Canadian DND confirmation that first delivery remains on track for 2028",
+    "horizon": "quarters",
+    "impact_if_confirmed": "medium"
+   }
+  ],
+  "intelligence_gaps": [
+   "Viper Shield (L3Harris / Lockheed Martin, event 1567): the end-user country or countries for the $544 million EW suite contract are not identified in any available reporting.",
+   "USAF YFQ-44A / YFQ-42A CCA Increment 1 (events 1609, 1524, 1517, 1516): weapons clearance status, mission-autonomy certification level, and crewed-uncrewed teaming architecture are not addressed in available reporting.",
+   "Peru F-16 Block 70 (events 1469, 1534): no delivery schedule, production slot date, or IOC timeline is stated in reporting.",
+   "Israel F-35I third squadron (events 1586, 1600): the reporting carries two contract date references — June 2024 and December 2026 — for what appears to be the same 25-aircraft order."
+  ]
+ }
+}

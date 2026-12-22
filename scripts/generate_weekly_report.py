@@ -61,6 +61,10 @@ import ac_articles  # noqa: E402
 import ac_brief_draft  # noqa: E402
 import usage_tracker as usage  # noqa: E402  (RH-06)
 import coverage_audit  # noqa: E402
+import ac_orbat_trust  # noqa: E402  (RH S1)
+import ac_state  # noqa: E402
+import ac_release  # noqa: E402  (P0.1 one release basis)
+import ac_employment  # noqa: E402  (P1.1 / P1.2)
 
 DAY = timedelta(days=1)
 METHODOLOGY_VERSION = "v3.1"
@@ -72,6 +76,16 @@ def load_events(since_iso):
     return db.select("ac_events", {
         "select": "*", "review_status": "neq.rejected",
         "created_at": "gte." + since_iso, "order": "created_at.desc"})
+
+
+def load_rejected(since_iso):
+    """Rejected records: only to explain a changed event count (AT-11)."""
+    try:
+        return db.select("ac_events", {
+            "select": "event_id,event_date,announcement_date,created_at,reviewed_at", "review_status": "eq.rejected",
+            "created_at": "gte." + since_iso})
+    except Exception:  # noqa: BLE001
+        return []
 
 
 def load_prior_report(current_week):
@@ -117,6 +131,24 @@ def load_prior_report(current_week):
 def load_articles(article_ids):
     """Csak a hivatkozott cikkek — lasd ac_articles.load_articles."""
     return ac_articles.load_articles(db, article_ids)
+
+
+def load_employment(start_d, end_d, now):
+    """Approved documented-use records of the week and of the week before.
+    Before supabase/add_p1_employment.sql is applied: nothing, and the chapter
+    says that daily war reporting was not collected."""
+    first = start_d - 7 * DAY
+    try:
+        rows = db.select("ac_employment", {
+            "select": "*", "review_status": "eq.approved", "report_day": "gte." + first.isoformat()})
+    except Exception as exc:  # noqa: BLE001
+        print("  [info] ac_employment not available ({})".format(str(exc)[:80]))
+        return {"week": [], "prior": []}
+    cut = now.isoformat()
+    rows = [r for r in rows if str(r.get("created_at") or "")[:19] <= cut[:19]]
+    day_of = lambda r: str(r.get("report_day") or r.get("event_start") or "")[:10]
+    return {"week": [r for r in rows if start_d.isoformat() <= day_of(r) <= end_d.isoformat()],
+            "prior": [r for r in rows if first.isoformat() <= day_of(r) < start_d.isoformat()]}
 
 
 def existing_report(week_label):
@@ -227,6 +259,7 @@ def main(dry_run=False, restate_reason=None):
         # A gyujtesi ablak szelesebb (60 nap), mert egy most beerkezett cikk
         # regebbi esemenyrol is szolhat — azt viszont NEM e hetinek soroljuk be.
         raw = load_events((now - 60 * DAY).isoformat())
+        rejected = load_rejected((now - 60 * DAY).isoformat())
 
         countries = {c["country_id"]: c for c in db.select(
             "ac_countries", {"select": "country_id,name,region,aliases"})}
@@ -241,7 +274,8 @@ def main(dry_run=False, restate_reason=None):
             sources_by_id = {}
         fleets = db.select("ac_fleets", {
             "select": "country_id,type_id,fleet_status,quantity,variant,"
-                      "service,baseline_scope"})
+                      "service,baseline_scope,source_note,"
+                      "verification_verdict,verified_quantity"})
         try:
             programmes = db.select("ac_programmes", {"select": "*"})
         except Exception as exc:  # noqa: BLE001
@@ -249,6 +283,11 @@ def main(dry_run=False, restate_reason=None):
             print("  [warn] ac_programmes unavailable ({}) — run "
                   "supabase/add_programme_layer.sql; falling back to "
                   "event-only mode".format(str(exc)[:100]))
+
+        domestic = [e for e in raw if ac_state.domestic_hungarian(e, countries)]
+        if domestic:        # AT-20: stays in the database, not in a product
+            raw = [e for e in raw if e not in domestic]
+            print("  Purely Hungarian items kept in the archive only: {}".format([e.get("event_id") for e in domestic]))
 
         def day(e):
             return ac_intel.effective_day(e)
@@ -327,6 +366,30 @@ def main(dry_run=False, restate_reason=None):
         # ------------------------------------------------------------------
         programmes_by_id, proposed, unlinked, deltas = resolve_programmes(
             this_week, programmes)
+        # P0.3: state, money, time and novelty decided ONCE, before any figure
+        # or text is built. History = records older than the window, and
+        # everything an earlier edition already used.
+        in_week = {e.get("event_id") for e in this_week}
+        fresh_iso = fresh_after.isoformat()
+        history = [e for e in raw if e.get("event_id") not in in_week
+                   and str(e.get("created_at") or "") < fresh_iso]
+        published = {int(i) for d in ((prior_payload or {}).get("developments") or [])
+                     for i in d.get("event_ids") or [] if str(i).isdigit()}
+        state_audit = ac_state.normalise(this_week, history, start_d, published)
+        corrections = []
+        if any(e.get("evidence_kind") in ("correction", "reassessment") for e in this_week):
+            try:
+                corrections = ac_state.published_corrections(this_week, db.select("ac_reports", {
+                    "select": "week_label,payload", "week_label": "neq." + week_label, "order": "period_end.desc", "limit": "8"}))
+            except Exception as exc:  # noqa: BLE001
+                print("  [warn] corrections not checked: {}".format(str(exc)[:100]))
+        state_audit["domestic_archived"] = [e.get("event_id") for e in domestic]
+        by_eid = {e.get("event_id"): e for e in this_week}
+        deltas = [(eid, pid, dl) for eid, pid, dl in deltas
+                  if (by_eid.get(eid) or {}).get("on_order_delta")]
+        print("  Novelty: {} · {} correction(s) · shared contracts {}".format(
+            state_audit["novelty_counts"], len(state_audit["changes"]),
+            [g["event_ids"] for g in state_audit["shared_contracts"]]))
         if proposed:
             print("  {} new programme(s) proposed (not yet written — run "
                   "scripts/reconcile_programmes.py):".format(len(proposed)))
@@ -366,15 +429,10 @@ def main(dry_run=False, restate_reason=None):
             wow = len(this_week) - published_prev
             if recomputed_prev != published_prev:
                 # EZ A LENYEG: a drift nem elhallgatando, hanem kiirando.
-                wow_drift = {
-                    "published": published_prev,
-                    "recomputed": recomputed_prev,
-                    "note": ("the previous period now recomputes to {} events "
-                             "against the {} published then; late-arriving "
-                             "articles and re-dated events cause this. Week-"
-                             "over-week is stated against the PUBLISHED "
-                             "figure.".format(recomputed_prev, published_prev)),
-                }
+                in_prev = lambda e: day(e) and start_d - 7 * DAY <= day(e).date() < start_d
+                wow_drift = ac_state.reconcile_base(
+                    dict((prior_payload or {}).get("stats") or {}, events_this_week=published_prev),
+                    prev_week, [e for e in rejected if in_prev(e)], (prior_meta or {}).get("generated_at"))
             prior_method = (prior_metrics or {}).get("methodology_version")
             if prior_method and prior_method != METHODOLOGY_VERSION:
                 wow, wow_basis = None, (
@@ -466,11 +524,13 @@ def main(dry_run=False, restate_reason=None):
         # ---------------- elemzoi retegek ----------------
         developments, background = [], []
         judgements, self_checks, orbat = None, [], []
+        orbat_unverified = 0
         stage_fixes = []
         try:
             developments, background = ac_intel.build_developments(
                 client, this_week, types, countries, fleets,
                 programmes_by_id=programmes_by_id, articles_by_id=articles)
+            ac_state.annotate_developments(developments, this_week)
             if developments:
                 judgements = ac_intel.build_judgements(
                     client, developments, stats)
@@ -492,6 +552,10 @@ def main(dry_run=False, restate_reason=None):
                 [e for e in this_week if e.get("event_id") in dev_ids]
                 or this_week, fleets, types, countries,
                 programmes_by_id=programmes_by_id)
+            # RH S1 (req. 9): every shown ORBAT figure carries its trust
+            # level; unverified / estimated figures are labelled, never
+            # presented as established fact.
+            orbat_unverified = ac_orbat_trust.annotate(orbat, fleets)
             self_checks = ac_intel.run_self_checks(
                 developments, judgements, wk_start, wk_end, stats,
                 events=this_week, countries_by_id=countries, orbat=orbat)
@@ -507,7 +571,14 @@ def main(dry_run=False, restate_reason=None):
                         orbat=orbat)
                     self_checks = ac_intel.mark_unresolved(
                         self_checks, rechecked)
+            state_audit["horizons_aligned"] = ac_state.align_horizons(judgements, developments)
+            stale = ac_state.gate_judgements(judgements, this_week, developments)
+            if stale:
+                print("  KJ gate: {} rest(s) only on earlier events".format(stale))
             gated = ac_intel.gate_key_judgements(judgements, self_checks)
+            if stale and not gated:
+                ac_intel.rebuild_bottom_line(client, judgements,
+                                             developments, stats)
             if gated:
                 print("  KJ gate: {} judgement(s) withheld for analyst "
                       "review: {}".format(len(gated),
@@ -529,6 +600,23 @@ def main(dry_run=False, restate_reason=None):
             print("  [warn] intelligence layer unavailable ({}: {})".format(
                 type(exc).__name__, str(exc)[:200]))
 
+        # ---------------- P0.1 egyetlen kiadasi alap ----------------
+        # A visszatartott itelet bizonyitekan alapulo fejlemeny, es minden
+        # azt ujramondo figyelesi pont / gap / bottom-line mondat ITT esik ki,
+        # MIELOTT barmelyik termek (riport, brief, briefing) epulne.
+        developments, withheld_devs, release_manifest = ac_release.apply(
+            developments, judgements,
+            events_by_id={e.get("event_id"): e for e in this_week},
+            articles_by_id=articles)
+        ac_release.clean_items(background)
+        ac_release.complete_bottom_line(judgements, developments)
+        if withheld_devs or release_manifest["dropped"]:
+            print("  Release basis: {} development(s) and {} text(s) held "
+                  "back with the withheld judgement(s) {}".format(
+                      len(withheld_devs), len(release_manifest["dropped"]),
+                      ", ".join(str(x) for x in
+                                release_manifest["withheld_judgements"])))
+
         # ---------------- szarmaztatott nezetek ----------------
         timeline = ac_intel.capability_timeline(
             developments, this_week, types, countries,
@@ -536,11 +624,30 @@ def main(dry_run=False, restate_reason=None):
         matrix = ac_intel.maturity_matrix(developments)
         diff = ac_intel.since_last_week(
             {"developments": developments,
+             "week_events": this_week,
              "priority_watch": (judgements or {}).get("priority_watch") or [],
              "report_meta": {"week_label": week_label}},
             prior_payload)
+        # ---------------- P1.1 / P1.2 dokumentalt alkalmazas ----------------
+        air_war = None
+        try:
+            emp = load_employment(start_d, end_d, now)
+            air_war = ac_employment.build(
+                emp["week"], start_d.isoformat(), end_d.isoformat(), emp["prior"], this_week, countries)
+            need = [a for a in ac_employment.article_ids(air_war) if a not in articles]
+            articles.update(load_articles(need))
+            air_war["sources"] = [dict({k: articles[a].get(k) for k in ("article_id", "url", "title", "publish_date")},
+                                       source_name=articles[a].get("source_name") or (sources_by_id.get(
+                                           articles[a].get("source_id")) or {}).get("source_name"))
+                                  for a in ac_employment.article_ids(air_war) if a in articles]
+            print("  Air war log: {} ({} of {} days with both sides); {} documented use(s), {} loss(es)".format(
+                air_war["state"], air_war["days_checked_both"], air_war["days"],
+                len(air_war["theatre"]) + len(air_war["neighbours"]) + len(air_war["other_uses"]), len(air_war["losses"])))
+        except Exception as exc:  # noqa: BLE001
+            print("  [warn] air war chapter unavailable: {}".format(str(exc)[:160]))
         briefing = ac_intel.build_briefing(
-            week_label, judgements, developments, timeline, diff, stats)
+            week_label, judgements, ac_release.leadership(developments),
+            timeline, diff, stats, air_war)
 
         def event_view(e):
             art = articles.get(e.get("article_id") or "")
@@ -597,14 +704,29 @@ def main(dry_run=False, restate_reason=None):
             "stats": stats,
             "bottom_line": (judgements or {}).get("bottom_line") or "",
             "key_judgements": (judgements or {}).get("key_judgements") or [],
+            "judgements_on_earlier_events": (judgements or {}).get(
+                "judgements_on_earlier_events") or [],
             "judgements_requiring_review": (judgements or {}).get(
                 "judgements_requiring_review") or [],
             "developments": developments,
+            # analyst view only — never rendered in a product
+            "withheld_developments": withheld_devs,
+            "release_manifest": release_manifest,
+            "state_audit": state_audit,
+            # P0: generation is not publication. The whole edition (report,
+            # briefing, Command Brief) becomes public with the Command Brief
+            # release, for exactly this payload (web/src/lib/publication.ts).
+            "publication": {"status": "draft", "rule": "p0-1",
+                            "note": "public after analyst release of the edition"},
             "background_items": background,
+            "air_war": air_war,
+            "corrections": corrections,
             "priority_watch": (judgements or {}).get("priority_watch") or [],
             "intelligence_gaps": (judgements or {}).get(
                 "intelligence_gaps") or [],
             "orbat_delta": orbat,
+            "orbat_trust": {"version": ac_orbat_trust.TRUST_VERSION,
+                            "unverified_figures_shown": orbat_unverified},
             "capability_timeline": timeline,
             "maturity_matrix": matrix.get("introduction"),
             "capability_withdrawal": matrix.get("withdrawal"),
@@ -685,6 +807,23 @@ def main(dry_run=False, restate_reason=None):
         except Exception as exc:  # noqa: BLE001
             print("  [warn] command brief unavailable ({}: {})".format(
                 type(exc).__name__, str(exc)[:200]))
+
+        # P0.1 utoellenorzes: a KESZ termekek egyetlen szovege sem mondhatja
+        # ujra a visszatartott iteletet. Talalat -> a kiadas nem tiszta.
+        leaks = ac_release.leaks(
+            ac_release.product_texts(payload), release_manifest,
+            payload.get("judgements_requiring_review"),
+            (payload.get("developments") or [])
+            + (payload.get("withheld_developments") or []))
+        release_manifest["post_build_leaks"] = leaks
+        if leaks:
+            self_checks.append({
+                "check": "withheld judgement reappears in a product",
+                "item": "; ".join("{} ({})".format(x["where"], x["judgement"])
+                                  for x in leaks[:6])})
+            payload["report_meta"]["status"] = "analyst review required"
+            print("  [FAIL] withheld content in {} product text(s)".format(
+                len(leaks)))
 
         ac_intel.scrub_report_payload(payload)
 

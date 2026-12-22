@@ -25,7 +25,11 @@ CFG = Path(__file__).resolve().parent.parent / "config" / \
 
 def main():
     dry = "--dry-run" in sys.argv
-    wanted = json.loads(CFG.read_text(encoding="utf-8"))["sources"]
+    cfg = Path(sys.argv[sys.argv.index("--file") + 1]) if "--file" in sys.argv else CFG
+    wanted = json.loads(cfg.read_text(encoding="utf-8"))["sources"]
+    if "--wave" in sys.argv:        # P1.3: sources are switched on in steps
+        wave = int(sys.argv[sys.argv.index("--wave") + 1])
+        wanted = [s for s in wanted if s.get("_wave") == wave]
     have = {s["source_id"] for s in db.select(
         "ac_sources", {"select": "source_id"})}
     new = [{k: v for k, v in s.items() if not k.startswith("_")}

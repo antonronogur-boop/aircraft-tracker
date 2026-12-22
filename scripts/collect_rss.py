@@ -28,6 +28,7 @@ from typing import Any, Dict, List
 import feedparser
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import page_reader  # noqa: E402  (P1.3)
 import supabase_client as db  # noqa: E402
 
 # HF-01: 30 -> 50. Militarnyi publishes ~30 entries in ~28 h (feed snapshot
@@ -72,20 +73,78 @@ def sha16(text):
     return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
 
 
+# Words of catalogue names that never identify an aircraft on their own.
+_FAMILY_STOP = {
+    "fighting", "lightning", "block", "super", "light", "heavy", "advanced",
+    "strike", "eagle", "falcon", "hornet", "hawk", "global", "multi", "role",
+    "combat", "aircraft", "helicopter", "transport", "tanker", "trainer",
+    "system", "systems", "variant", "upgrade", "series", "model", "military",
+    "airbus", "boeing", "lockheed", "martin", "saab", "dassault", "leonardo",
+    "sikorsky", "embraer", "general", "dynamics", "atomics", "northrop",
+    "grumman", "bell", "textron", "airlifter", "defence", "defense", "jet",
+    "dominance", "guardian", "dragon", "atlas", "cobra", "night",
+}
+_DESIGNATOR_RX = re.compile(r"\b([a-z]{1,4}-\d{1,3})(?=[a-z]{0,2}\b|\s|/|$)")
+
+
+def family_keywords(values):
+    """P0.3: family names the catalogue only holds inside longer names.
+    "Saab JAS 39 Gripen" -> "gripen", "jas 39"; "F-16 Fighting Falcon" ->
+    "f-16". Headlines say "16 more Gripens", "damaged F-16s" — the full
+    catalogue names never matched them (feed audit 2026-12-21). Only
+    designators and the capitalised last word of a multi-word name qualify;
+    they are matched as whole words (plural allowed) by is_relevant()."""
+    out = set()
+    for v in values:
+        raw = (v or "").strip()
+        low = raw.lower()
+        out |= set(_DESIGNATOR_RX.findall(low))
+        m = re.search(r"\b(jas|ka|mi|su|tu|il|an)[ -]?\d{1,3}\b", low)
+        if m:
+            out.add(m.group(0))
+        words = raw.split()
+        if len(words) >= 2:
+            last = re.sub(r"[^A-Za-z]", "", words[-1])
+            if (len(last) >= 5 and last[0].isupper()
+                    and last.lower() not in _FAMILY_STOP):
+                out.add(last.lower())
+    return {k for k in out if len(k) >= 3}
+
+
+_FAMILY = set()
+
+
 def build_keyword_index():
-    """Catalogue names + aliases, lowercased, for the relevance filter."""
+    """Catalogue names + aliases + family names, lowercased."""
     types = db.select("ac_aircraft_types", {"select": "type_id,name,designation,aliases"})
     keywords = set()
     for t in types:
-        for value in [t.get("name"), t.get("designation")] + list(t.get("aliases") or []):
+        vals = [t.get("name"), t.get("designation")] + list(t.get("aliases") or [])
+        for value in vals:
             if value and len(value) >= 3:
                 keywords.add(value.lower())
+        _FAMILY.update(family_keywords(vals))
     return keywords
 
 
-def is_relevant(title, summary, type_keywords):
+_RX_CACHE = {}
+
+
+def _family_rx(fam):
+    """Whole-word match of family names, plural and possessive allowed."""
+    if fam not in _RX_CACHE:
+        alt = "|".join(sorted((re.escape(k) for k in fam), key=len, reverse=True))
+        _RX_CACHE[fam] = re.compile(r"(?<![a-z0-9\-])(?:" + alt +
+                                    r")(?:s|es|'s|’s)?(?![a-z0-9\-])")
+    return _RX_CACHE[fam]
+
+
+def is_relevant(title, summary, type_keywords, family=None):
     text = " ".join([title or "", summary or ""]).lower()
     if any(kw in text for kw in type_keywords):
+        return True
+    fam = _FAMILY if family is None else family
+    if fam and _family_rx(frozenset(fam)).search(text):
         return True
     return any(kw in text for kw in GENERIC_KEYWORDS)
 
@@ -212,27 +271,60 @@ def apply_feed_url_fixes():
     return n
 
 
+_P1 = {"loaded": False, "rx": None, "ids": set()}
+
+
+def store_only_air(source_id):
+    """P1.3: general news feeds (100+ items a day) store only items with an air
+    topic; the rest is counted. Specialist and ministry feeds store everything."""
+    if not _P1["loaded"]:
+        _P1["loaded"] = True
+        try:
+            cfg = json.loads((CFG_EXPANSION.parent / "source_expansion_p1.json").read_text(encoding="utf-8"))
+            _P1["rx"] = re.compile(cfg["store_only_air_rx"], re.I)
+            _P1["ids"] = {s["source_id"] for s in cfg["sources"] if s.get("_store_only_air")}
+        except Exception as e:  # noqa: BLE001
+            print("  [warn] source_expansion_p1.json unreadable ({}): everything is stored".format(str(e)[:80]))
+    return _P1["rx"] if source_id in _P1["ids"] else None
+
+
+def page_entries(source):
+    """A source whose rss_url starts with "page:" is a news page without feed."""
+    out = []
+    for e in page_reader.read(source["rss_url"][5:]):
+        row = article_row({"link": e["link"], "title": e["title"], "summary": ""}, source)
+        row["publish_date"] = e["published"]
+        out.append((e["title"], "", row))
+    return out
+
+
 def collect_source(source, type_keywords):
     """Egy forras teljes feldolgozasa. Visszaad: (tarolt sorok, ebbol
     feldolgozasra NEM kerulo, statusz-dict). Kivetelt NEM dob tovabb."""
     st = {"ok": False, "entries": 0, "submitted": 0, "to_process": 0,
           "stored_only": 0}
     try:
-        feed = fetch_feed(source["rss_url"])
-        st["entries"] = len(feed.entries)
+        is_page = str(source["rss_url"]).startswith("page:")
+        if is_page:
+            items = page_entries(source)
+        else:
+            feed = fetch_feed(source["rss_url"])
+            items = [(e.get("title") or "", e.get("summary") or e.get("description") or "", article_row(e, source))
+                     for e in feed.entries if e.get("link")]
+        st["entries"] = len(items) if is_page else len(feed.entries)
+        only = store_only_air(source["source_id"])
+        if only:
+            kept = [x for x in items if only.search("{} {}".format(x[0], x[1]))]
+            st["not_air_not_stored"] = len(items) - len(kept)
+            items = kept
         rows, skipped = [], 0
         # Nem angol nyelvu (pl. szerb MoD, cirill) forrasnal az angol
         # kulcsszo-szuro mindent kidobna: ott a tobbnyelvu olcso
         # Haiku-kapu dont (config/source_policy.json -> haiku_gate).
         # Az eredeti nyelvu cim valtozatlanul kerul tarolasra.
         english = (source.get("language") or "en").lower().startswith("en")
-        for entry in feed.entries[:MAX_PER_FEED]:
-            if not entry.get("link"):
-                continue
-            title = entry.get("title") or ""
-            summary = entry.get("summary") or entry.get("description") or ""
-            row = classify_row(article_row(entry, source), title, summary,
-                               english, type_keywords)
+        for title, summary, row in items[:MAX_PER_FEED]:
+            row = classify_row(row, title, summary, english, type_keywords)
             if row["status"] != "raw":
                 skipped += 1
             rows.append(row)

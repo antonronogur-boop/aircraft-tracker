@@ -220,6 +220,17 @@ def match_type(value, index, family_index=None):
     if v in index:
         return result(index[v], "exact")
 
+    # 1b. "Rafale F5", "Rafale F4.2": a production STANDARD written without a
+    #     hyphen after a catalogued type name is not the F-5 / F-4 family.
+    #     (Four approved W46-W51 events had the French Rafale F5 as a
+    #     Northrop F-5.) A hyphenated designation ("F-5E Tiger II") still wins.
+    m = re.search(r"\b[a-z]\d+(?:\.\d+)?\b", raw.lower())
+    if d and m and "{}-{}".format(d[0], d[1]) not in raw.lower():
+        head = raw.lower()[:m.start()]
+        for alias, ident in sorted(index.items(), key=lambda kv: -len(kv[0])):
+            if len(alias) >= 4 and not re.search(r"\d", alias) and _boundary_hit(alias, normalise(head)):
+                return ident, raw, "variant"
+
     # 2. Designation-alapu illesztes: a csaladot a NYELVTANBOL keressuk,
     #    nem substringgel.
     if d:

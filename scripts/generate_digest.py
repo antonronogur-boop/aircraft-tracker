@@ -37,7 +37,9 @@ def build_digest():
 
     events = db.select("ac_events", {
         "select": "*", "created_at": "gte.{}".format(cutoff),
-        "review_status": "neq.rejected", "order": "created_at.desc"})
+        # P0 (PM review 1): only APPROVED events leave the system — the
+        # digest is a distribution channel too; a pending event is not news.
+        "review_status": "eq.approved", "order": "created_at.desc"})
     countries = {c["country_id"]: c["name"]
                  for c in db.select("ac_countries", {"select": "country_id,name"})}
     types = {t["type_id"]: t["name"]

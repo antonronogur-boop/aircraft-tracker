@@ -17,6 +17,9 @@ const original = JSON.stringify(brief);
 const H = (s) => crypto.createHash("sha256").update(s, "utf8").digest("hex");
 const T0 = "2026-11-11T08:00:00Z";
 const fails = [];
+// RH S1: approval / release need an evaluated release gate; these model tests
+// use a passing gate (the gate itself is tested in e2e/release-gate.unit.cjs).
+const PASS = { version: "test", checked_at: "2026-11-11T08:00:00Z", generated_at: null, events_checked: 0, findings: [], overridden: [], blocking: [] };
 const ok = (label, cond, extra = "") => {
   console.log(`  ${cond ? "ok  " : "FAIL"} ${label}${extra ? "  — " + extra : ""}`);
   if (!cond) fails.push(label);
@@ -82,15 +85,15 @@ ok("setting the generated text again stores no override", d3b.revision === d3.re
 
 // --- workflow ---
 let st = D.draftState(d1, brief, H, T0);
-ok("EDITING -> APPROVED directly is not allowed", throws(() => D.applyOps(st, brief, [{ type: "status", to: "APPROVED" }], "A", T0, H)));
-ok("release without approval not allowed", throws(() => D.applyOps(st, brief, [{ type: "release" }], "A", T0, H), /APPROVED/));
+ok("EDITING -> APPROVED directly is not allowed", throws(() => D.applyOps(st, brief, [{ type: "status", to: "APPROVED" }], "A", T0, H, PASS)));
+ok("release without approval not allowed", throws(() => D.applyOps(st, brief, [{ type: "release" }], "A", T0, H, PASS), /APPROVED/));
 const d4 = D.applyOps(st, brief, [{ type: "status", to: "READY_FOR_APPROVAL" }], "Analyst A", T0, H);
-const d5 = D.applyOps(D.draftState(d4, brief, H, T0), brief, [{ type: "status", to: "APPROVED" }], "Duty officer", "2026-11-11T09:00:00Z", H);
+const d5 = D.applyOps(D.draftState(d4, brief, H, T0), brief, [{ type: "status", to: "APPROVED" }], "Duty officer", "2026-11-11T09:00:00Z", H, PASS);
 ok("approval records approver and time", d5.status === "APPROVED" && d5.approval.by === "Duty officer" && d5.approval.at === "2026-11-11T09:00:00Z");
 ok("APPROVED view is canonical", D.applyDraft(brief, d5).meta.draft.canonical === true);
 const d5e = D.applyOps(D.draftState(d5, brief, H, T0), brief, [{ type: "set", block: "primary", key: kj.id, field: "what_changed", value: "Changed after approval." }], "Analyst A", T0, H);
 ok("edit after approval -> EDITING, approval void", d5e.status === "EDITING" && d5e.approval === null);
-const d6 = D.applyOps(D.draftState(d5, brief, H, T0), brief, [{ type: "release" }], "Duty officer", "2026-11-11T09:05:00Z", H);
+const d6 = D.applyOps(D.draftState(d5, brief, H, T0), brief, [{ type: "release" }], "Duty officer", "2026-11-11T09:05:00Z", H, PASS);
 const rel = d6.releases[0];
 ok("release R-1 recorded", d6.status === "RELEASED" && rel.release_no === 1 && rel.approved_by === "Duty officer");
 ok("release snapshot holds the published copy", rel.brief.page1.primary[0].assessment === newA);
@@ -110,7 +113,7 @@ regen.page1.primary[0].assessment = "Regenerated assessment text.";
 const stR = D.draftState(d5, regen, H, T0);
 ok("regenerated base: edited field flagged stale", stR.stale.includes(`primary/${kj.id}/assessment`));
 ok("regenerated base: approval invalidated", stR.approval_invalidated);
-ok("release blocked after base change", throws(() => D.applyOps(stR, regen, [{ type: "release" }], "A", T0, H), /re-approve/));
+ok("release blocked after base change", throws(() => D.applyOps(stR, regen, [{ type: "release" }], "A", T0, H, PASS), /re-approve/));
 
 // --- old briefs: context source semantics (S-13) ---
 const old = JSON.parse(original);

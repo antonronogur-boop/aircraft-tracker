@@ -1,0 +1,696 @@
+[
+ {
+  "country": "alb",
+  "kind": "mod",
+  "site": "https://www.mod.gov.al/",
+  "feeds": []
+ },
+ {
+  "country": "and",
+  "kind": "mod",
+  "site": "https://www.govern.ad/",
+  "feeds": []
+ },
+ {
+  "country": "aut",
+  "kind": "mod",
+  "site": "https://www.bundesheer.at/",
+  "feeds": []
+ },
+ {
+  "country": "bel",
+  "kind": "mod",
+  "site": "https://www.mil.be/",
+  "feeds": []
+ },
+ {
+  "country": "bel",
+  "kind": "mod",
+  "site": "https://news.belgium.be/en",
+  "feeds": []
+ },
+ {
+  "country": "bih",
+  "kind": "mod",
+  "site": "https://www.mod.gov.ba/",
+  "feeds": []
+ },
+ {
+  "country": "blr",
+  "kind": "mod",
+  "site": "https://www.mil.by/en/",
+  "feeds": []
+ },
+ {
+  "country": "bgr",
+  "kind": "mod",
+  "site": "https://www.mod.bg/en/",
+  "feeds": []
+ },
+ {
+  "country": "bgr",
+  "kind": "af",
+  "site": "https://airforce.mod.bg/",
+  "feeds": []
+ },
+ {
+  "country": "hrv",
+  "kind": "mod",
+  "site": "https://www.morh.hr/",
+  "feeds": []
+ },
+ {
+  "country": "hrv",
+  "kind": "af",
+  "site": "https://www.osrh.hr/",
+  "feeds": []
+ },
+ {
+  "country": "cze",
+  "kind": "mod",
+  "site": "https://mocr.army.cz/",
+  "feeds": []
+ },
+ {
+  "country": "cze",
+  "kind": "af",
+  "site": "https://acr.mo.gov.cz/",
+  "feeds": []
+ },
+ {
+  "country": "dnk",
+  "kind": "mod",
+  "site": "https://www.fmn.dk/en/",
+  "feeds": []
+ },
+ {
+  "country": "dnk",
+  "kind": "af",
+  "site": "https://www.forsvaret.dk/en/",
+  "feeds": []
+ },
+ {
+  "country": "est",
+  "kind": "mod",
+  "site": "https://www.kaitseministeerium.ee/en",
+  "feeds": []
+ },
+ {
+  "country": "est",
+  "kind": "af",
+  "site": "https://mil.ee/en/",
+  "feeds": []
+ },
+ {
+  "country": "est",
+  "kind": "press",
+  "site": "https://news.err.ee/",
+  "feeds": []
+ },
+ {
+  "country": "fin",
+  "kind": "mod",
+  "site": "https://www.defmin.fi/en",
+  "feeds": []
+ },
+ {
+  "country": "fin",
+  "kind": "af",
+  "site": "https://ilmavoimat.fi/en/",
+  "feeds": []
+ },
+ {
+  "country": "fra",
+  "kind": "mod",
+  "site": "https://www.defense.gouv.fr/",
+  "feeds": []
+ },
+ {
+  "country": "fra",
+  "kind": "af",
+  "site": "https://www.defense.gouv.fr/air",
+  "feeds": []
+ },
+ {
+  "country": "fra",
+  "kind": "press",
+  "site": "https://www.opex360.com/",
+  "feeds": []
+ },
+ {
+  "country": "fra",
+  "kind": "press",
+  "site": "https://air-cosmos.com/",
+  "feeds": []
+ },
+ {
+  "country": "deu",
+  "kind": "mod",
+  "site": "https://www.bmvg.de/de",
+  "feeds": []
+ },
+ {
+  "country": "deu",
+  "kind": "af",
+  "site": "https://www.bundeswehr.de/de/organisation/luftwaffe",
+  "feeds": []
+ },
+ {
+  "country": "deu",
+  "kind": "press",
+  "site": "https://www.hartpunkt.de/",
+  "feeds": []
+ },
+ {
+  "country": "deu",
+  "kind": "press",
+  "site": "https://www.flugrevue.de/",
+  "feeds": []
+ },
+ {
+  "country": "grc",
+  "kind": "mod",
+  "site": "https://www.mod.mil.gr/en/",
+  "feeds": []
+ },
+ {
+  "country": "grc",
+  "kind": "af",
+  "site": "https://www.haf.gr/en/",
+  "feeds": []
+ },
+ {
+  "country": "hun",
+  "kind": "mod",
+  "site": "https://honvedelem.hu/",
+  "feeds": []
+ },
+ {
+  "country": "isl",
+  "kind": "mod",
+  "site": "https://www.government.is/",
+  "feeds": []
+ },
+ {
+  "country": "irl",
+  "kind": "mod",
+  "site": "https://www.gov.ie/en/department-of-defence/",
+  "feeds": []
+ },
+ {
+  "country": "irl",
+  "kind": "af",
+  "site": "https://www.military.ie/en/",
+  "feeds": []
+ },
+ {
+  "country": "ita",
+  "kind": "mod",
+  "site": "https://www.difesa.it/",
+  "feeds": []
+ },
+ {
+  "country": "ita",
+  "kind": "af",
+  "site": "https://www.aeronautica.difesa.it/",
+  "feeds": []
+ },
+ {
+  "country": "ita",
+  "kind": "press",
+  "site": "https://www.rid.it/",
+  "feeds": []
+ },
+ {
+  "country": "ita",
+  "kind": "press",
+  "site": "https://www.aviation-report.com/",
+  "feeds": []
+ },
+ {
+  "country": "lva",
+  "kind": "mod",
+  "site": "https://www.mod.gov.lv/en",
+  "feeds": []
+ },
+ {
+  "country": "lva",
+  "kind": "af",
+  "site": "https://www.mil.lv/en",
+  "feeds": []
+ },
+ {
+  "country": "lie",
+  "kind": "mod",
+  "site": "https://www.regierung.li/",
+  "feeds": []
+ },
+ {
+  "country": "ltu",
+  "kind": "mod",
+  "site": "https://kam.lt/en/",
+  "feeds": []
+ },
+ {
+  "country": "ltu",
+  "kind": "af",
+  "site": "https://kariuomene.lt/en/",
+  "feeds": []
+ },
+ {
+  "country": "lux",
+  "kind": "mod",
+  "site": "https://defense.gouvernement.lu/en.html",
+  "feeds": []
+ },
+ {
+  "country": "mlt",
+  "kind": "af",
+  "site": "https://afm.gov.mt/",
+  "feeds": []
+ },
+ {
+  "country": "mda",
+  "kind": "mod",
+  "site": "https://www.army.md/",
+  "feeds": []
+ },
+ {
+  "country": "mco",
+  "kind": "mod",
+  "site": "https://www.gouv.mc/",
+  "feeds": []
+ },
+ {
+  "country": "mne",
+  "kind": "mod",
+  "site": "https://www.gov.me/en/mod",
+  "feeds": []
+ },
+ {
+  "country": "nld",
+  "kind": "mod",
+  "site": "https://www.ministryofdefence.nl/service/rss",
+  "feeds": []
+ },
+ {
+  "country": "nld",
+  "kind": "mod",
+  "site": "https://www.defensie.nl/service/rss",
+  "feeds": []
+ },
+ {
+  "country": "mkd",
+  "kind": "mod",
+  "site": "https://mod.gov.mk/",
+  "feeds": []
+ },
+ {
+  "country": "nor",
+  "kind": "mod",
+  "site": "https://www.regjeringen.no/en/dep/fd/id380/",
+  "feeds": []
+ },
+ {
+  "country": "nor",
+  "kind": "af",
+  "site": "https://www.forsvaret.no/en",
+  "feeds": []
+ },
+ {
+  "country": "pol",
+  "kind": "mod",
+  "site": "https://www.gov.pl/web/national-defence",
+  "feeds": []
+ },
+ {
+  "country": "pol",
+  "kind": "af",
+  "site": "https://www.wojsko-polskie.pl/",
+  "feeds": []
+ },
+ {
+  "country": "pol",
+  "kind": "af",
+  "site": "https://www.do.wp.mil.pl/",
+  "feeds": []
+ },
+ {
+  "country": "pol",
+  "kind": "press",
+  "site": "https://defence24.pl/",
+  "feeds": []
+ },
+ {
+  "country": "prt",
+  "kind": "mod",
+  "site": "https://www.defesa.gov.pt/",
+  "feeds": []
+ },
+ {
+  "country": "prt",
+  "kind": "af",
+  "site": "https://www.emfa.pt/",
+  "feeds": []
+ },
+ {
+  "country": "rou",
+  "kind": "mod",
+  "site": "https://english.mapn.ro/",
+  "feeds": []
+ },
+ {
+  "country": "rou",
+  "kind": "mod",
+  "site": "https://www.mapn.ro/",
+  "feeds": []
+ },
+ {
+  "country": "rou",
+  "kind": "af",
+  "site": "https://www.roaf.ro/",
+  "feeds": []
+ },
+ {
+  "country": "rou",
+  "kind": "press",
+  "site": "https://www.defenseromania.ro/",
+  "feeds": []
+ },
+ {
+  "country": "rus",
+  "kind": "mod",
+  "site": "https://eng.mil.ru/",
+  "feeds": []
+ },
+ {
+  "country": "smr",
+  "kind": "mod",
+  "site": "https://www.esteri.sm/",
+  "feeds": []
+ },
+ {
+  "country": "srb",
+  "kind": "mod",
+  "site": "https://www.mod.gov.rs/eng",
+  "feeds": []
+ },
+ {
+  "country": "srb",
+  "kind": "press",
+  "site": "https://tangosix.rs/",
+  "feeds": []
+ },
+ {
+  "country": "svk",
+  "kind": "mod",
+  "site": "https://www.mosr.sk/",
+  "feeds": []
+ },
+ {
+  "country": "svk",
+  "kind": "af",
+  "site": "https://www.mil.sk/",
+  "feeds": []
+ },
+ {
+  "country": "svn",
+  "kind": "mod",
+  "site": "https://www.gov.si/en/state-authorities/ministries/ministry-of-defence/",
+  "feeds": []
+ },
+ {
+  "country": "svn",
+  "kind": "af",
+  "site": "https://www.slovenskavojska.si/en/",
+  "feeds": []
+ },
+ {
+  "country": "esp",
+  "kind": "mod",
+  "site": "https://www.defensa.gob.es/",
+  "feeds": []
+ },
+ {
+  "country": "esp",
+  "kind": "af",
+  "site": "https://ejercitodelaire.defensa.gob.es/",
+  "feeds": []
+ },
+ {
+  "country": "esp",
+  "kind": "af",
+  "site": "https://emad.defensa.gob.es/en/",
+  "feeds": []
+ },
+ {
+  "country": "esp",
+  "kind": "press",
+  "site": "https://www.infodefensa.com/",
+  "feeds": []
+ },
+ {
+  "country": "swe",
+  "kind": "mod",
+  "site": "https://www.government.se/government-of-sweden/ministry-of-defence/",
+  "feeds": []
+ },
+ {
+  "country": "swe",
+  "kind": "af",
+  "site": "https://www.forsvarsmakten.se/en/",
+  "feeds": []
+ },
+ {
+  "country": "swe",
+  "kind": "mod",
+  "site": "https://www.fmv.se/english/",
+  "feeds": []
+ },
+ {
+  "country": "che",
+  "kind": "mod",
+  "site": "https://www.vbs.admin.ch/en",
+  "feeds": []
+ },
+ {
+  "country": "che",
+  "kind": "af",
+  "site": "https://www.vtg.admin.ch/en",
+  "feeds": []
+ },
+ {
+  "country": "ukr",
+  "kind": "mod",
+  "site": "https://mod.gov.ua/en",
+  "feeds": []
+ },
+ {
+  "country": "ukr",
+  "kind": "af",
+  "site": "https://armyinform.com.ua/",
+  "feeds": [
+   "https://armyinform.com.ua/feed/"
+  ]
+ },
+ {
+  "country": "ukr",
+  "kind": "af",
+  "site": "https://www.zsu.gov.ua/en",
+  "feeds": []
+ },
+ {
+  "country": "ukr",
+  "kind": "press",
+  "site": "https://militarnyi.com/uk/",
+  "feeds": [
+   "https://militarnyi.com/uk/feed/"
+  ]
+ },
+ {
+  "country": "ukr",
+  "kind": "press",
+  "site": "https://en.defence-ua.com/",
+  "feeds": []
+ },
+ {
+  "country": "gbr",
+  "kind": "mod",
+  "site": "https://www.gov.uk/government/organisations/ministry-of-defence",
+  "feeds": [
+   "https://www.gov.uk/government/organisations/ministry-of-defence.atom"
+  ]
+ },
+ {
+  "country": "gbr",
+  "kind": "af",
+  "site": "https://www.raf.mod.uk/news/",
+  "feeds": []
+ },
+ {
+  "country": "gbr",
+  "kind": "press",
+  "site": "https://ukdefencejournal.org.uk/",
+  "feeds": [
+   "https://ukdefencejournal.org.uk/feed/"
+  ]
+ },
+ {
+  "country": "gbr",
+  "kind": "mod",
+  "site": "https://des.mod.uk/",
+  "feeds": [
+   "https://des.mod.uk/feed/"
+  ]
+ },
+ {
+  "country": "cyp",
+  "kind": "mod",
+  "site": "https://mod.gov.cy/en/",
+  "feeds": []
+ },
+ {
+  "country": "tur",
+  "kind": "mod",
+  "site": "https://www.msb.gov.tr/",
+  "feeds": []
+ },
+ {
+  "country": "tur",
+  "kind": "press",
+  "site": "https://www.turdef.com/",
+  "feeds": []
+ },
+ {
+  "country": "tur",
+  "kind": "press",
+  "site": "https://www.savunmasanayist.com/",
+  "feeds": []
+ },
+ {
+  "country": "geo",
+  "kind": "mod",
+  "site": "https://mod.gov.ge/en",
+  "feeds": []
+ },
+ {
+  "country": "arm",
+  "kind": "mod",
+  "site": "https://www.mil.am/en",
+  "feeds": []
+ },
+ {
+  "country": "aze",
+  "kind": "mod",
+  "site": "https://mod.gov.az/en",
+  "feeds": []
+ },
+ {
+  "country": "kaz",
+  "kind": "mod",
+  "site": "https://www.gov.kz/memleket/entities/mod?lang=en",
+  "feeds": []
+ },
+ {
+  "country": "xkx",
+  "kind": "mod",
+  "site": "https://mod.rks-gov.net/",
+  "feeds": []
+ },
+ {
+  "country": "*",
+  "kind": "org",
+  "site": "https://www.nato.int/",
+  "feeds": []
+ },
+ {
+  "country": "*",
+  "kind": "org",
+  "site": "https://ac.nato.int/",
+  "feeds": []
+ },
+ {
+  "country": "*",
+  "kind": "org",
+  "site": "https://shape.nato.int/",
+  "feeds": []
+ },
+ {
+  "country": "*",
+  "kind": "org",
+  "site": "https://eda.europa.eu/",
+  "feeds": []
+ },
+ {
+  "country": "*",
+  "kind": "org",
+  "site": "https://www.occar.int/",
+  "feeds": []
+ },
+ {
+  "country": "*",
+  "kind": "press",
+  "site": "https://euro-sd.com/",
+  "feeds": [
+   "https://euro-sd.com/feed/"
+  ]
+ },
+ {
+  "country": "*",
+  "kind": "press",
+  "site": "https://www.edrmagazine.eu/",
+  "feeds": [
+   "https://www.edrmagazine.eu/feed"
+  ]
+ },
+ {
+  "country": "*",
+  "kind": "press",
+  "site": "https://milmag.pl/en/",
+  "feeds": []
+ },
+ {
+  "country": "*",
+  "kind": "press",
+  "site": "https://thedefensepost.com/category/europe/",
+  "feeds": []
+ },
+ {
+  "country": "*",
+  "kind": "press",
+  "site": "https://www.twz.com/",
+  "feeds": []
+ },
+ {
+  "country": "usa",
+  "kind": "org",
+  "site": "https://www.dsca.mil/",
+  "feeds": []
+ },
+ {
+  "country": "*",
+  "kind": "press",
+  "site": "https://www.janes.com/osint-insights/defence-news",
+  "feeds": [
+   "https://www.janes.com/feeds/news"
+  ]
+ },
+ {
+  "country": "*",
+  "kind": "press",
+  "site": "https://www.scramble.nl/",
+  "feeds": []
+ },
+ {
+  "country": "*",
+  "kind": "press",
+  "site": "https://www.flightglobal.com/",
+  "feeds": []
+ },
+ {
+  "country": "*",
+  "kind": "press",
+  "site": "https://aviationweek.com/",
+  "feeds": []
+ }
+]

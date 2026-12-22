@@ -28,7 +28,8 @@ from pathlib import Path
 PASS = "pass"
 HAIKU_GATE = "haiku_gate"
 DROP = "drop"
-VALID = (PASS, HAIKU_GATE, DROP)
+USE_ONLY = "use_only"     # P1.2: war / general news; read only for documented use, never for fleet events
+VALID = (PASS, HAIKU_GATE, DROP, USE_ONLY)
 
 _CACHE = {"loaded": False, "default": PASS, "policies": {}, "path": None}
 

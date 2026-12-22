@@ -1,3 +1,4 @@
+import { AirWarChapter, type AirWarChapterData } from "@/components/AirWar";
 import Link from "next/link";
 import { EventBadge } from "@/components/ui";
 
@@ -64,8 +65,19 @@ export interface ReportPayload {
   bottom_line?: string;
   key_judgements?: Judgement[];
   judgements_requiring_review?: Judgement[];
+  // P0.1 (generator p0-1+): what was held back with the withheld judgements.
+  // Present only on reports generated after the fix; older reports render
+  // exactly as published (no silent rewrite).
+  release_manifest?: {
+    version: string;
+    withheld_judgements: string[];
+    withheld_developments: { title?: string; reason?: string }[];
+    dropped: { field: string; reason: string }[];
+  };
   developments?: Development[];
   background_items?: Development[];
+  air_war?: AirWarChapterData | null;
+  corrections?: { week: string; stated?: string; now?: string; kind: string }[];
   priority_watch?: {
     issue?: string; why_it_matters?: string; next_observable?: string;
     horizon?: string; impact_if_confirmed?: string;
@@ -92,6 +104,9 @@ export interface ReportPayload {
       period_reading?: string; evidence_kinds?: string[];
       expected_ioc_year?: number | null; delivery_window?: string | null;
       baseline_missing?: boolean; baseline_anomaly?: boolean;
+      // --- RH S1: trust level of each shown figure (scripts/ac_orbat_trust.py) ---
+      trust?: { active?: string; on_order?: string };
+      trust_note?: string | null; orbat_unverified?: boolean;
     }[];
   }[];
   capability_timeline?: {
@@ -411,12 +426,10 @@ export function WeeklyReportView({
         {s.wow_drift && (
           <div className="mt-3 rounded border border-amber-600/40 bg-amber-500/5 p-2">
             <p className="text-[11px] font-medium text-amber-300">
-              Week-over-week baseline drift
+              Why last week&apos;s count changed
             </p>
             <p className="mt-0.5 text-[11px] text-slate-400">
-              Previous period: <span className="text-slate-200">{s.wow_drift.published} published</span>
-              {" · "}<span className="text-slate-300">{s.wow_drift.recomputed} on recomputation</span>.
-              {" "}{s.wow_drift.note}
+              {s.wow_drift.note}
             </p>
           </div>
         )}
@@ -475,6 +488,20 @@ export function WeeklyReportView({
           </div>
         )}
       </section>
+
+      {(payload.corrections?.length ?? 0) > 0 && (
+        <section className="print-card mb-8 rounded-xl border border-amber-500/40 bg-amber-500/5 p-5 print:border-slate-300" data-corrections>
+          <h2 className="text-sm font-semibold text-amber-200">Corrections to earlier editions</h2>
+          <ul className="mt-2 space-y-2 text-sm text-slate-300">
+            {payload.corrections!.map((c, i) => (
+              <li key={i}><span className="font-medium text-slate-100">{c.week}: </span>{c.stated}. <span className="font-medium text-slate-100">Now reported: </span>{c.now}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {/* ---------- P1.2 RUSSIA-UKRAINE AIR WAR ---------- */}
+      {payload.air_war && <AirWarChapter data={payload.air_war} />}
 
       {/* ---------- 1. COMMAND BRIEF ---------- */}
       {(payload.key_judgements?.length ?? 0) > 0 && (
@@ -536,9 +563,12 @@ export function WeeklyReportView({
               </p>
               <div className="mt-2 space-y-2">
                 {payload.judgements_requiring_review!.map((j, i) => (
-                  <div key={j.id ?? i} className="border-l-2 border-amber-600/50 pl-2">
+                  <div key={j.id ?? i} className="border-l-2 border-amber-600/50 pl-2" data-withheld-kj={j.id}>
                     <p className="text-xs text-slate-400">
-                      <span className="text-amber-300">{j.id}</span> — {j.judgement}
+                      <span className="text-amber-300">{j.id}</span>
+                      {/* P0.1: a withheld claim is not published, not even in this box.
+                          Older reports (no manifest) keep their published form. */}
+                      {payload.release_manifest ? " — held for analyst review; the claim is not published" : <> — {j.judgement}</>}
                     </p>
                     {(j.review_reasons ?? []).length > 0 && (
                       <p className="text-[11px] text-amber-200/70">failed: {j.review_reasons!.join("; ")}</p>
@@ -546,6 +576,13 @@ export function WeeklyReportView({
                   </div>
                 ))}
               </div>
+              {payload.release_manifest && (payload.release_manifest.withheld_developments.length > 0
+                || payload.release_manifest.dropped.length > 0) && (
+                <p className="mt-2 text-[11px] text-slate-500" data-release-held>
+                  Held back with them: {payload.release_manifest.withheld_developments.length} development(s) and{" "}
+                  {payload.release_manifest.dropped.length} watch / gap / summary line(s) built on the same evidence.
+                </p>
+              )}
             </div>
           )}
 
@@ -839,6 +876,9 @@ export function WeeklyReportView({
             variant-level baseline exists, the figure is withheld rather than approximated.
             &quot;Programme of record&quot; is the canonical programme quantity — the period
             column is <span className="text-slate-400">not additive to it</span>.
+            Figures marked <span className="text-amber-300">unverified</span> (changed by the pre-S1 apply, see the
+            S0b ORBAT audit) or <span className="text-slate-400">est.</span> (July baseline estimate) are not
+            established facts.
           </p>
           <div className="grid gap-3 md:grid-cols-2">
             {payload.orbat_delta!.map((c, i) => (
@@ -898,8 +938,8 @@ export function WeeklyReportView({
                               <span className="block text-[10px] text-slate-500">{e.service}</span>
                             )}
                           </td>
-                          <td className="p-1 text-right">{cell(e.active)}</td>
-                          <td className="p-1 text-right">{cell(e.on_order)}</td>
+                          <td className="p-1 text-right">{cell(e.active)}<TrustMark level={e.trust?.active} note={e.trust_note} /></td>
+                          <td className="p-1 text-right">{cell(e.on_order)}<TrustMark level={e.trust?.on_order} note={e.trust_note} /></td>
                           <td className="p-1 text-right">
                             {e.canonical_quantity != null ? (
                               <span title={e.quantity_basis ? `basis: ${e.quantity_basis}` : undefined}>
@@ -1283,5 +1323,17 @@ export function WeeklyReportView({
         </section>
       )}
     </div>
+  );
+}
+
+/** RH S1 (req. 9): an ORBAT figure that is not verified is never shown as a
+ *  plain fact — it carries its label (estimate / unverified). */
+function TrustMark({ level, note }: { level?: string; note?: string | null }) {
+  if (!level || level === "verified" || level === "logged") return null;
+  return (
+    <span data-orbat-trust={level} title={note ?? undefined}
+          className={`ml-1 align-super text-[9px] ${level === "estimate" ? "text-slate-400" : "text-amber-300"}`}>
+      {level === "estimate" ? "est." : "unverified"}
+    </span>
   );
 }

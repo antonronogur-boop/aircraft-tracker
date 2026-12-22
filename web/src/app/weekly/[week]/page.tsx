@@ -1,4 +1,6 @@
-import { loadReport } from "@/lib/reports";
+import { loadReportWithState } from "@/lib/reports";
+import { EditionGate } from "@/components/EditionGate";
+import { EditionStamp } from "@/components/EditionStamp";
 import { PageHeader } from "@/components/ui";
 import { WeeklyReportView } from "@/components/WeeklyReportView";
 import { PrintButton } from "@/components/PrintButton";
@@ -7,8 +9,10 @@ import type { ReportRow } from "../page";
 
 export const dynamic = "force-dynamic";
 
-export default async function ArchivedReportPage({ params }: { params: { week: string } }) {
-  const report: ReportRow | undefined = await loadReport(params.week);
+export default async function ArchivedReportPage({ params, searchParams }: { params: { week: string }; searchParams: { edition?: string } }) {
+  const loaded = await loadReportWithState(params.week, searchParams?.edition);
+  const { state, edition } = loaded;
+  const report = loaded.row as ReportRow | undefined;
   if (!report) {
     return (
       <div>
@@ -18,6 +22,7 @@ export default async function ArchivedReportPage({ params }: { params: { week: s
     );
   }
   return (
+    <EditionGate week={report.week_label} state={state}>
     <div>
       <div className={`flex flex-wrap items-start justify-between gap-3`}>
         <PageHeader
@@ -39,6 +44,7 @@ export default async function ArchivedReportPage({ params }: { params: { week: s
           <PrintButton />
         </div>
       </div>
+      <EditionStamp week={report.week_label} edition={edition} />
       <WeeklyReportView
         payload={report.payload}
         weekLabel={report.week_label}
@@ -46,5 +52,6 @@ export default async function ArchivedReportPage({ params }: { params: { week: s
         periodEnd={report.period_end}
       />
     </div>
+    </EditionGate>
   );
 }

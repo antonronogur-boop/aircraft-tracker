@@ -1,0 +1,1994 @@
+{
+ "_doc": "P1.3 proposal, measured by scripts/sources/source_probe.py. NOT active: added only by scripts/add_sources.py --file config/source_expansion_p1.json --wave 1, after approval.",
+ "store_only_air_rx": "air ?force|air def|aircraft|fighter|helicopter|drone|uav|shahed|geran|missile|airspace|air ?base|airfield|scrambl|intercept|f-16|mirage|gripen|sukhoi|mig-|shot down|air raid|повітрян|ппо|шахед|бпла|безпілот|дрон|ракет|аеродром|літак|винищувач|вертол|бпла|беспилот|пво|самол[её]т|истребит|авиац|аэродром|lotnic|my[śs]liw|[śs]mig[łl]ow|samolot|bezza[łl]og|dron|przestrze|obron[ay] powietrz|avion|elicopter|dron[aăe]|rachet|spa[țt]iul aerian|vazduh|zrakoplov|helikopter|letal",
+ "sources": [
+  {
+   "source_id": "ACS-0021",
+   "source_name": "Ministry of Defence of Ukraine",
+   "rss_url": "https://mod.gov.ua/feed",
+   "homepage": "https://mod.gov.ua",
+   "reliability_score": 70,
+   "language": "uk",
+   "enabled": true,
+   "_country": "ukr",
+   "_function": "primary",
+   "_kind": "mod",
+   "_wave": 1,
+   "_policy": "haiku_gate",
+   "_store_only_air": false,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 19,
+    "span_hours": 115,
+    "newest_age_days": 0.1,
+    "air_share": 0.21,
+    "per_day": 4.0,
+    "air_per_day": 0.8,
+    "sample": [
+     "Щоб психологічна допомога у війську стала доступнішою: в Армія+ стартувало опитування",
+     "Ганна Гвоздяр ознайомила військових аташе країн-партнерів з можливостями для розвитку ОПК"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0022",
+   "source_name": "ArmyInform",
+   "rss_url": "https://armyinform.com.ua/rss",
+   "homepage": "https://armyinform.com.ua",
+   "reliability_score": 70,
+   "language": "uk",
+   "enabled": true,
+   "_country": "ukr",
+   "_function": "primary",
+   "_kind": "mod",
+   "_wave": 1,
+   "_policy": "use_only",
+   "_store_only_air": true,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 10,
+    "span_hours": 3,
+    "newest_age_days": 0.0,
+    "air_share": 0.5,
+    "per_day": 80.0,
+    "air_per_day": 40.0,
+    "sample": [
+     "Один підшукував коригувальників, інший шпигував за ППО — двоє агентів рф отримали по 15 років тюрми",
+     "Гірський тур до Румунії не вдався: прикордонники заблокували ще один канал для ухилянтів"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0023",
+   "source_name": "Ukrainska Pravda (English)",
+   "rss_url": "https://www.pravda.com.ua/eng/rss/view_news/",
+   "homepage": "https://www.pravda.com.ua",
+   "reliability_score": 65,
+   "language": "en",
+   "enabled": true,
+   "_country": "ukr",
+   "_function": "control",
+   "_kind": "news",
+   "_wave": 1,
+   "_policy": "use_only",
+   "_store_only_air": true,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 20,
+    "span_hours": 5,
+    "newest_age_days": 0.1,
+    "air_share": 0.4,
+    "per_day": 96.0,
+    "air_per_day": 38.4,
+    "sample": [
+     "Russian attack damages nine-storey apartment building in Kyiv",
+     "He was in captivity, they were in occupied Mariupol: ex-serviceman reunited with partner and children after four and a half years – video"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0024",
+   "source_name": "Euromaidan Press",
+   "rss_url": "https://euromaidanpress.com/feed/",
+   "homepage": "https://euromaidanpress.com",
+   "reliability_score": 60,
+   "language": "en",
+   "enabled": true,
+   "_country": "ukr",
+   "_function": "control",
+   "_kind": "news",
+   "_wave": 1,
+   "_policy": "use_only",
+   "_store_only_air": true,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 29,
+    "span_hours": 52,
+    "newest_age_days": 0.1,
+    "air_share": 0.45,
+    "per_day": 13.4,
+    "air_per_day": 6.0,
+    "sample": [
+     "New Ukrainian strike drone lets pilots work far from the front via satellite, maker says. But it still has to launch within 50 km of its tar",
+     "13 questions about the hole in Ukraine’s war budget, and why Europe’s money may not fill it"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0025",
+   "source_name": "Kyiv Independent",
+   "rss_url": "https://kyivindependent.com/news-archive/rss/",
+   "homepage": "https://kyivindependent.com",
+   "reliability_score": 65,
+   "language": "en",
+   "enabled": true,
+   "_country": "ukr",
+   "_function": "control",
+   "_kind": "news",
+   "_wave": 2,
+   "_policy": "use_only",
+   "_store_only_air": true,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 15,
+    "span_hours": 26,
+    "newest_age_days": 0.0,
+    "air_share": 0.27,
+    "per_day": 13.8,
+    "air_per_day": 3.7,
+    "sample": [
+     "Fake website impersonating Kyiv Independent publishes fabricated interview accusing Zelensky of corruption",
+     "Germany arrests 2 Latvian nationals on suspicion of planning arson attack on defense company"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0026",
+   "source_name": "TASS",
+   "rss_url": "https://tass.com/rss/v2.xml",
+   "homepage": "https://tass.com",
+   "reliability_score": 40,
+   "language": "en",
+   "enabled": true,
+   "_country": "rus",
+   "_function": "primary",
+   "_kind": "state",
+   "_wave": 1,
+   "_policy": "use_only",
+   "_store_only_air": true,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 100,
+    "span_hours": 11,
+    "newest_age_days": 0.1,
+    "air_share": 0.1,
+    "per_day": 218.2,
+    "air_per_day": 21.8,
+    "sample": [
+     "Combating gray imports, developing EAEU common gas market — Putin’s statements",
+     "Saudi-led coalition airstrikes kill at least 17 in Yemen’s Sanaa — TV"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0027",
+   "source_name": "The Moscow Times",
+   "rss_url": "https://www.themoscowtimes.com/rss/news",
+   "homepage": "https://www.themoscowtimes.com",
+   "reliability_score": 65,
+   "language": "en",
+   "enabled": true,
+   "_country": "rus",
+   "_function": "control",
+   "_kind": "news",
+   "_wave": 1,
+   "_policy": "use_only",
+   "_store_only_air": true,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 50,
+    "span_hours": 146,
+    "newest_age_days": 0.1,
+    "air_share": 0.12,
+    "per_day": 8.2,
+    "air_per_day": 1.0,
+    "sample": [
+     "State Duma Allows Companies to Use Small Arms for Security",
+     "Armenia Faces ‘Point of No Return’ After 2027 EU Vote, Kremlin Says"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0028",
+   "source_name": "bmpd",
+   "rss_url": "https://bmpd.livejournal.com/data/rss",
+   "homepage": "https://bmpd.livejournal.com",
+   "reliability_score": 60,
+   "language": "ru",
+   "enabled": true,
+   "_country": "rus",
+   "_function": "control",
+   "_kind": "trade",
+   "_wave": 1,
+   "_policy": "haiku_gate",
+   "_store_only_air": false,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 25,
+    "span_hours": 742,
+    "newest_age_days": 9.3,
+    "air_share": 0.68,
+    "per_day": 0.8,
+    "air_per_day": 0.5,
+    "sample": [
+     "Пограничный сторожевой корабль «Пурга» проекта 23550 переведен для достройки на Адмиралтейские верфи",
+     "Мозамбик получил китайский фрегат"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0029",
+   "source_name": "Defense Romania",
+   "rss_url": "https://www.defenseromania.ro/rss",
+   "homepage": "https://www.defenseromania.ro",
+   "reliability_score": 65,
+   "language": "ro",
+   "enabled": true,
+   "_country": "rou",
+   "_function": "control",
+   "_kind": "trade",
+   "_wave": 1,
+   "_policy": "haiku_gate",
+   "_store_only_air": true,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 50,
+    "span_hours": 118,
+    "newest_age_days": 0.1,
+    "air_share": 0.42,
+    "per_day": 10.2,
+    "air_per_day": 4.3,
+    "sample": [
+     "Acord de 12 miliarde de dolari privind crearea unui sistem integrat de apărare împotriva rachetelor balistice pentru Riad",
+     "De la 313 tancuri disponibile azi la un plan teoretic de 900 până în 2029: De ce mizează Germania pe blindatele grele Leopard 2A8"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0030",
+   "source_name": "Defence24.pl",
+   "rss_url": "https://defence24.pl/_rss",
+   "homepage": "https://defence24.pl",
+   "reliability_score": 75,
+   "language": "pl",
+   "enabled": true,
+   "_country": "pol",
+   "_function": "control",
+   "_kind": "trade",
+   "_wave": 1,
+   "_policy": "haiku_gate",
+   "_store_only_air": true,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 50,
+    "span_hours": 28,
+    "newest_age_days": 0.0,
+    "air_share": 0.3,
+    "per_day": 42.9,
+    "air_per_day": 12.9,
+    "sample": [
+     "Belgijskie F-35 pod znakiem zapytania. Ambasador USA ostrzega",
+     "Koniec dostaw mostów M1110 JAB na 2026 rok. Ile pojazdów ma już Wojsko Polskie?"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0031",
+   "source_name": "Tango Six",
+   "rss_url": "https://tangosix.rs/feed/",
+   "homepage": "https://tangosix.rs",
+   "reliability_score": 70,
+   "language": "sr",
+   "enabled": true,
+   "_country": "srb",
+   "_function": "control",
+   "_kind": "trade",
+   "_wave": 1,
+   "_policy": "haiku_gate",
+   "_store_only_air": false,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 15,
+    "span_hours": 190,
+    "newest_age_days": 0.5,
+    "air_share": 0.8,
+    "per_day": 1.9,
+    "air_per_day": 1.5,
+    "sample": [
+     "Tango Six u Žuhaiju: Nova varijanta raketnog sistema HQ-17 za dejstva po ciljevima na kopnu i vodi",
+     "Crna Gora ne staje sa razvojem svog ratnog vazduhoplovstva: Češka nudi prodaju svojih školsko-borbenih aviona L-39 „Skyfox“"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0032",
+   "source_name": "Obris",
+   "rss_url": "https://obris.org/feed/",
+   "homepage": "https://obris.org",
+   "reliability_score": 65,
+   "language": "hr",
+   "enabled": true,
+   "_country": "hrv",
+   "_function": "control",
+   "_kind": "trade",
+   "_wave": 1,
+   "_policy": "haiku_gate",
+   "_store_only_air": false,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 10,
+    "span_hours": 280,
+    "newest_age_days": 0.2,
+    "air_share": 0.3,
+    "per_day": 0.9,
+    "air_per_day": 0.3,
+    "sample": [
+     "Milanović u obezglavljenoj SOA-i",
+     "MQ-9 Reaper ponovno u proizvodnji"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0033",
+   "source_name": "Hungarian Defence Forces",
+   "rss_url": "https://honvedelem.hu/rss.xml",
+   "homepage": "https://honvedelem.hu",
+   "reliability_score": 80,
+   "language": "hu",
+   "enabled": true,
+   "_country": "hun",
+   "_function": "primary",
+   "_kind": "mod",
+   "_wave": 1,
+   "_policy": "haiku_gate",
+   "_store_only_air": false,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 20,
+    "span_hours": null,
+    "newest_age_days": null,
+    "air_share": 0.1,
+    "per_day": null,
+    "air_per_day": null,
+    "sample": [
+     "Apró ajándékok, nagy szeretettel",
+     "A zene összeköt"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0034",
+   "source_name": "Airportal.hu",
+   "rss_url": "https://airportal.hu/feed/",
+   "homepage": "https://airportal.hu",
+   "reliability_score": 60,
+   "language": "hu",
+   "enabled": true,
+   "_country": "hun",
+   "_function": "control",
+   "_kind": "trade",
+   "_wave": 2,
+   "_policy": "haiku_gate",
+   "_store_only_air": true,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 15,
+    "span_hours": 78,
+    "newest_age_days": 0.2,
+    "air_share": 0.67,
+    "per_day": 4.6,
+    "air_per_day": 3.1,
+    "sample": [
+     "Légiforgalmi rendszertervező – módszertanos",
+     "Több mint tíz év után újra repül az Alrosa egykori Tu-154M gépe"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0035",
+   "source_name": "Austrian Wings",
+   "rss_url": "https://www.austrianwings.info/feed.rss",
+   "homepage": "https://www.austrianwings.info",
+   "reliability_score": 60,
+   "language": "de",
+   "enabled": true,
+   "_country": "aut",
+   "_function": "control",
+   "_kind": "trade",
+   "_wave": 1,
+   "_policy": "haiku_gate",
+   "_store_only_air": true,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 25,
+    "span_hours": 173,
+    "newest_age_days": 0.3,
+    "air_share": 0.12,
+    "per_day": 3.5,
+    "air_per_day": 0.4,
+    "sample": [
+     "Die Boeing 767 von Lauda Air und Austrian Airlines waren fast 100 Jahre in der Luft",
+     "Ab Hamburg geht’s jetzt mit Wizz Air nach Pristina"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0036",
+   "source_name": "Ministry of Defence of Slovenia",
+   "rss_url": "https://www.gov.si/en/news/rss/?orgID%5B0%5D=30",
+   "homepage": "https://www.gov.si",
+   "reliability_score": 80,
+   "language": "en",
+   "enabled": true,
+   "_country": "svn",
+   "_function": "primary",
+   "_kind": "mod",
+   "_wave": 1,
+   "_policy": "haiku_gate",
+   "_store_only_air": false,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 100,
+    "span_hours": 43681,
+    "newest_age_days": 21.1,
+    "air_share": 0.11,
+    "per_day": null,
+    "air_per_day": null,
+    "sample": [
+     "Minister Hajdinjak at SEDM: “The security and stability of our region are our shared responsibility”",
+     "Minister Hajdinjak Opens the SIDEC 2026 International Defense Fair and Conference in Celje"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0037",
+   "source_name": "Security Magazin",
+   "rss_url": "https://www.securitymagazin.cz/rss",
+   "homepage": "https://www.securitymagazin.cz",
+   "reliability_score": 60,
+   "language": "cs",
+   "enabled": true,
+   "_country": "svk",
+   "_function": "control",
+   "_kind": "trade",
+   "_wave": 1,
+   "_policy": "haiku_gate",
+   "_store_only_air": true,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 20,
+    "span_hours": 198,
+    "newest_age_days": 0.3,
+    "air_share": 0.3,
+    "per_day": 2.4,
+    "air_per_day": 0.7,
+    "sample": [
+     "Dronová velmoc má nedostatek dronů, naléhavé potřeby Ukrajiny",
+     "Čtyři české Skyfoxy ve verzi Drone Hunter zamíří na Ukrajinu"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0038",
+   "source_name": "Armadni noviny",
+   "rss_url": "https://www.armadninoviny.cz/rss.xml",
+   "homepage": "https://www.armadninoviny.cz",
+   "reliability_score": 65,
+   "language": "cs",
+   "enabled": true,
+   "_country": "cze",
+   "_function": "control",
+   "_kind": "trade",
+   "_wave": 1,
+   "_policy": "haiku_gate",
+   "_store_only_air": false,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 15,
+    "span_hours": 144,
+    "newest_age_days": 0.2,
+    "air_share": 0.6,
+    "per_day": 2.5,
+    "air_per_day": 1.5,
+    "sample": [
+     "VZLU AEROSPACE otestoval technologii, která může změnit budoucnost letectví – překlopné křídlo",
+     "Litva vstoupila do programu CAVS, Německo si přiobjednalo stovky vozidel Patria 6×6"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0039",
+   "source_name": "Moldovan National Army",
+   "rss_url": "https://www.army.md/index.php/ro/rss.xml",
+   "homepage": "https://www.army.md",
+   "reliability_score": 75,
+   "language": "ro",
+   "enabled": true,
+   "_country": "mda",
+   "_function": "primary",
+   "_kind": "mod",
+   "_wave": 1,
+   "_policy": "haiku_gate",
+   "_store_only_air": false,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 20,
+    "span_hours": null,
+    "newest_age_days": null,
+    "air_share": 0.1,
+    "per_day": null,
+    "air_per_day": null,
+    "sample": [
+     "Proiectul Conceptului de revizuire a sistemului actual de pregătire a rezervei Forțelor Armate, în atenția organizațiilor societății civile",
+     "În perioada 12–18 decembrie, a fost înregistrat un survol neautorizat al spațiului aerian național"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0040",
+   "source_name": "ZBiAM",
+   "rss_url": "https://zbiam.pl/feed/",
+   "homepage": "https://zbiam.pl",
+   "reliability_score": 70,
+   "language": "pl",
+   "enabled": true,
+   "_country": "pol",
+   "_function": "control",
+   "_kind": "trade",
+   "_wave": 2,
+   "_policy": "haiku_gate",
+   "_store_only_air": true,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 21,
+    "span_hours": 33,
+    "newest_age_days": 0.2,
+    "air_share": 0.29,
+    "per_day": 15.3,
+    "air_per_day": 4.4,
+    "sample": [
+     "Architektura przewagi: Dlaczego współczesne platformy bojowe są ślepe bez programowalnej łączności? [WIDEO]",
+     "Postępy programu modernizacji australijskich P-8A Poseidon"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0041",
+   "source_name": "Zone Militaire (Opex360)",
+   "rss_url": "https://www.opex360.com/feed/",
+   "homepage": "https://www.opex360.com",
+   "reliability_score": 70,
+   "language": "fr",
+   "enabled": true,
+   "_country": "fra",
+   "_function": "control",
+   "_kind": "trade",
+   "_wave": 1,
+   "_policy": "haiku_gate",
+   "_store_only_air": false,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 10,
+    "span_hours": 75,
+    "newest_age_days": 0.1,
+    "air_share": 0.7,
+    "per_day": 3.2,
+    "air_per_day": 2.2,
+    "sample": [
+     "L’Arabie saoudite a l’intention d’acquérir des satellites d’alerte avancée américains pour 12 milliards de dollars",
+     "L’Allemagne confirme la commande de 75 chars Leopard 2A8 supplémentaires auprès de KNDS"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0042",
+   "source_name": "Air & Cosmos",
+   "rss_url": "https://air-cosmos.latribune.fr/rss",
+   "homepage": "https://air-cosmos.latribune.fr",
+   "reliability_score": 75,
+   "language": "fr",
+   "enabled": true,
+   "_country": "fra",
+   "_function": "control",
+   "_kind": "trade",
+   "_wave": 2,
+   "_policy": "haiku_gate",
+   "_store_only_air": true,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 13,
+    "span_hours": 111,
+    "newest_age_days": 0.4,
+    "air_share": 0.38,
+    "per_day": 2.8,
+    "air_per_day": 1.1,
+    "sample": [
+     "Avec Triumph Geared Solutions, Safran veut accélérer la montée en cadence du Leap",
+     "La fusée Starship de SpaceX a fini par décoller pour tenter un double rattrapage encore inédit"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0043",
+   "source_name": "hartpunkt",
+   "rss_url": "https://www.hartpunkt.de/feed/",
+   "homepage": "https://www.hartpunkt.de",
+   "reliability_score": 75,
+   "language": "de",
+   "enabled": true,
+   "_country": "deu",
+   "_function": "control",
+   "_kind": "trade",
+   "_wave": 1,
+   "_policy": "haiku_gate",
+   "_store_only_air": true,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 10,
+    "span_hours": 25,
+    "newest_age_days": 0.2,
+    "air_share": 0.3,
+    "per_day": 9.6,
+    "air_per_day": 2.9,
+    "sample": [
+     "FP-7 – Ukraine zeigt ersten erfolgreichen Einsatz der ballistischen Rakete",
+     "Bundeswehr bestellt weitere Kampfpanzer Leopard 2 A8 bei KNDS Deutschland"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0044",
+   "source_name": "Augen geradeaus!",
+   "rss_url": "https://augengeradeaus.net/feed/",
+   "homepage": "https://augengeradeaus.net",
+   "reliability_score": 70,
+   "language": "de",
+   "enabled": true,
+   "_country": "deu",
+   "_function": "control",
+   "_kind": "trade",
+   "_wave": 2,
+   "_policy": "haiku_gate",
+   "_store_only_air": false,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 10,
+    "span_hours": 139,
+    "newest_age_days": 2.2,
+    "air_share": 0.0,
+    "per_day": 1.7,
+    "air_per_day": 0.0,
+    "sample": [
+     "Sicherheitshalber der Podcast #115: Unsere Lehren aus 2026 | Buchempfehlungen",
+     "Personalstärke November 2026: Nur leichte Veränderung, Ministerium erwartet weitere Steigerung im neuen Jahr"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0045",
+   "source_name": "Aviation Report",
+   "rss_url": "https://www.aviation-report.com/feed/",
+   "homepage": "https://www.aviation-report.com",
+   "reliability_score": 65,
+   "language": "it",
+   "enabled": true,
+   "_country": "ita",
+   "_function": "control",
+   "_kind": "trade",
+   "_wave": 1,
+   "_policy": "haiku_gate",
+   "_store_only_air": false,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 20,
+    "span_hours": 222,
+    "newest_age_days": 1.0,
+    "air_share": 1.0,
+    "per_day": 2.2,
+    "air_per_day": 2.2,
+    "sample": [
+     "Sei Bombardier Global 8000 per la Luftwaffe: rinnovata la flotta dei velivoli governativi tedeschi",
+     "Presentato il primo F-35B di Singapore"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0046",
+   "source_name": "Infodefensa",
+   "rss_url": "https://www.infodefensa.com/feed/all",
+   "homepage": "https://www.infodefensa.com",
+   "reliability_score": 75,
+   "language": "es",
+   "enabled": true,
+   "_country": "esp",
+   "_function": "control",
+   "_kind": "trade",
+   "_wave": 1,
+   "_policy": "haiku_gate",
+   "_store_only_air": true,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 34,
+    "span_hours": 27,
+    "newest_age_days": 0.2,
+    "air_share": 0.47,
+    "per_day": 30.2,
+    "air_per_day": 14.2,
+    "sample": [
+     "Fotogalería: primer vuelo del helicóptero de ataque Tigre MKIII",
+     "El Ejército de Chile articula recursos terrestres y aéreos para enfrentar incendios forestales y emergencias"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0047",
+   "source_name": "Royal Air Force",
+   "rss_url": "https://www.raf.mod.uk/news/articles/?rss=true",
+   "homepage": "https://www.raf.mod.uk",
+   "reliability_score": 85,
+   "language": "en",
+   "enabled": true,
+   "_country": "gbr",
+   "_function": "primary",
+   "_kind": "mod",
+   "_wave": 1,
+   "_policy": "pass",
+   "_store_only_air": false,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 20,
+    "span_hours": 718,
+    "newest_age_days": 5.1,
+    "air_share": 0.65,
+    "per_day": 0.7,
+    "air_per_day": 0.5,
+    "sample": [
+     "The King Welcomes New RAF Officers and Marks Historic Presentation of King's Colour",
+     "Control of the Air: Learning from Recent Conflicts"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0048",
+   "source_name": "UK Defence Journal",
+   "rss_url": "https://ukdefencejournal.org.uk/feed/",
+   "homepage": "https://ukdefencejournal.org.uk",
+   "reliability_score": 65,
+   "language": "en",
+   "enabled": true,
+   "_country": "gbr",
+   "_function": "control",
+   "_kind": "trade",
+   "_wave": 1,
+   "_policy": "haiku_gate",
+   "_store_only_air": true,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 10,
+    "span_hours": 7,
+    "newest_age_days": 0.1,
+    "air_share": 0.5,
+    "per_day": 34.3,
+    "air_per_day": 17.1,
+    "sample": [
+     "Turkish pilots fly first solo Typhoon sorties with the RAF",
+     "US Army in Europe lends drones to units without their own"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0049",
+   "source_name": "Ministry of Defence of Estonia",
+   "rss_url": "https://www.kaitseministeerium.ee/en/rss-feeds/rss.xml",
+   "homepage": "https://www.kaitseministeerium.ee",
+   "reliability_score": 80,
+   "language": "en",
+   "enabled": true,
+   "_country": "est",
+   "_function": "primary",
+   "_kind": "mod",
+   "_wave": 1,
+   "_policy": "haiku_gate",
+   "_store_only_air": false,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 100,
+    "span_hours": 14879,
+    "newest_age_days": 4.3,
+    "air_share": 0.1,
+    "per_day": null,
+    "air_per_day": null,
+    "sample": [
+     "Estonian Defence Minister opened Honorary Consulate in Odesa and met with Ukrainian Navy Commander and Head of Regional Military Administrat",
+     "Estonia and Luxembourg-led IT Coalition mobilises over €1.87 billion in support of Ukraine"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0050",
+   "source_name": "ERR News",
+   "rss_url": "https://news.err.ee/rss",
+   "homepage": "https://news.err.ee",
+   "reliability_score": 75,
+   "language": "en",
+   "enabled": true,
+   "_country": "est",
+   "_function": "control",
+   "_kind": "news",
+   "_wave": 1,
+   "_policy": "use_only",
+   "_store_only_air": true,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 50,
+    "span_hours": 53,
+    "newest_age_days": 0.1,
+    "air_share": 0.08,
+    "per_day": 22.6,
+    "air_per_day": 1.8,
+    "sample": [
+     "Management, Livonia Partners to buy back Magnetic MRO for €66M from China",
+     "Chimney sweep: No shortage of work for a good sweep"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0051",
+   "source_name": "Ministry of Defence of Latvia",
+   "rss_url": "https://www.mod.gov.lv/rss.xml",
+   "homepage": "https://www.mod.gov.lv",
+   "reliability_score": 80,
+   "language": "lv",
+   "enabled": true,
+   "_country": "lva",
+   "_function": "primary",
+   "_kind": "mod",
+   "_wave": 1,
+   "_policy": "haiku_gate",
+   "_store_only_air": false,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 10,
+    "span_hours": 436,
+    "newest_age_days": 1.1,
+    "air_share": 0.0,
+    "per_day": 0.6,
+    "air_per_day": 0.0,
+    "sample": [
+     "Mākslīgā intelekta un tehnoloģiju pratības apmācību programma vadītājiem",
+     "“Par transportlīdzekļu marķēšanu”"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0052",
+   "source_name": "LSM",
+   "rss_url": "https://eng.lsm.lv/rss/",
+   "homepage": "https://eng.lsm.lv",
+   "reliability_score": 75,
+   "language": "en",
+   "enabled": true,
+   "_country": "lva",
+   "_function": "control",
+   "_kind": "news",
+   "_wave": 1,
+   "_policy": "use_only",
+   "_store_only_air": true,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 50,
+    "span_hours": 106,
+    "newest_age_days": 0.1,
+    "air_share": 0.02,
+    "per_day": 11.3,
+    "air_per_day": 0.2,
+    "sample": [
+     "Build a Latvian homestead in new online game",
+     "Russian POW wants to be sent to Latvian prison. Latvia doesn't want him."
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0053",
+   "source_name": "LRT English",
+   "rss_url": "https://www.lrt.lt/en/news-in-english?rss",
+   "homepage": "https://www.lrt.lt",
+   "reliability_score": 75,
+   "language": "en",
+   "enabled": true,
+   "_country": "ltu",
+   "_function": "control",
+   "_kind": "news",
+   "_wave": 1,
+   "_policy": "use_only",
+   "_store_only_air": true,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 100,
+    "span_hours": 366,
+    "newest_age_days": 0.1,
+    "air_share": 0.04,
+    "per_day": 6.6,
+    "air_per_day": 0.3,
+    "sample": [
+     "Lithuania bans Russian, Belarusian citizens from buying property near strategic sites",
+     "Lithuania’s top court finds MEP Gražulis guilty of hate speech against LGBTQ people"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0054",
+   "source_name": "Hellenic Ministry of Defence",
+   "rss_url": "https://www.mod.mil.gr/en/feed/",
+   "homepage": "https://www.mod.mil.gr",
+   "reliability_score": 80,
+   "language": "en",
+   "enabled": true,
+   "_country": "grc",
+   "_function": "primary",
+   "_kind": "mod",
+   "_wave": 2,
+   "_policy": "haiku_gate",
+   "_store_only_air": true,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 10,
+    "span_hours": 286,
+    "newest_age_days": 1.3,
+    "air_share": 0.0,
+    "per_day": 0.8,
+    "air_per_day": 0.0,
+    "sample": [
+     "Minister of National Defence N. Dendias Visits Supreme Military Command of Thrace Area of Responsibility and Inaugurates Military Housing Co",
+     "Deputy Minister of National Defence Thanasis Davakis Opens “HEART TEAM 2026” Conference at 401st Army General Hospital of Athens"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0055",
+   "source_name": "Defence Review Greece",
+   "rss_url": "https://defencereview.gr/feed/",
+   "homepage": "https://defencereview.gr",
+   "reliability_score": 65,
+   "language": "el",
+   "enabled": true,
+   "_country": "grc",
+   "_function": "control",
+   "_kind": "trade",
+   "_wave": 1,
+   "_policy": "haiku_gate",
+   "_store_only_air": false,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 10,
+    "span_hours": 10,
+    "newest_age_days": 0.1,
+    "air_share": 0.4,
+    "per_day": 24.0,
+    "air_per_day": 9.6,
+    "sample": [
+     "Τουρκία: Άρχισαν οι παραδόσεις της έκδοσης Block.3 του βαλλιστικού πυραύλου Tayfun",
+     "Το Αμερικανικό Ναυτικό ολοκλήρωσε με επιτυχία τις δοκιμές αποδοχής του πρώτου πλοίου αμφίβιων επιχειρήσεων κλάσης «San Antonio» διαμόρφωσης "
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0056",
+   "source_name": "Savunma Sanayi ST",
+   "rss_url": "https://www.savunmasanayist.com/feed/",
+   "homepage": "https://www.savunmasanayist.com",
+   "reliability_score": 60,
+   "language": "tr",
+   "enabled": true,
+   "_country": "tur",
+   "_function": "control",
+   "_kind": "trade",
+   "_wave": 1,
+   "_policy": "haiku_gate",
+   "_store_only_air": false,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 10,
+    "span_hours": 30,
+    "newest_age_days": 0.2,
+    "air_share": 0.4,
+    "per_day": 8.0,
+    "air_per_day": 3.2,
+    "sample": [
+     "TUSAŞ Vites Yükseltiyor: 2027 Hedefleri",
+     "ROKETSAN’dan Kritik Teslimat: TAYFUN BLOK-3 Envanterde"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0057",
+   "source_name": "Ministry of Defence of Azerbaijan",
+   "rss_url": "https://mod.gov.az//en/rss/",
+   "homepage": "https://mod.gov.az",
+   "reliability_score": 60,
+   "language": "en",
+   "enabled": true,
+   "_country": "aze",
+   "_function": "primary",
+   "_kind": "mod",
+   "_wave": 2,
+   "_policy": "haiku_gate",
+   "_store_only_air": true,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 240,
+    "span_hours": 1231,
+    "newest_age_days": 1.1,
+    "air_share": 0.16,
+    "per_day": 4.7,
+    "air_per_day": 0.8,
+    "sample": [
+     "Azərbaycan və Birləşmiş Krallığın Müdafiə nazirlikləri arasında qərargah danışıqları keçirilib",
+     "Həftəlik icmal - (14.12.2026 - 20.12.2026) - VİDEO"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0058",
+   "source_name": "Ministry of Defence of Kazakhstan",
+   "rss_url": "https://www.gov.kz/api/v1/public/rss/mod/news/en",
+   "homepage": "https://www.gov.kz",
+   "reliability_score": 65,
+   "language": "en",
+   "enabled": true,
+   "_country": "kaz",
+   "_function": "primary",
+   "_kind": "mod",
+   "_wave": 2,
+   "_policy": "haiku_gate",
+   "_store_only_air": true,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 50,
+    "span_hours": 1296,
+    "newest_age_days": 0.0,
+    "air_share": 0.18,
+    "per_day": 0.9,
+    "air_per_day": 0.2,
+    "sample": [
+     "New vascular surgery techniques are being adopted at the military hospital",
+     "Kazakh music in Qatar: China’s military band and Kazakhstan at the competition"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0059",
+   "source_name": "Civil Georgia",
+   "rss_url": "https://civil.ge/feed",
+   "homepage": "https://civil.ge",
+   "reliability_score": 65,
+   "language": "en",
+   "enabled": true,
+   "_country": "geo",
+   "_function": "control",
+   "_kind": "news",
+   "_wave": 2,
+   "_policy": "use_only",
+   "_store_only_air": true,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 10,
+    "span_hours": 76,
+    "newest_age_days": 0.1,
+    "air_share": 0.0,
+    "per_day": 3.2,
+    "air_per_day": 0.0,
+    "sample": [
+     "Man Jailed For Month Over ‘Courtois Stole Your Wife’ Facebook Comment at Ivanishvili’s Son",
+     "Georgia’s Public Registry Extends Movement for Social Democracy’s Party Registration Review"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0060",
+   "source_name": "Luxembourg Directorate of Defence",
+   "rss_url": "https://defense.gouvernement.lu/en/actualites.rss",
+   "homepage": "https://defense.gouvernement.lu",
+   "reliability_score": 80,
+   "language": "en",
+   "enabled": true,
+   "_country": "lux",
+   "_function": "primary",
+   "_kind": "mod",
+   "_wave": 2,
+   "_policy": "haiku_gate",
+   "_store_only_air": false,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 50,
+    "span_hours": 8709,
+    "newest_age_days": 7.1,
+    "air_share": 0.02,
+    "per_day": 0.1,
+    "air_per_day": 0.0,
+    "sample": [
+     "Luxembourg and Estonia-led IT Coalition mobilises over €1.87 billion in support of Ukraine",
+     "Construire aujourd'hui l'Armée de demain - Le Herrenberg se modernise au service de celles et ceux qui servent le Luxembourg"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0061",
+   "source_name": "Hangar Flying",
+   "rss_url": "https://www.hangarflying.eu/feed/",
+   "homepage": "https://www.hangarflying.eu",
+   "reliability_score": 65,
+   "language": "nl",
+   "enabled": true,
+   "_country": "bel",
+   "_function": "control",
+   "_kind": "trade",
+   "_wave": 2,
+   "_policy": "haiku_gate",
+   "_store_only_air": false,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 10,
+    "span_hours": 720,
+    "newest_age_days": 8.5,
+    "air_share": 0.2,
+    "per_day": 0.3,
+    "air_per_day": 0.1,
+    "sample": [
+     "Gedenkteken voor de bemanning van B-17G 44-6512 384 BG",
+     "Monument voor de bemanning van Halifax Mk.III MZ565 MH-O, 51 Sqn RAF"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0062",
+   "source_name": "Government of Belgium news",
+   "rss_url": "https://news.belgium.be/en/feeds/all",
+   "homepage": "https://news.belgium.be",
+   "reliability_score": 80,
+   "language": "en",
+   "enabled": true,
+   "_country": "bel",
+   "_function": "primary",
+   "_kind": "mod",
+   "_wave": 2,
+   "_policy": "haiku_gate",
+   "_store_only_air": true,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 10,
+    "span_hours": 500,
+    "newest_age_days": 1.3,
+    "air_share": 0.0,
+    "per_day": 0.5,
+    "air_per_day": 0.0,
+    "sample": [
+     "Human body material donation in Belgium: declarations of explicit consent continue to decline in 2025",
+     "Official Visit of Indian Prime Minister Modi to Belgium: A New Milestone in Belgian-Indian Relations"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0063",
+   "source_name": "Skynews.ch",
+   "rss_url": "https://skynews.ch/feed/",
+   "homepage": "https://skynews.ch",
+   "reliability_score": 65,
+   "language": "de",
+   "enabled": true,
+   "_country": "che",
+   "_function": "control",
+   "_kind": "trade",
+   "_wave": 2,
+   "_policy": "haiku_gate",
+   "_store_only_air": false,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 30,
+    "span_hours": 790,
+    "newest_age_days": 0.4,
+    "air_share": 0.5,
+    "per_day": 0.9,
+    "air_per_day": 0.5,
+    "sample": [
+     "Wichtiger Schritt zur Drohnenabwehr – Schweiz bestellt Skyranger",
+     "Swissport-Personal in Zürich lehnt neuen GAV ab"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0064",
+   "source_name": "OLFI",
+   "rss_url": "https://olfi.dk/feed/",
+   "homepage": "https://olfi.dk",
+   "reliability_score": 70,
+   "language": "da",
+   "enabled": true,
+   "_country": "dnk",
+   "_function": "control",
+   "_kind": "trade",
+   "_wave": 2,
+   "_policy": "haiku_gate",
+   "_store_only_air": true,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 10,
+    "span_hours": 115,
+    "newest_age_days": 0.3,
+    "air_share": 0.0,
+    "per_day": 2.1,
+    "air_per_day": 0.0,
+    "sample": [
+     "Mange gode grunde til at udskyde købet af nye kampvogne",
+     "Danmark skal tage ansvar for egen sikkerhed i rummet"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0065",
+   "source_name": "Lentoposti",
+   "rss_url": "https://www.lentoposti.fi/lentoposti_rss.xml",
+   "homepage": "https://www.lentoposti.fi",
+   "reliability_score": 65,
+   "language": "fi",
+   "enabled": true,
+   "_country": "fin",
+   "_function": "control",
+   "_kind": "trade",
+   "_wave": 2,
+   "_policy": "haiku_gate",
+   "_store_only_air": true,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 10,
+    "span_hours": 117,
+    "newest_age_days": 0.5,
+    "air_share": 0.2,
+    "per_day": 2.1,
+    "air_per_day": 0.4,
+    "sample": [
+     "Suomi liittyy Naton integroituun ilma- ja ohjuspuolustukseen",
+     "HUS:n Kolmiosairaalan katon helikopterikenttä uudistetaan - kustannukset 11 miljoonaa euroa"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0066",
+   "source_name": "The Local Sweden",
+   "rss_url": "https://feeds.thelocal.com/rss/builder/se",
+   "homepage": "https://feeds.thelocal.com",
+   "reliability_score": 60,
+   "language": "en",
+   "enabled": true,
+   "_country": "swe",
+   "_function": "control",
+   "_kind": "news",
+   "_wave": 2,
+   "_policy": "use_only",
+   "_store_only_air": true,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 20,
+    "span_hours": 70418,
+    "newest_age_days": 0.2,
+    "air_share": 0.0,
+    "per_day": null,
+    "air_per_day": null,
+    "sample": [
+     "Swedish word of the day: jul",
+     "Sweden has EU’s highest rejection rate for post-Brexit residency"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0067",
+   "source_name": "Up in the Sky",
+   "rss_url": "https://www.upinthesky.nl/feed/",
+   "homepage": "https://www.upinthesky.nl",
+   "reliability_score": 60,
+   "language": "nl",
+   "enabled": true,
+   "_country": "nld",
+   "_function": "control",
+   "_kind": "trade",
+   "_wave": 2,
+   "_policy": "haiku_gate",
+   "_store_only_air": true,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 10,
+    "span_hours": 30,
+    "newest_age_days": 0.2,
+    "air_share": 0.0,
+    "per_day": 8.0,
+    "air_per_day": 0.0,
+    "sample": [
+     "Transavia-passagier veroorzaakt chaos aan boord: €4229,95 boete",
+     "Storing legt ‘Nederlandse’ luchthaven over de grens tijdelijk plat"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0068",
+   "source_name": "Iceland Review",
+   "rss_url": "https://www.icelandreview.com/feed/",
+   "homepage": "https://www.icelandreview.com",
+   "reliability_score": 60,
+   "language": "en",
+   "enabled": true,
+   "_country": "isl",
+   "_function": "control",
+   "_kind": "news",
+   "_wave": 2,
+   "_policy": "use_only",
+   "_store_only_air": true,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 9,
+    "span_hours": 30,
+    "newest_age_days": 0.1,
+    "air_share": 0.0,
+    "per_day": 7.2,
+    "air_per_day": 0.0,
+    "sample": [
+     "A Changeable Weather Outlook for Christmas in Iceland",
+     "Icelandic Wages Rose 5.6% Over the Past Year"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0069",
+   "source_name": "Irish Examiner",
+   "rss_url": "https://www.irishexaminer.com/feed/35-top_news.xml",
+   "homepage": "https://www.irishexaminer.com",
+   "reliability_score": 65,
+   "language": "en",
+   "enabled": true,
+   "_country": "irl",
+   "_function": "control",
+   "_kind": "news",
+   "_wave": 2,
+   "_policy": "use_only",
+   "_store_only_air": true,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 9,
+    "span_hours": 5,
+    "newest_age_days": 0.1,
+    "air_share": 0.0,
+    "per_day": 43.2,
+    "air_per_day": 0.0,
+    "sample": [
+     "Ironman Youghal deaths: Investigation remains unfinished more than three years later",
+     "Mayo great Aidan O'Shea calls time on intercounty career"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0070",
+   "source_name": "Times of Malta",
+   "rss_url": "https://timesofmalta.com/rss",
+   "homepage": "https://timesofmalta.com",
+   "reliability_score": 65,
+   "language": "en",
+   "enabled": true,
+   "_country": "mlt",
+   "_function": "control",
+   "_kind": "news",
+   "_wave": 2,
+   "_policy": "use_only",
+   "_store_only_air": true,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 20,
+    "span_hours": 5,
+    "newest_age_days": 0.1,
+    "air_share": 0.0,
+    "per_day": 96.0,
+    "air_per_day": 0.0,
+    "sample": [
+     "People urged to take precautions as Met Office issues Orange warning",
+     "The eye surgeon who got burned by politics is back in cabinet"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0071",
+   "source_name": "Cyprus Mail",
+   "rss_url": "https://cyprus-mail.com/feed/",
+   "homepage": "https://cyprus-mail.com",
+   "reliability_score": 65,
+   "language": "en",
+   "enabled": true,
+   "_country": "cyp",
+   "_function": "control",
+   "_kind": "news",
+   "_wave": 2,
+   "_policy": "use_only",
+   "_store_only_air": true,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 20,
+    "span_hours": 4,
+    "newest_age_days": 0.0,
+    "air_share": 0.0,
+    "per_day": 120.0,
+    "air_per_day": 0.0,
+    "sample": [
+     "Jazz, rock, blues and pop performances to enjoy in Cyprus in coming days",
+     "Paddington brings Christmas magic to Limassol"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0072",
+   "source_name": "MIA",
+   "rss_url": "https://mia.mk/feed",
+   "homepage": "https://mia.mk",
+   "reliability_score": 65,
+   "language": "en",
+   "enabled": true,
+   "_country": "mkd",
+   "_function": "control",
+   "_kind": "news",
+   "_wave": 2,
+   "_policy": "use_only",
+   "_store_only_air": true,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 50,
+    "span_hours": 5,
+    "newest_age_days": 0.1,
+    "air_share": 0.04,
+    "per_day": 240.0,
+    "air_per_day": 9.6,
+    "sample": [
+     "УЕФА планира ново клупско натпреварување",
+     "37 години затвор за лекарскиот тим - за смртта на Марадона"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0073",
+   "source_name": "Tirana Times",
+   "rss_url": "https://www.tiranatimes.com/feed/",
+   "homepage": "https://www.tiranatimes.com",
+   "reliability_score": 60,
+   "language": "en",
+   "enabled": true,
+   "_country": "alb",
+   "_function": "control",
+   "_kind": "news",
+   "_wave": 2,
+   "_policy": "use_only",
+   "_store_only_air": true,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 11,
+    "span_hours": 217,
+    "newest_age_days": 1.2,
+    "air_share": 0.0,
+    "per_day": 1.2,
+    "air_per_day": 0.0,
+    "sample": [
+     "Kosovo Favors Closer Ties with Albania Over National Unification",
+     "Franz Josef Strauss, Albania’s Friend in a Time of Isolation"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0074",
+   "source_name": "Balkan Insight",
+   "rss_url": "https://balkaninsight.com/feed/",
+   "homepage": "https://balkaninsight.com",
+   "reliability_score": 70,
+   "language": "en",
+   "enabled": true,
+   "_country": "xkx",
+   "_function": "control",
+   "_kind": "news",
+   "_wave": 2,
+   "_policy": "use_only",
+   "_store_only_air": true,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 90,
+    "span_hours": 437,
+    "newest_age_days": 0.1,
+    "air_share": 0.0,
+    "per_day": 4.9,
+    "air_per_day": 0.0,
+    "sample": [
+     "Albanian PM Accuses UK Nationalist Farage of ‘Badmouthing’ His Country",
+     "Political Crises and Austerity Fuel Discontent in Romania in 2026"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0075",
+   "source_name": "Government of Monaco",
+   "rss_url": "https://www.gouv.mc/rss/feed/portail-gouv-actualites-fr",
+   "homepage": "https://www.gouv.mc",
+   "reliability_score": 75,
+   "language": "fr",
+   "enabled": true,
+   "_country": "mco",
+   "_function": "primary",
+   "_kind": "gov",
+   "_wave": 2,
+   "_policy": "use_only",
+   "_store_only_air": true,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 10,
+    "span_hours": 171,
+    "newest_age_days": 1.0,
+    "air_share": 0.1,
+    "per_day": 1.4,
+    "air_per_day": 0.1,
+    "sample": [
+     "Le Gouvernement engage une nouvelle étape pour la protection de l’enfance en Principauté avec le dépôt d’un projet de loi dédié",
+     "Visit Monaco rejoint le World Travel & Tourism Council (WTTC)"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0076",
+   "source_name": "Unmanned Airspace",
+   "rss_url": "https://www.unmannedairspace.info/feed/",
+   "homepage": "https://www.unmannedairspace.info",
+   "reliability_score": 70,
+   "language": "en",
+   "enabled": true,
+   "_country": "*",
+   "_function": "control",
+   "_kind": "uas",
+   "_wave": 1,
+   "_policy": "haiku_gate",
+   "_store_only_air": false,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 10,
+    "span_hours": 29,
+    "newest_age_days": 0.1,
+    "air_share": 0.8,
+    "per_day": 8.3,
+    "air_per_day": 6.6,
+    "sample": [
+     "L3Harris wins USD 25 million contract to sustain US Army Avenger air defence system",
+     "ZeroEyes to market Vizgard C-UAS technology in the US"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0077",
+   "source_name": "DroneXL",
+   "rss_url": "https://dronexl.co/feed/",
+   "homepage": "https://dronexl.co",
+   "reliability_score": 55,
+   "language": "en",
+   "enabled": true,
+   "_country": "*",
+   "_function": "control",
+   "_kind": "uas",
+   "_wave": 2,
+   "_policy": "haiku_gate",
+   "_store_only_air": true,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 30,
+    "span_hours": 26,
+    "newest_age_days": 0.1,
+    "air_share": 0.87,
+    "per_day": 27.7,
+    "air_per_day": 24.0,
+    "sample": [
+     "Gather AI Is Hiring a Contract Deployment Technician",
+     "Chainsmokers' Drew Taggart Hit by Drone; Festival Says Not Its Crew"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0078",
+   "source_name": "MILMAG",
+   "rss_url": "https://milmag.pl/rss",
+   "homepage": "https://milmag.pl",
+   "reliability_score": 70,
+   "language": "en",
+   "enabled": true,
+   "_country": "*",
+   "_function": "fallback",
+   "_kind": "trade",
+   "_wave": 1,
+   "_policy": "haiku_gate",
+   "_store_only_air": false,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 10,
+    "span_hours": 42,
+    "newest_age_days": 0.2,
+    "air_share": 0.3,
+    "per_day": 5.7,
+    "air_per_day": 1.7,
+    "sample": [
+     "Cztery lata na nogach i nowości – ekonomiczna teoria butów kapitana Vimesa w praktyce, czyli HAIX Black Eagle Athletic 2.0 kontra Shadow Fal",
+     "Bezpieczna Szkoła – Bezpieczny Pracownik: Fundacja Defendo szkoli pracowników krakowskich szkół"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0079",
+   "source_name": "EDR Magazine",
+   "rss_url": "https://www.edrmagazine.eu/feed",
+   "homepage": "https://www.edrmagazine.eu",
+   "reliability_score": 70,
+   "language": "en",
+   "enabled": true,
+   "_country": "*",
+   "_function": "fallback",
+   "_kind": "trade",
+   "_wave": 1,
+   "_policy": "haiku_gate",
+   "_store_only_air": false,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 10,
+    "span_hours": 26,
+    "newest_age_days": 0.3,
+    "air_share": 0.4,
+    "per_day": 9.2,
+    "air_per_day": 3.7,
+    "sample": [
+     "Bundeswehr orders additional LEOPARD 2 A8 main battle tanks",
+     "Aimpoint launches new generation of magnifiers"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0080",
+   "source_name": "The War Zone",
+   "rss_url": "https://www.twz.com/feed",
+   "homepage": "https://www.twz.com",
+   "reliability_score": 75,
+   "language": "en",
+   "enabled": true,
+   "_country": "*",
+   "_function": "fallback",
+   "_kind": "trade",
+   "_wave": 1,
+   "_policy": "haiku_gate",
+   "_store_only_air": false,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 29,
+    "span_hours": 177,
+    "newest_age_days": 0.7,
+    "air_share": 0.52,
+    "per_day": 3.9,
+    "air_per_day": 2.0,
+    "sample": [
+     "MQ-25 Stingray’s 875 Mile Non-Stop Ferry Flight Is Just A Peek At What’s To Come",
+     "Carrier Tracker December 21, 2026: USS George H.W. Bush’s Middle East Combat Deployment Extended"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0081",
+   "source_name": "Ministry of National Defence of Poland",
+   "rss_url": "page:https://www.gov.pl/web/national-defence/news",
+   "homepage": "https://www.gov.pl",
+   "reliability_score": 80,
+   "language": "en",
+   "enabled": true,
+   "_country": "pol",
+   "_function": "primary",
+   "_kind": "mod",
+   "_wave": 1,
+   "_policy": "haiku_gate",
+   "_store_only_air": false,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 10,
+    "span_hours": null,
+    "newest_age_days": 32.9,
+    "air_share": 0.0,
+    "per_day": null,
+    "air_per_day": null,
+    "sample": [
+     "The first exercise of the Coalition of the Willing forces",
+     "Talks on European security and cooperation with the US in Brussels"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0082",
+   "source_name": "Polish Armed Forces Operational Command",
+   "rss_url": "page:https://www.wojsko-polskie.pl/dorsz/",
+   "homepage": "https://www.wojsko-polskie.pl",
+   "reliability_score": 85,
+   "language": "pl",
+   "enabled": true,
+   "_country": "pol",
+   "_function": "primary",
+   "_kind": "mod",
+   "_wave": 1,
+   "_policy": "haiku_gate",
+   "_store_only_air": false,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 5,
+    "span_hours": null,
+    "newest_age_days": null,
+    "air_share": 0.0,
+    "per_day": null,
+    "air_per_day": null,
+    "sample": [
+     "Świąteczne spotkanie w Dowództwie Operacyjnym RSZ 18 grudnia 2026 roku kadra i pracownicy Dowództwa Operacyjnego Rodzajów Sił Zbrojnych im. ",
+     "Posiedzenie Rady SAR W czwartek, 17 grudnia br. w Dowództwie Operacyjnym RSZ odbyło się posiedzenie Rady Morskiej Służby Poszukiwania i Rato"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0083",
+   "source_name": "Ministry of National Defence of Romania",
+   "rss_url": "page:https://www.mapn.ro/cpresa/",
+   "homepage": "https://www.mapn.ro",
+   "reliability_score": 80,
+   "language": "ro",
+   "enabled": true,
+   "_country": "rou",
+   "_function": "primary",
+   "_kind": "mod",
+   "_wave": 1,
+   "_policy": "haiku_gate",
+   "_store_only_air": false,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 30,
+    "span_hours": null,
+    "newest_age_days": 0.9,
+    "air_share": 0.0,
+    "per_day": null,
+    "air_per_day": null,
+    "sample": [
+     "Vizita conducerii Ministerului Apărării Naționale la contingentul românesc din Bosnia și Herțegovina",
+     "Ceremonii în memoria eroilor căzuți pentru victoria Revoluției Române din 1989"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0084",
+   "source_name": "Finnish Air Force",
+   "rss_url": "page:https://ilmavoimat.fi/en/news",
+   "homepage": "https://ilmavoimat.fi",
+   "reliability_score": 85,
+   "language": "en",
+   "enabled": true,
+   "_country": "fin",
+   "_function": "primary",
+   "_kind": "mod",
+   "_wave": 1,
+   "_policy": "haiku_gate",
+   "_store_only_air": false,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 10,
+    "span_hours": null,
+    "newest_age_days": 0.9,
+    "air_share": 0.8,
+    "per_day": null,
+    "air_per_day": null,
+    "sample": [
+     "New Finnish Air Force Commander to commence duties early in 2027",
+     "Aircraft replacing Learjets to be procured"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0085",
+   "source_name": "Portuguese Air Force",
+   "rss_url": "page:https://www.emfa.pt/noticias",
+   "homepage": "https://www.emfa.pt",
+   "reliability_score": 80,
+   "language": "pt",
+   "enabled": true,
+   "_country": "prt",
+   "_function": "primary",
+   "_kind": "mod",
+   "_wave": 1,
+   "_policy": "haiku_gate",
+   "_store_only_air": false,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 8,
+    "span_hours": null,
+    "newest_age_days": null,
+    "air_share": 0.75,
+    "per_day": null,
+    "air_per_day": null,
+    "sample": [
+     "Missa de Natal na Academia da Força Aérea",
+     "Primeiro-Ministro acompanha missão de patrulhamento marítimo da Força Aérea"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0086",
+   "source_name": "Ministry of Defence of Spain",
+   "rss_url": "page:https://www.defensa.gob.es/gabinete/notasPrensa/",
+   "homepage": "https://www.defensa.gob.es",
+   "reliability_score": 80,
+   "language": "es",
+   "enabled": true,
+   "_country": "esp",
+   "_function": "primary",
+   "_kind": "mod",
+   "_wave": 2,
+   "_policy": "haiku_gate",
+   "_store_only_air": false,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 30,
+    "span_hours": null,
+    "newest_age_days": 0.9,
+    "air_share": 0.03,
+    "per_day": null,
+    "air_per_day": null,
+    "sample": [
+     "La ministra de Defensa ensalza la extraordinaria labor del Centro Nacional de Inteligencia al servicio de España y de sus ciudadanos",
+     "Margarita Robles a los integrantes de la BRILIB XLV condecorados hoy: “Habéis escrito una página muy importante para la paz en Oriente Medio"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0087",
+   "source_name": "Ministry of Defence of Albania",
+   "rss_url": "page:https://www.mod.gov.al/newsroom",
+   "homepage": "https://www.mod.gov.al",
+   "reliability_score": 75,
+   "language": "sq",
+   "enabled": true,
+   "_country": "alb",
+   "_function": "primary",
+   "_kind": "mod",
+   "_wave": 2,
+   "_policy": "haiku_gate",
+   "_store_only_air": false,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 6,
+    "span_hours": null,
+    "newest_age_days": null,
+    "air_share": 0.0,
+    "per_day": null,
+    "air_per_day": null,
+    "sample": [
+     "Ministri i Mbrojtjes Nufi viziton ushtarakët shqiptarë në Bazën Ushtarake “Ādaži”, në Letoni: “Mirënjohje për kontributin dhe përkushtimin n",
+     "Letoni, Ministri Nufi vizitë në Qendrën e Ekselencës së NATO-s për Komunikimin Strategjik: \"Forcim i bashkëpunimit kundër kërcënimeve hibrid"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0088",
+   "source_name": "Ministry of Defence of Belarus",
+   "rss_url": "page:https://www.mil.by/en/news/",
+   "homepage": "https://www.mil.by",
+   "reliability_score": 40,
+   "language": "en",
+   "enabled": true,
+   "_country": "blr",
+   "_function": "primary",
+   "_kind": "state",
+   "_wave": 1,
+   "_policy": "haiku_gate",
+   "_store_only_air": false,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 18,
+    "span_hours": null,
+    "newest_age_days": null,
+    "air_share": 0.0,
+    "per_day": null,
+    "air_per_day": null,
+    "sample": [
+     "New Austrian Military Diplomat Accredited in Belarus",
+     "Meeting with the Chargé d'Affaires of the United Kingdom of Great Britain and Northern Ireland to the Republic of Belarus"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0089",
+   "source_name": "Ministry of Defence of Armenia",
+   "rss_url": "page:https://www.mil.am/en/news",
+   "homepage": "https://www.mil.am",
+   "reliability_score": 65,
+   "language": "en",
+   "enabled": true,
+   "_country": "arm",
+   "_function": "primary",
+   "_kind": "mod",
+   "_wave": 2,
+   "_policy": "haiku_gate",
+   "_store_only_air": false,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 13,
+    "span_hours": null,
+    "newest_age_days": 6.9,
+    "air_share": 0.0,
+    "per_day": null,
+    "air_per_day": null,
+    "sample": [
+     "Another brilliant performance by the Military Orchestra of the Armed Forces and the Guard of Honour",
+     "A brilliant performance by the Military Orchestra of the Armed Forces and the Guard of Honour"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0090",
+   "source_name": "NATO Allied Air Command",
+   "rss_url": "page:https://ac.nato.int/archive",
+   "homepage": "https://ac.nato.int",
+   "reliability_score": 90,
+   "language": "en",
+   "enabled": true,
+   "_country": "*",
+   "_function": "primary",
+   "_kind": "org",
+   "_wave": 1,
+   "_policy": "haiku_gate",
+   "_store_only_air": false,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 3,
+    "span_hours": null,
+    "newest_age_days": null,
+    "air_share": 0.0,
+    "per_day": null,
+    "air_per_day": null,
+    "sample": [
+     "Allies strengthen operational integration during exercise Steadfast Deterrence 2025",
+     "NATO Allies refine Agile Combat Employment on Finnish highways"
+    ]
+   }
+  },
+  {
+   "source_id": "ACS-0091",
+   "source_name": "Ostanni Podii (daily Air Force statement)",
+   "rss_url": "page:https://ostannipodii.com/allnews/",
+   "homepage": "https://ostannipodii.com",
+   "reliability_score": 55,
+   "language": "uk",
+   "enabled": true,
+   "_country": "ukr",
+   "_function": "control",
+   "_kind": "news",
+   "_wave": 1,
+   "_policy": "use_only",
+   "_store_only_air": true,
+   "_measured": {
+    "probed": "20261222",
+    "entries": 15,
+    "span_hours": null,
+    "newest_age_days": null,
+    "air_share": 0.07,
+    "per_day": null,
+    "air_per_day": null,
+    "sample": [
+     "Вперше успішно застосовано балістичну ракету FP-7, - Зеленський",
+     "Триває 1763-тя доба повномасштабного російського вторгнення"
+    ]
+   }
+  }
+ ]
+}

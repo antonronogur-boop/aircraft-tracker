@@ -1,4 +1,6 @@
-import { loadReport } from "@/lib/reports";
+import { loadReportWithState } from "@/lib/reports";
+import { EditionGate } from "@/components/EditionGate";
+import { EditionStamp } from "@/components/EditionStamp";
 import { PageHeader } from "@/components/ui";
 import { BriefingView } from "@/components/BriefingView";
 import { PrintButton } from "@/components/PrintButton";
@@ -14,11 +16,13 @@ export const dynamic = "force-dynamic";
  * legyen anelkul, hogy a hetcimket tudni kellene:  /weekly/latest/brief
  */
 export default async function BriefingPage({
-  params,
+  params, searchParams,
 }: {
-  params: { week: string };
+  params: { week: string }; searchParams: { edition?: string };
 }) {
-  const report: ReportRow | undefined = await loadReport(params.week);
+  const loaded = await loadReportWithState(params.week, searchParams?.edition);
+  const { state, edition } = loaded;
+  const report = loaded.row as ReportRow | undefined;
 
   if (!report) {
     return (
@@ -34,8 +38,9 @@ export default async function BriefingPage({
   const briefing = report.payload?.briefing;
 
   return (
+    <EditionGate week={report.week_label} state={state}>
     <div>
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="deck-screen flex flex-wrap items-start justify-between gap-3">
         <PageHeader
           title={`Briefing — ${report.week_label}`}
           description="Four slides for a 5–8 minute spoken brief. The full weekly report remains the reference product."
@@ -49,6 +54,7 @@ export default async function BriefingPage({
         </div>
       </div>
 
+      <EditionStamp week={report.week_label} edition={edition} path="/brief" />
       {!briefing ? (
         <p className="text-sm text-slate-500">
           This report predates the briefing view (added in v3.0). The next generated report will
@@ -67,5 +73,6 @@ export default async function BriefingPage({
         />
       )}
     </div>
+    </EditionGate>
   );
 }

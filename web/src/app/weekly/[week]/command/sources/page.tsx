@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { loadDraftRow } from "@/lib/draftStore";
+import { loadBriefWithState } from "@/lib/reports";
 import { PageHeader } from "@/components/ui";
 import { SourceRegisterTable } from "@/components/CommandBrief";
 import { publishedView } from "@/lib/briefDraft";
 import type { CommandBriefV2 } from "@/lib/briefTypes";
+import { briefAccess, reviewerFromCookies } from "@/lib/publication";
 
 export const dynamic = "force-dynamic";
 
@@ -12,13 +13,17 @@ export const dynamic = "force-dynamic";
  * bizonyitek-lanc); itt minden egyes publikacio lathato: eredeti nyelvu cim,
  * publikacios datum, szerep, lineage, mire bizonyitek / mire kontextus. */
 export default async function SourceDetail({ params, searchParams }: {
-  params: { week: string }; searchParams: { view?: string; release?: string };
+  params: { week: string }; searchParams: { view?: string; release?: string; edition?: string };
 }) {
-  const s = await loadDraftRow(params.week);
+  const reviewer = !!(await reviewerFromCookies());
+  const s = await loadBriefWithState(params.week, reviewer, searchParams.edition);
   const base = s?.row.payload?.command_brief as unknown as CommandBriefV2 | undefined;
   if (!s || !base || base.schema !== "command_brief_v2") {
     return <PageHeader title="Command brief not found" />;
   }
+  const access = briefAccess(s.state, !!s.draft?.releases?.length, reviewer);
+  if (access === "deny") return <PageHeader title={`${s.row.week_label} — awaiting release`} />;
+  if (access === "release_only") searchParams = { release: searchParams.release ?? String(s.draft!.releases!.at(-1)!.release_no) };
   const relNo = Number(searchParams.release ?? "") || null;
   const rel = relNo ? s.draft?.releases?.find((r) => r.release_no === relNo) : undefined;
   const b = rel ? publishedView(base, { ...s.draft!, releases: [rel] }, "release").brief

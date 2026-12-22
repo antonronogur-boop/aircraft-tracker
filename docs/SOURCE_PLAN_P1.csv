@@ -1,0 +1,52 @@
+﻿country,status,primary,primary_active,control,control_active,fallback,partner,official_without_feed,refused,gap
+Andorra,open,,False,,False,"MILMAG, EDR Magazine, The War Zone","Spain, France",https://www.govern.ad/,,official site has no feed; needs a page reader; no separate national source with a working feed
+Bosnia and Herzegovina,open,,False,,False,"MILMAG, EDR Magazine, The War Zone",,,https://sarajevotimes.com/,official site refuses automated reading; no separate national source with a working feed
+Bulgaria,open,,False,,False,"MILMAG, EDR Magazine, The War Zone",,https://www.mod.bg/en/,https://www.mod.bg/en/news.html,official site has no feed; needs a page reader; no separate national source with a working feed
+Holy See,open,,False,,False,"MILMAG, EDR Magazine, The War Zone",Italy,,,no official channel found; no separate national source with a working feed
+Liechtenstein,open,,False,,False,"MILMAG, EDR Magazine, The War Zone","Switzerland, Austria",https://www.regierung.li/,,official site has no feed; needs a page reader; no separate national source with a working feed
+Montenegro,open,,False,,False,"MILMAG, EDR Magazine, The War Zone",,https://www.gov.me/en/mod,https://www.cdm.me/english/,official site has no feed; needs a page reader; no separate national source with a working feed
+Norway,open,,False,,False,"MILMAG, EDR Magazine, The War Zone",,https://www.forsvaret.no/en,https://www.regjeringen.no/en/dep/fd/id380/ https://www.forsvaretsforum.no/luftforsvaret https://www.regjeringen.no/en/topics/defence/id215/,official site has no feed; needs a page reader; no separate national source with a working feed
+San Marino,open,,False,,False,"MILMAG, EDR Magazine, The War Zone",Italy,https://www.esteri.sm/,,official site has no feed; needs a page reader; no separate national source with a working feed
+Armenia,partial,Ministry of Defence of Armenia,False,,False,"MILMAG, EDR Magazine, The War Zone",,https://www.mil.am/en,https://armenpress.am/en,no separate national source with a working feed
+Austria,partial,,False,Austrian Wings,False,"MILMAG, EDR Magazine, The War Zone",,https://www.bundesheer.at/,https://www.bundesheer.at/aktuell/,official site has no feed; needs a page reader
+Azerbaijan,partial,Ministry of Defence of Azerbaijan,False,,False,"MILMAG, EDR Magazine, The War Zone",,,,no separate national source with a working feed
+Belarus,partial,Ministry of Defence of Belarus,False,,False,"MILMAG, EDR Magazine, The War Zone",,https://www.mil.by/en/,,no separate national source with a working feed
+Cyprus,partial,,False,Cyprus Mail,False,"MILMAG, EDR Magazine, The War Zone",,,https://mod.gov.cy/en/,official site refuses automated reading
+Denmark,partial,,False,OLFI,False,"MILMAG, EDR Magazine, The War Zone",,https://www.fmn.dk/en/ https://www.forsvaret.dk/en/,,official site has no feed; needs a page reader
+France,partial,,False,Zone Militaire (Opex360),False,"MILMAG, EDR Magazine, The War Zone",,https://www.defense.gouv.fr/ https://www.defense.gouv.fr/air,,official site has no feed; needs a page reader
+Georgia,partial,,False,Civil Georgia,False,"MILMAG, EDR Magazine, The War Zone",,,https://mod.gov.ge/en,official site refuses automated reading
+Germany,partial,,False,hartpunkt,False,"MILMAG, EDR Magazine, The War Zone",,https://www.bmvg.de/de https://www.bundeswehr.de/de/organisation/luftwaffe,,official site has no feed; needs a page reader
+Iceland,partial,,False,Iceland Review,False,"MILMAG, EDR Magazine, The War Zone",NATO air policing contributors,https://www.government.is/,,official site has no feed; needs a page reader
+Ireland,partial,,False,Irish Examiner,False,"MILMAG, EDR Magazine, The War Zone",,https://www.military.ie/en/,https://www.gov.ie/en/department-of-defence/,official site has no feed; needs a page reader
+Italy,partial,,False,Aviation Report,False,"MILMAG, EDR Magazine, The War Zone",,,,no official channel found
+Kazakhstan,partial,Ministry of Defence of Kazakhstan,False,,False,"MILMAG, EDR Magazine, The War Zone",,,,no separate national source with a working feed
+Kosovo,partial,,False,Balkan Insight,False,"MILMAG, EDR Magazine, The War Zone",KFOR (NATO),https://mod.rks-gov.net/,,official site has no feed; needs a page reader
+Lithuania,partial,,False,LRT English,False,"MILMAG, EDR Magazine, The War Zone",,,https://kam.lt/en/ https://kariuomene.lt/en/,official site refuses automated reading
+Luxembourg,partial,Luxembourg Directorate of Defence,False,,False,"MILMAG, EDR Magazine, The War Zone",,,,no separate national source with a working feed
+Malta,partial,,False,Times of Malta,False,"MILMAG, EDR Magazine, The War Zone",,,https://afm.gov.mt/,official site refuses automated reading
+Moldova,partial,Moldovan National Army,False,,False,"MILMAG, EDR Magazine, The War Zone",,,,no separate national source with a working feed
+Monaco,partial,Government of Monaco,False,,False,"MILMAG, EDR Magazine, The War Zone",France,,,no separate national source with a working feed
+Netherlands,partial,,False,Up in the Sky,False,"MILMAG, EDR Magazine, The War Zone",,https://www.ministryofdefence.nl/service/rss,https://www.defensie.nl/service/rss https://www.defensie.nl/actueel/nieuws,official site has no feed; needs a page reader
+North Macedonia,partial,,False,MIA,False,"MILMAG, EDR Magazine, The War Zone",,https://mod.gov.mk/,,official site has no feed; needs a page reader
+Portugal,partial,Portuguese Air Force,False,,False,"MILMAG, EDR Magazine, The War Zone",,https://www.emfa.pt/,,no separate national source with a working feed
+Slovenia,partial,Ministry of Defence of Slovenia,False,,False,"MILMAG, EDR Magazine, The War Zone",,https://www.slovenskavojska.si/en/,,no separate national source with a working feed
+Sweden,partial,,False,The Local Sweden,False,"MILMAG, EDR Magazine, The War Zone",,https://www.forsvarsmakten.se/en/ https://www.fmv.se/english/,https://www.government.se/government-of-sweden/ministry-of-defence/,official site has no feed; needs a page reader
+Switzerland,partial,,False,Skynews.ch,False,"MILMAG, EDR Magazine, The War Zone",,https://www.vbs.admin.ch/en https://www.vtg.admin.ch/en,https://www.vbs.ch/en/news,official site has no feed; needs a page reader
+Turkey,partial,,False,Savunma Sanayi ST,False,"MILMAG, EDR Magazine, The War Zone",,,,no official channel found
+Albania,ready,Ministry of Defence of Albania,False,Tirana Times,False,"MILMAG, EDR Magazine, The War Zone",,https://www.mod.gov.al/,,
+Belgium,ready,Government of Belgium news,False,Hangar Flying,False,"MILMAG, EDR Magazine, The War Zone",,https://www.mil.be/,https://www.mil.be/en/news/,
+Croatia,ready,Croatian Ministry of Defence,True,Obris,False,"MILMAG, EDR Magazine, The War Zone",,,,
+Czechia,ready,Czech Ministry of Defence,True,Armadni noviny,False,"MILMAG, EDR Magazine, The War Zone",,,,
+Estonia,ready,Ministry of Defence of Estonia,False,ERR News,False,"MILMAG, EDR Magazine, The War Zone",,,https://news.err.ee/,
+Finland,ready,Finnish Air Force,False,Lentoposti,False,"MILMAG, EDR Magazine, The War Zone",,https://www.defmin.fi/en https://ilmavoimat.fi/en/,,
+Greece,ready,Hellenic Ministry of Defence,False,Defence Review Greece,False,"MILMAG, EDR Magazine, The War Zone",,https://www.haf.gr/en/,https://defencereview.gr/,
+Hungary,ready,Hungarian Defence Forces,False,Airportal.hu,False,"MILMAG, EDR Magazine, The War Zone",,,https://htka.hu/,
+Latvia,ready,Ministry of Defence of Latvia,False,LSM,False,"MILMAG, EDR Magazine, The War Zone",,,,
+Poland,ready,Ministry of National Defence of Poland,False,Defence24 (ACS-0017),True,"MILMAG, EDR Magazine, The War Zone",,https://www.gov.pl/web/national-defence,,
+Romania,ready,Ministry of National Defence of Romania,False,Defense Romania,False,"MILMAG, EDR Magazine, The War Zone",,https://english.mapn.ro/ https://www.mapn.ro/ https://www.roaf.ro/,,
+Russia,ready,TASS,False,The Moscow Times,False,"MILMAG, EDR Magazine, The War Zone",,,,
+Serbia,ready,Serbian Ministry of Defence,True,Tango Six,False,"MILMAG, EDR Magazine, The War Zone",,,,
+Slovakia,ready,Slovak Ministry of Defence,True,Security Magazin,False,"MILMAG, EDR Magazine, The War Zone",,,,
+Spain,ready,Ministry of Defence of Spain,False,Infodefensa,False,"MILMAG, EDR Magazine, The War Zone",,https://www.defensa.gob.es/ https://ejercitodelaire.defensa.gob.es/ https://emad.defensa.gob.es/en/,https://ejercitodelaire.defensa.gob.es/EA/ejercitodelaire/es/actualidad/noticias/,
+Ukraine,ready,Ministry of Defence of Ukraine,False,Militarnyi (ACS-0009),True,"MILMAG, EDR Magazine, The War Zone",,,https://www.zsu.gov.ua/en https://armyinform.com.ua/tag/povitryani-syly/ https://www.pravda.com.ua/eng/,
+United Kingdom,ready,Royal Air Force,False,UK Defence Journal,False,"MILMAG, EDR Magazine, The War Zone",,https://des.mod.uk/,https://www.key.aero/,

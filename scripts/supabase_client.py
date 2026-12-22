@@ -102,8 +102,33 @@ def _sleep_backoff(attempt):
     time.sleep(min(2 ** attempt * 2, 20) + random.uniform(0, 1.5))
 
 
+# RH S1 — branch isolation for GitHub Actions. The repository secrets (the
+# production service key) are visible to a manually dispatched workflow run
+# on ANY branch, so a run of a development branch would write production with
+# untested code. Writes from Actions are therefore refused unless the run is
+# on an allowed branch (default: master). Reads stay possible. Local runs
+# (no GITHUB_ACTIONS) are unaffected.
+WRITE_BRANCHES = [b.strip() for b in os.environ.get("AT_WRITE_BRANCHES", "master").split(",") if b.strip()]
+
+
+def write_refusal(env=None):
+    """None when a write is allowed here, else the reason (a string)."""
+    env = os.environ if env is None else env
+    if env.get("GITHUB_ACTIONS") != "true":
+        return None
+    ref = env.get("GITHUB_REF_NAME") or ""
+    if env.get("GITHUB_REF_TYPE", "branch") == "branch" and ref in WRITE_BRANCHES:
+        return None
+    return ("database writes are refused from a GitHub Actions run on '{}' — only {} may write "
+            "production (RH S1 branch isolation)".format(ref or "?", ", ".join(WRITE_BRANCHES)))
+
+
 def _request(method, path, params=None, body=None, prefer=None,
              retry=True):
+    if method.upper() not in ("GET", "HEAD"):
+        why = write_refusal()
+        if why:
+            raise SystemExit("\nREFUSED: " + why)
     url = "{}/rest/v1/{}".format(SUPABASE_URL, path)
     if params:
         url += "?" + urllib.parse.urlencode(params)

@@ -10,6 +10,7 @@
  * vagva (a modell rovid, egesz mondatokat ad). Az 5. oldal (forrasjegyzek)
  * szukseg eseten tobb oldalra folyhat.
  */
+import { AirWarBars, type AirWarBrief } from "@/components/AirWar";
 import type { CommandBriefV2, BriefItem } from "@/lib/briefTypes";
 import { HORIZON_LABEL } from "@/lib/briefTypes";
 import { ceeMapSvg, globalMapSvg, HU_FILL, SIG_FILL } from "@/lib/briefMaps";
@@ -153,9 +154,9 @@ function Page1({ b, idx }: { b: CommandBriefV2; idx: SrcIndex }) {
               ))}
             </p>
           </div>
-          <div className="min-h-0">
+          <div className="flex min-h-0 flex-1 flex-col">
             <p className="mb-0.5 text-[9px] font-bold uppercase tracking-wide text-slate-700">Regional air picture</p>
-            <div className="cb-map overflow-hidden rounded border border-slate-300"
+            <div className="cb-map cb-map-fit min-h-0 overflow-hidden rounded border border-slate-300"
                  dangerouslySetInnerHTML={{ __html: ceeMapSvg(p.map_cee) }} />
             <p className="mt-0.5 flex flex-wrap items-center gap-1 text-[8.5px] text-slate-600">
               {(["HIGH", "MEDIUM", "LOW"] as const).map((l) => (
@@ -230,10 +231,43 @@ function Page1({ b, idx }: { b: CommandBriefV2; idx: SrcIndex }) {
   );
 }
 
+/** P1.2: the war block. The same sentences as the report chapter. */
+function AirWarPage2({ w, idx }: { w: AirWarBrief; idx: SrcIndex }) {
+  const day = (d?: string | null) => (d ? `${Number(d.slice(8, 10))}/${Number(d.slice(5, 7))}` : "");
+  return (
+    <div className="mb-2 border-b-2 border-slate-800 pb-1.5" data-air-war={w.state}>
+      <p className="mb-1 text-[10px] font-bold uppercase tracking-wide text-slate-900">Russia–Ukraine air war</p>
+      <div className={`grid gap-3 text-[9.8px] leading-[1.35] text-slate-900 ${w.daily.length ? "grid-cols-[31%_33%_1fr]" : "grid-cols-1"}`}>
+        {w.daily.length > 0 && (
+          <div>
+            <p className="text-[8.8px] text-slate-600">Drones reported launched at Ukraine, per night</p>
+            <AirWarBars daily={w.daily} height={165} />
+          </div>
+        )}
+        {w.text.length > 0 && (
+          <div className="space-y-1">
+            <p>{w.text.join(" ")} <Sources ids={[...w.sources.slice(0, 1), ...w.sources.slice(-1)]} idx={idx} label={false} /></p>
+            {w.text_rus.length > 0 && <p>{w.text_rus.join(" ")} <Sources ids={w.rus.sources.slice(-1)} idx={idx} label={false} /></p>}
+            {w.why && <p>{w.why}</p>}
+          </div>
+        )}
+        <div className="space-y-1">
+          {w.items.map((i) => (
+            <p key={i.id}><b>{i.country}{i.day ? ` ${day(i.day)}` : ""}.</b> {i.text}{" "}
+              {i.sources && i.sources.length > 0 && <Sources ids={i.sources} idx={idx} label={false} />}</p>
+          ))}
+        </div>
+      </div>
+      {w.limits.length > 0 && <p className="mt-1 text-[8.3px] leading-tight text-slate-600">{w.limits.join(" ")}</p>}
+    </div>
+  );
+}
+
 function Page2({ b, idx }: { b: CommandBriefV2; idx: SrcIndex }) {
   const p = b.page2;
   return (
     <PageFrame n={2} brief={b}>
+      {p.air_war && <AirWarPage2 w={p.air_war} idx={idx} />}
       <table className="w-full table-fixed border-collapse text-[9.3px] leading-[1.28] text-slate-900">
         <colgroup>
           <col style={{ width: "10%" }} /><col style={{ width: "25%" }} /><col style={{ width: "22%" }} />
@@ -287,6 +321,7 @@ function Page2({ b, idx }: { b: CommandBriefV2; idx: SrcIndex }) {
                   <span key={x.name}>{i ? " · " : ""}{x.name}<span className="text-[8px] text-slate-500"> ({x.coverage.toLowerCase()})</span></span>))
               : "—"}
           </p>
+          {p.no_change_scope && <p className="mt-0.5 text-[8px] text-slate-500" data-no-change-scope>{p.no_change_scope}</p>}
         </div>
         <div className="rounded border border-dashed border-red-500 p-1.5">
           <p className="mb-0.5 text-[9px] font-bold uppercase tracking-wide text-red-700">Collection gap</p>
@@ -305,7 +340,8 @@ function Page2({ b, idx }: { b: CommandBriefV2; idx: SrcIndex }) {
           <p className="mt-0.5 text-[8px] text-slate-500">* no official air force / MoD source in collection.</p>
         </div>
       </div>
-      {p.collection_requirements.length > 0 && (
+      {/* analyst work list; gives way to the war block */}
+      {!p.air_war && p.collection_requirements.length > 0 && (
         <div className="mt-2">
           <p className="mb-1 border-b-2 border-slate-800 pb-0.5 text-[10px] font-bold uppercase tracking-wide text-slate-900">
             Regional collection requirements — gap → intelligence question → desired observable

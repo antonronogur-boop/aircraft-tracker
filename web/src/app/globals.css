@@ -10,8 +10,10 @@
   main { max-width: 100% !important; padding: 0 !important; }
   .report-body { font-size: 11.5px; }
   .report-body * { color: #111 !important; border-color: #cbd5e1 !important; }
-  .report-body .bg-slate-900\/40, .report-body .bg-cyan-500\/5,
-  .report-body .bg-amber-500\/5 { background: #f8fafc !important; }
+  .report-body [class*="bg-slate-"], .report-body [class*="bg-cyan-"], .report-body [class*="bg-amber-"],
+  .report-body [class*="bg-sky-"], .report-body [class*="bg-rose-"], .report-body [class*="bg-violet-"],
+  .report-body [class*="bg-blue-"], .report-body [class*="bg-emerald-"] { background: #f8fafc !important; }
+  main h1, main header h1 { color: #0f172a !important; }      /* was white on white */
   a { text-decoration: none !important; }
   /* Sections FLOW across pages; only individual cards stay unbroken. */
   section { break-inside: auto; margin-bottom: 1rem !important; }
@@ -69,6 +71,10 @@
   .cb a.cb-ref { color: #075985 !important; }
 }
 
+/* Page 1: the map gives way when the bottom line is long; its legend and
+   caption always stay on the page. */
+.cb .cb-map-fit { flex: 0 1 auto; display: flex; justify-content: center; background: #eef3f8; }
+.cb .cb-map-fit > svg { max-width: 100%; max-height: 100%; min-height: 0; }
 /* Page 5 jelmagyarazat: 4 hasab, a szekciok nem torhetnek ketfele —
    igy a Sources & Legend egy oldalra fer (kanonikus PDF = 5 oldal). */
 .cb .cb-legend { column-count: 4; column-gap: 10px; }
@@ -78,3 +84,44 @@
 /* Szerkeszto elonezet: ugyanaz a DOM, mint a PDF-e, kicsinyitve. */
 .cb-preview .cb { zoom: 0.58; }
 @media print { .cb-preview { display: none !important; } }
+
+/* ------------------------------------------------------------------------
+ * 4-slide briefing: exactly four landscape pages (AT-26). Each slide is one
+ * page; the site header stays on screen only.
+ * --------------------------------------------------------------------- */
+.brief-slide .slide-foot { display: flex; justify-content: space-between; }
+@media print {
+  @page deck { size: A4 landscape; margin: 0; }
+  .deck-screen { display: none !important; }
+  .briefing-deck { page: deck; font-size: 15px; }
+  .briefing-deck .brief-slide {
+    page: deck; box-sizing: border-box; width: 297mm; height: 209.5mm; margin: 0 !important;
+    padding: 12mm 15mm 8mm; border: 0; border-radius: 0; background: #fff !important;
+    display: flex; flex-direction: column; overflow: hidden; break-inside: avoid; break-after: page;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .briefing-deck .brief-slide:last-of-type { break-after: auto; }
+  .briefing-deck .slide-head { border-bottom: 2.5px solid #0f172a !important; padding-bottom: 3mm; margin-bottom: 5mm; }
+  .briefing-deck .slide-head h2 { white-space: nowrap; font-size: 30px !important; font-weight: 700; color: #0f172a !important; }
+  .briefing-deck .slide-sub { font-size: 17px !important; color: #334155 !important; }
+  .briefing-deck .slide-body { flex: 1; min-height: 0; }
+  .briefing-deck .slide-foot { border-top: 1px solid #cbd5e1; padding-top: 2mm; font-size: 12px !important; color: #475569 !important; }
+  .briefing-deck p, .briefing-deck li, .briefing-deck td { font-size: 17px !important; line-height: 1.45; }
+  .briefing-deck p.font-semibold, .briefing-deck p.font-medium { font-size: 19px !important; color: #0f172a !important; }
+  .briefing-deck .dense p, .briefing-deck .dense li, .briefing-deck .dense td { font-size: 12px !important; line-height: 1.32; }
+  .briefing-deck .dense p.font-semibold, .briefing-deck .dense p.font-medium { font-size: 13px !important; }
+  .briefing-deck .dense .slide-body { column-count: 2; column-gap: 8mm; }
+  .briefing-deck .dense .slide-body > div, .briefing-deck .dense li { break-inside: avoid; }
+  .briefing-deck .dense .slide-head { margin-bottom: 3mm; }
+  /* dark screen chips and cards print as light ones */
+  .briefing-deck [class*="bg-slate-"], .briefing-deck [class*="bg-cyan-"], .briefing-deck [class*="bg-amber-"],
+  .briefing-deck [class*="bg-sky-"], .briefing-deck [class*="bg-rose-"] { background: #f1f5f9 !important; }
+  .briefing-deck .brief-slide { background: #fff !important; }
+  .briefing-deck span.rounded { font-size: 14px !important; border-color: #94a3b8 !important; }
+  .briefing-deck .aw-strip { display: flex !important; gap: 8mm; border-bottom: 1px solid #cbd5e1 !important; padding-bottom: 3mm; margin-bottom: 4mm; }
+  .briefing-deck .aw-strip-chart { width: 46% !important; color: #0f172a !important; }
+  .briefing-deck .aw-strip p { font-size: 17px !important; line-height: 1.32; color: #0f172a !important; }
+  .briefing-deck .aw-note { font-size: 16px !important; }
+  .briefing-deck .grid { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 6mm !important; }
+}
+@media print { .briefing-deck ~ .edition-stamp, .edition-stamp:has(~ .briefing-deck) { display: none !important; } }

@@ -67,7 +67,10 @@ export async function loadDraftRow(week: string): Promise<StoredRow | null> {
 
 export type SaveResult = { ok: true } | { ok: false; conflict: boolean; error: string };
 
-export async function saveDraft(stored: StoredRow, next: BriefDraft): Promise<SaveResult> {
+/** `release`: this save publishes the edition — the draft layer and the
+ *  immutable archive copy are written together or not at all. */
+export async function saveDraft(stored: StoredRow, next: BriefDraft,
+                                release?: { sha: string; by: string; at: string }): Promise<SaveResult> {
   const week = stored.row.week_label;
   const expectRev = stored.draft?.revision ?? 0;
   const dir = fileDir();
@@ -81,12 +84,33 @@ export async function saveDraft(stored: StoredRow, next: BriefDraft): Promise<Sa
     if ((cur?.revision ?? 0) !== expectRev) {
       return { ok: false, conflict: true, error: "draft changed since it was loaded — reload" };
     }
+    if (release) {
+      const { appendFileEdition } = await import("@/lib/editions");
+      await appendFileEdition({ ...stored.row, payload: { ...stored.row.payload, command_brief_draft: next } as never },
+                              release.sha, release.by, release.at);
+    }
     await writeFile(f, JSON.stringify(next, null, 1), "utf-8");
     return { ok: true };
   }
   const s = supa();
   if (!s) return { ok: false, conflict: false, error: "server not configured for writing (SUPABASE_SERVICE_ROLE_KEY)" };
   const payload = { ...(stored.row.payload as unknown as Record<string, unknown>), command_brief_draft: next };
+  if (release) {
+    const r = await fetch(`${s.url}/rest/v1/rpc/ac_release_edition`, {
+      method: "POST", headers: s.headers, cache: "no-store",
+      body: JSON.stringify({ p_week: week, p_generated_at: stored.row.generated_at, p_expected_revision: expectRev,
+                             p_payload: payload, p_content_sha256: release.sha, p_by: release.by, p_note: null }),
+    });
+    if (r.ok) return { ok: true };
+    const t = await r.text();
+    if (t.includes("P0-E05") || t.includes("P0-E06")) {
+      return { ok: false, conflict: true, error: "the report or its draft changed since it was loaded — reload" };
+    }
+    // Fail closed: without the archive a release would not be reproducible.
+    return { ok: false, conflict: false, error: r.status === 404
+      ? "release refused: the edition archive is not installed (add_p0_report_editions.sql)"
+      : `release refused by the database (${r.status})` };
+  }
   const filters = [
     `week_label=eq.${encodeURIComponent(week)}`,
     `generated_at=eq.${encodeURIComponent(stored.row.generated_at)}`,

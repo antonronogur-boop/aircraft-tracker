@@ -1,0 +1,257 @@
+[
+ {
+  "country": "pol",
+  "kind": "mod",
+  "site": "https://www.gov.pl/web/national-defence/news",
+  "feeds": [],
+  "page": true
+ },
+ {
+  "country": "pol",
+  "kind": "mod",
+  "site": "https://www.wojsko-polskie.pl/dorsz/",
+  "feeds": [],
+  "page": true
+ },
+ {
+  "country": "rou",
+  "kind": "mod",
+  "site": "https://www.mapn.ro/cpresa/",
+  "feeds": [],
+  "page": true
+ },
+ {
+  "country": "rou",
+  "kind": "af",
+  "site": "https://www.roaf.ro/",
+  "feeds": [],
+  "page": true
+ },
+ {
+  "country": "deu",
+  "kind": "af",
+  "site": "https://www.bundeswehr.de/de/organisation/luftwaffe/aktuelles",
+  "feeds": [],
+  "page": true
+ },
+ {
+  "country": "deu",
+  "kind": "mod",
+  "site": "https://www.bmvg.de/de/presse",
+  "feeds": [],
+  "page": true
+ },
+ {
+  "country": "aut",
+  "kind": "mod",
+  "site": "https://www.bundesheer.at/aktuell/",
+  "feeds": [],
+  "page": true
+ },
+ {
+  "country": "nld",
+  "kind": "mod",
+  "site": "https://www.defensie.nl/actueel/nieuws",
+  "feeds": [],
+  "page": true
+ },
+ {
+  "country": "dnk",
+  "kind": "mod",
+  "site": "https://www.forsvaret.dk/da/nyheder/",
+  "feeds": [],
+  "page": true
+ },
+ {
+  "country": "fin",
+  "kind": "af",
+  "site": "https://ilmavoimat.fi/en/news",
+  "feeds": [],
+  "page": true
+ },
+ {
+  "country": "nor",
+  "kind": "trade",
+  "site": "https://www.forsvaretsforum.no/luftforsvaret",
+  "feeds": [],
+  "page": true
+ },
+ {
+  "country": "nor",
+  "kind": "mod",
+  "site": "https://www.regjeringen.no/en/topics/defence/id215/",
+  "feeds": [],
+  "page": true
+ },
+ {
+  "country": "prt",
+  "kind": "af",
+  "site": "https://www.emfa.pt/noticias",
+  "feeds": [],
+  "page": true
+ },
+ {
+  "country": "prt",
+  "kind": "mod",
+  "site": "https://www.defesa.gov.pt/pt/comunicacao/noticias",
+  "feeds": [],
+  "page": true
+ },
+ {
+  "country": "esp",
+  "kind": "af",
+  "site": "https://ejercitodelaire.defensa.gob.es/EA/ejercitodelaire/es/actualidad/noticias/",
+  "feeds": [],
+  "page": true
+ },
+ {
+  "country": "esp",
+  "kind": "mod",
+  "site": "https://www.defensa.gob.es/gabinete/notasPrensa/",
+  "feeds": [],
+  "page": true
+ },
+ {
+  "country": "fra",
+  "kind": "af",
+  "site": "https://air.defense.gouv.fr/actualites",
+  "feeds": [],
+  "page": true
+ },
+ {
+  "country": "che",
+  "kind": "mod",
+  "site": "https://www.vbs.ch/en/news",
+  "feeds": [],
+  "page": true
+ },
+ {
+  "country": "alb",
+  "kind": "mod",
+  "site": "https://www.mod.gov.al/newsroom",
+  "feeds": [],
+  "page": true
+ },
+ {
+  "country": "mne",
+  "kind": "mod",
+  "site": "https://www.gov.me/en/mod",
+  "feeds": [],
+  "page": true
+ },
+ {
+  "country": "bih",
+  "kind": "mod",
+  "site": "https://www.mod.gov.ba/aktuelnosti/",
+  "feeds": [],
+  "page": true
+ },
+ {
+  "country": "mkd",
+  "kind": "mod",
+  "site": "https://mod.gov.mk/",
+  "feeds": [],
+  "page": true
+ },
+ {
+  "country": "bgr",
+  "kind": "mod",
+  "site": "https://www.mod.bg/en/news.html",
+  "feeds": [],
+  "page": true
+ },
+ {
+  "country": "xkx",
+  "kind": "mod",
+  "site": "https://mod.rks-gov.net/",
+  "feeds": [],
+  "page": true
+ },
+ {
+  "country": "blr",
+  "kind": "mod",
+  "site": "https://www.mil.by/en/news/",
+  "feeds": [],
+  "page": true
+ },
+ {
+  "country": "arm",
+  "kind": "mod",
+  "site": "https://www.mil.am/en/news",
+  "feeds": [],
+  "page": true
+ },
+ {
+  "country": "ita",
+  "kind": "af",
+  "site": "https://www.aeronautica.difesa.it/news/",
+  "feeds": [],
+  "page": true
+ },
+ {
+  "country": "tur",
+  "kind": "mod",
+  "site": "https://www.msb.gov.tr/SlaytHaber",
+  "feeds": [],
+  "page": true
+ },
+ {
+  "country": "bel",
+  "kind": "mod",
+  "site": "https://www.mil.be/en/news/",
+  "feeds": [],
+  "page": true
+ },
+ {
+  "country": "isl",
+  "kind": "gov",
+  "site": "https://www.government.is/news/",
+  "feeds": [],
+  "page": true
+ },
+ {
+  "country": "*",
+  "kind": "org",
+  "site": "https://ac.nato.int/archive",
+  "feeds": [],
+  "page": true
+ },
+ {
+  "country": "*",
+  "kind": "org",
+  "site": "https://shape.nato.int/news-archive",
+  "feeds": [],
+  "page": true
+ },
+ {
+  "country": "ukr",
+  "kind": "war",
+  "site": "https://ostannipodii.com/allnews/",
+  "feeds": [],
+  "page": true
+ },
+ {
+  "country": "ukr",
+  "kind": "war",
+  "site": "https://en.defence-ua.com/news",
+  "feeds": [],
+  "page": true
+ },
+ {
+  "country": "ukr",
+  "kind": "war",
+  "site": "https://armyinform.com.ua/",
+  "feeds": [
+   "https://armyinform.com.ua/?s=%D0%BF%D0%BE%D0%B2%D1%96%D1%82%D1%80%D1%8F%D0%BD%D1%96+%D1%81%D0%B8%D0%BB%D0%B8+%D0%B7%D0%B1%D0%B8%D1%82%D0%BE&feed=rss2",
+   "https://armyinform.com.ua/feed/?paged=2"
+  ]
+ },
+ {
+  "country": "ukr",
+  "kind": "war",
+  "site": "https://militarnyi.com/uk/",
+  "feeds": [
+   "https://militarnyi.com/uk/feed/?paged=2"
+  ]
+ }
+]

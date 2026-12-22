@@ -1,4 +1,5 @@
 import type { BriefingPayload } from "@/components/WeeklyReportView";
+import { AirWarBars } from "@/components/AirWar";
 
 /* ------------------------------------------------------------------ *
  * BRIEFING VIEW — 4 slide egy 5-8 perces szobeli briefinghez
@@ -14,7 +15,7 @@ import type { BriefingPayload } from "@/components/WeeklyReportView";
  *   4. Watch next              — watchok + az elozo hetiek allapota
  *
  * Nyomtatasban minden slide sajat lapra kerul (print:break-after-page),
- * igy a "4 slide" nem metafora: ki lehet nyomtatni beadonak.
+ * igy a "4 slide" nem metafora: negy fekvo A4-es lap (globals.css, .briefing-deck).
  * ------------------------------------------------------------------ */
 
 const DOMAIN_LABELS: Record<string, string> = {
@@ -35,7 +36,12 @@ const TIMING_STYLE: Record<string, string> = {
   unknown: "border-slate-700 bg-slate-800/40 text-slate-400",
 };
 
+const WATCH_LABEL: Record<string, string> = {
+  escalated: "Impact raised", reported: "New reporting", closed: "Closed, four weeks without evidence",
+  new: "New", unchanged: "Still open", open: "Open", dropped: "Dropped",
+};
 const WATCH_STYLE: Record<string, string> = {
+  reported: "text-cyan-300", closed: "text-slate-500", open: "text-slate-500",
   escalated: "text-rose-300", resolved: "text-emerald-300",
   new: "text-cyan-300", dropped: "text-slate-600", unchanged: "text-slate-500",
 };
@@ -50,20 +56,20 @@ function Chip({ children, cls = "" }: { children: React.ReactNode; cls?: string 
 }
 
 function Slide({
-  n, title, subtitle, children,
+  n, title, subtitle, foot, dense, children,
 }: {
-  n: number; title: string; subtitle?: string; children: React.ReactNode;
+  n: number; title: string; subtitle?: string; foot: string; dense?: boolean; children: React.ReactNode;
 }) {
   return (
-    <section className="print-card mb-6 rounded-xl border border-slate-800 bg-slate-900/40 p-5 print:mb-0 print:break-after-page print:border-slate-300">
-      <div className="mb-3 flex items-baseline gap-2 border-b border-slate-800 pb-2">
-        <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-600">
-          Slide {n}
-        </span>
+    <section className={`brief-slide${dense ? " dense" : ""} mb-6 rounded-xl border border-slate-800 bg-slate-900/40 p-5`} data-slide={n}>
+      <div className="slide-head mb-3 flex items-baseline gap-3 border-b border-slate-800 pb-2">
         <h2 className="text-base font-semibold text-slate-100">{title}</h2>
-        {subtitle && <span className="text-[11px] text-slate-500">{subtitle}</span>}
+        {subtitle && <span className="slide-sub text-[11px] text-slate-500">{subtitle}</span>}
       </div>
-      {children}
+      <div className="slide-body">{children}</div>
+      <div className="slide-foot mt-3 text-[10px] text-slate-600">
+        <span>{foot}</span><span>{n} / 4</span>
+      </div>
     </section>
   );
 }
@@ -78,9 +84,14 @@ export function BriefingView({
   const body = (n: number) => slides.find((s) => s.n === n)?.body;
   const s1 = body(1); const s2 = body(2); const s3 = body(3); const s4 = body(4);
 
+  // Editions generated before the slide text was bounded carry full report
+  // paragraphs: they print in a smaller size instead of being cut off.
+  const legacy = !(briefing as { slide_rule?: string }).slide_rule;
+  const foot = `Air power weekly briefing · ${weekLabel}${periodStart && periodEnd ? ` · ${periodStart} to ${periodEnd}` : ""} · UNCLASSIFIED // OSINT`;
+
   return (
-    <div className="report-body">
-      <p className="mb-4 text-[11px] text-slate-500">
+    <div className="briefing-deck report-body">
+      <p className="mb-4 text-[11px] text-slate-500 print:hidden">
         {weekLabel}
         {periodStart && periodEnd ? ` · ${periodStart} → ${periodEnd}` : ""}
         {briefing.speaking_time_estimate_min
@@ -94,7 +105,10 @@ export function BriefingView({
 
       {/* ============ SLIDE 1 — THIS WEEK IN AIR POWER ============ */}
       {s1 && (
-        <Slide n={1} title="This week in air power">
+        <Slide n={1} title="This week in air power" foot={foot} >
+          {(s1.air_war ?? []).length > 0 && (
+            <p className="mb-3 text-sm font-semibold text-slate-100">{s1.air_war.join(" ")}</p>
+          )}
           {s1.bottom_line ? (
             <p className="text-sm leading-relaxed text-slate-200">{s1.bottom_line}</p>
           ) : (
@@ -125,44 +139,40 @@ export function BriefingView({
                         meaningful scale: {h.full_capability_timing}
                       </Chip>
                     )}
-                    <Chip cls={h.baseline_moved
-                      ? "border-cyan-500/40 bg-cyan-500/10 text-cyan-200"
-                      : "border-slate-700 bg-slate-800/60 text-slate-500"}>
-                      {h.baseline_moved ? "baseline moved" : "baseline unchanged"}
-                    </Chip>
+                    {h.baseline_moved && (
+                      <Chip cls="border-cyan-500/40 bg-cyan-500/10 text-cyan-200">adds aircraft on order</Chip>
+                    )}
                   </div>
                 </li>
               ))}
             </ol>
           )}
 
-          <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-slate-800 pt-2 text-[11px] text-slate-500">
-            <span>
-              <span className="text-slate-300">{s1.volume?.events ?? "—"}</span> in-period events
-            </span>
-            {/* A WoW itt is a publikalt alapon all. Ha nem hasonlithato, azt
-                kiirjuk — nem "+0"-t mutatunk, mint a W34. */}
-            <span>
-              {s1.volume?.comparable === false || s1.volume?.wow == null
-                ? <span className="text-amber-300/80">
-                    week-over-week: {s1.volume?.wow_basis ?? "not comparable"}
-                  </span>
-                : <>WoW <span className="text-slate-300">
-                    {s1.volume.wow >= 0 ? "+" : ""}{s1.volume.wow}
-                  </span></>}
-            </span>
-            {(s1.withheld ?? 0) > 0 && (
-              <span className="text-amber-300/80">
-                {s1.withheld} judgement(s) withheld for analyst review
-              </span>
-            )}
-          </div>
         </Slide>
       )}
 
       {/* ============ SLIDE 2 — WHAT ACTUALLY CHANGED ============ */}
       {s2 && (
-        <Slide n={2} title="What actually changed">
+        <Slide n={2} title="What actually changed" foot={foot}>
+          {s2.air_war && (
+            <div className="aw-strip mb-4 border-b border-slate-700 pb-3 md:flex md:gap-6">
+              <div className="aw-strip-chart shrink-0 text-slate-200 md:w-[46%]">
+                <p className="text-xs text-slate-400">Drones reported launched at Ukraine, per night</p>
+                <AirWarBars daily={s2.air_war.daily} height={150} />
+              </div>
+              <div className="space-y-1.5">
+                {s2.air_war.prior?.launched && (
+                  <p className="text-sm text-slate-200">
+                    <b>{s2.air_war.total.launched.toLocaleString("en-US")}</b> this week, <b>{s2.air_war.prior.launched.toLocaleString("en-US")}</b> the week before.
+                    {" "}Jet-powered: <b>{Math.round((100 * s2.air_war.total.launched_jet) / s2.air_war.total.launched)}%</b>,
+                    {" "}before <b>{Math.round((100 * s2.air_war.prior.launched_jet) / s2.air_war.prior.launched)}%</b>.
+                  </p>
+                )}
+                {s2.air_war.claim && <p className="text-sm text-slate-300">{s2.air_war.claim}</p>}
+                {(s2.air_war.neighbours ?? []).map((x: string) => <p key={x} className="text-sm text-slate-300">{x}</p>)}
+              </div>
+            </div>
+          )}
           <div className="grid gap-3 md:grid-cols-3">
             {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
             {(s2.columns ?? []).map((col: any) => (
@@ -182,7 +192,7 @@ export function BriefingView({
                       <li key={i}>
                         <p className="text-xs font-medium text-slate-200">
                           {it.label}
-                          {it.year ? (
+                          {it.year && !String(it.label).includes(String(it.year)) ? (
                             <span className="ml-1 font-normal text-slate-500">{it.year}</span>
                           ) : null}
                         </p>
@@ -200,11 +210,11 @@ export function BriefingView({
               </div>
             ))}
           </div>
-          {s2.note && <p className="mt-2 text-[10px] text-slate-600">{s2.note}</p>}
+          {s2.air_war?.limit && <p className="aw-note mt-2 text-[10px] text-slate-500">{s2.air_war.limit}</p>}
+          {s2.note && !s2.air_war && <p className="mt-2 text-[10px] text-slate-600">{s2.note}</p>}
           {(s2.undated ?? 0) > 0 && (
             <p className="mt-1 text-[10px] text-amber-300/70">
-              {s2.undated} development(s) have no datable horizon and are therefore not placed in a
-              column — an undated item is not a capability forecast.
+              {s2.undated} development{s2.undated === 1 ? "" : "s"} without a reported date of effect: see the full report.
             </p>
           )}
         </Slide>
@@ -212,7 +222,7 @@ export function BriefingView({
 
       {/* ============ SLIDE 3 — DEEP DIVE ============ */}
       {s3 && (
-        <Slide n={3} title="Deep dive" subtitle={s3.title}>
+        <Slide n={3} title="Deep dive" foot={foot} dense={legacy} subtitle={s3.title}>
           <div className="space-y-3">
             {s3.what_happened && (
               <div>
@@ -260,7 +270,7 @@ export function BriefingView({
                 </Chip>
               )}
             </div>
-            {s3.timing_basis && (
+            {legacy && s3.timing_basis && (
               <p className="text-[10px] text-slate-600">Timing basis: {s3.timing_basis}</p>
             )}
             {s3.lineage && (
@@ -272,7 +282,7 @@ export function BriefingView({
 
       {/* ============ SLIDE 4 — WATCH NEXT ============ */}
       {s4 && (
-        <Slide n={4} title="Watch next">
+        <Slide n={4} title="Watch next" foot={foot} dense={legacy}>
           {(s4.watch ?? []).length > 0 && (
             <ol className="space-y-2">
               {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
@@ -304,13 +314,16 @@ export function BriefingView({
                 {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
                 {s4.previous_watch.map((w: any, i: number) => (
                   <li key={i}>
-                    <span className={WATCH_STYLE[w.state] ?? "text-slate-500"}>
-                      [{w.state}]
-                    </span>{" "}
-                    {w.issue}
+                    <span className={WATCH_STYLE[w.state] ?? "text-slate-500"}>{WATCH_LABEL[w.state] ?? w.state}:</span>{" "}
+                    {w.issue}{w.see && String(w.see).length < 40 ? ` (${w.see})` : ""}
                   </li>
                 ))}
               </ul>
+              {(s4.watch_open ?? 0) > 0 && (
+                <p className="mt-1 text-[11px] text-slate-500">
+                  {s4.watch_open} more earlier item(s) are listed in the full report.
+                </p>
+              )}
             </div>
           )}
 

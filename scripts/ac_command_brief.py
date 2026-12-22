@@ -40,6 +40,7 @@ import json
 import re
 from pathlib import Path
 
+import ac_state  # noqa: E402
 import ac_hungary as hu
 
 BRIEF_SCHEMA = "command_brief_v2"
@@ -127,7 +128,7 @@ PRINCIPLES = PRESENTATION["principles"]
 # Szoveg: csak egesz mondatok
 # --------------------------------------------------------------------------
 
-_SENT_SPLIT = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9\"'(“])")
+_SENT_SPLIT = re.compile(r"(?<!\bU\.S\.)(?<!\bU\.K\.)(?<=[.!?])\s+(?=[A-Z0-9\"'(“])")
 
 
 def sentence(text):
@@ -247,13 +248,23 @@ def annotate_developments(payload, countries_by_id, events_by_id=None,
 
 def is_material(d):
     """Anyagi-e a fejlemeny a vezetoi brief szamara (nincs toltelek)."""
+    # P0.1: a fact-only item (its analysis was withheld with a judgement on
+    # the same evidence) or a held-back item is never leadership material.
+    if d.get("release_status") in ("fact_only", "withheld_basis"):
+        return False
+    # P0.3: an event from before the window is background, whatever its weight.
+    if d.get("novelty_class") in (ac_state.EARLIER, ac_state.REPEAT):
+        return False
     sig = _sig(d)
     level = (d.get("hu_relevance") or {}).get("level")
     no_change = "no capability change" in str(
         d.get("capability_delta") or "").lower()
     if no_change and sig < 3 and level != "HIGH":
         return False
-    return sig >= 3 or (level == "HIGH" and sig >= 2)
+    # A same-region item of MEDIUM relevance and at least moderate weight is
+    # material for this reader (Czech Gripen IRIS-T, W51: page 2 said "no
+    # material change in the near region" while listing it as HU MEDIUM).
+    return sig >= 3 or (level in ("HIGH", "MEDIUM") and sig >= 2)
 
 
 def _barred_event_ids(payload):
@@ -602,6 +613,27 @@ class SourceRegister(object):
             if used_by and used_by not in ent["context_for"]:
                 ent["context_for"].append(used_by)
         return [e["key"] for e, _ in direct]
+
+    def for_articles(self, article_ids, used_by, subject, country=None):
+        """Sources of documented-use records (P1.1): the articles themselves."""
+        keys = []
+        for aid in article_ids or []:
+            a = self.articles.get(aid)
+            if not a:
+                continue
+            pub = str(a.get("publish_date") or "")[:10] or url_publication_date(a.get("url"))
+            info = {"article_id": aid, "url": a.get("url"), "title": a.get("title"), "title_kind": "original",
+                    "published": pub, "published_basis": "feed" if pub else None,
+                    "retrieved": str(a.get("collected_date") or "")[:10] or None, "source_id": a.get("source_id"),
+                    "publisher": a.get("source_name"), "country": country, "event": {},
+                    "chain": "issuer:" + str(subject)}      # one issuer's daily reports = one lineage
+            ent = self._entry("art:" + str(aid), info)
+            ent.setdefault("subject", subject)
+            if used_by not in ent["used_by"]:
+                ent["used_by"].append(used_by)
+            ent["supports"][used_by] = "direct"
+            keys.append(ent["key"])
+        return keys
 
     def context_for(self, d):
         return [e["key"] for e, _ in self._resolve(d)[1]]
@@ -1642,6 +1674,89 @@ def synthesize(client, brief, payload, devs, countries_by_id):
 # 9. Osszeallitas
 # --------------------------------------------------------------------------
 
+NO_CHANGE_SCOPE = ("Procurement and capability-programme reporting only. "
+                   "Air operations and equipment employment are not yet in "
+                   "this collection, so this is not a statement that the "
+                   "air situation is unchanged.")
+
+
+def air_war_block(payload, reg):
+    """P1.2: the Russia-Ukraine block of page 2, from the chapter of the
+    report — the same sentences and figures, cut to one page."""
+    import ac_intel  # lazy import, as elsewhere in this module
+    ch = payload.get("air_war") or {}
+    if not ch or ch.get("state") == "not_collected" and not ch.get("losses"):
+        return None
+    side = lambda k: ch.get(k) or {}
+    items = []
+    for v in (ch.get("losses") or [])[:2] + (ch.get("theatre") or [])[:2] + (ch.get("neighbours") or [])[:3]:
+        items.append({"id": v["id"], "day": v.get("day"), "country": v.get("country"), "label": v.get("context_label"),
+                      "text": ac_intel.first_sentences(v.get("summary"), 2, 230), "limit": v.get("limit") or None,
+                      "sources": reg.for_articles(v.get("article_ids"), "AIR-WAR", v.get("summary", "")[:60], v.get("country"))})
+    return {
+        "state": ch.get("state"), "text": ch.get("text") or [], "text_rus": ch.get("text_rus") or [], "why": ch.get("why"),
+        "limits": ch.get("limits") or [],
+        "daily": [{k: x.get(k) for k in ("day", "launched", "launched_jet", "neutralised_combined")} for x in side("ukr").get("daily") or []],
+        "total": side("ukr").get("total"), "prior": (side("ukr").get("prior") or {}).get("total"),
+        "sources": reg.for_articles(ch.get("article_ids_ukr"), "AIR-WAR", "Ukrainian Air Force daily reports", "Ukraine"),
+        "prior_sources": {"sources": reg.for_articles(ch.get("article_ids_prior"), "AIR-WAR", "Ukrainian Air Force daily reports", "Ukraine")},
+        "rus": {"sources": reg.for_articles(ch.get("article_ids_rus"), "AIR-WAR", "Russian Defence Ministry daily claims", "Russia")},
+        "items": items}
+
+
+def reconcile_brief(brief):
+    """P0.1 / AT-04 / AT-19 — one decision, every page follows it.
+
+    * Page 1 may say "nothing of HIGH or MEDIUM relevance" only if no
+      HIGH/MEDIUM item appears ANYWHERE in the brief; otherwise it says why
+      none of them is a primary judgement and where they are.
+    * A country with an accepted change on p.3 is not listed as "no material
+      change" on p.2.
+    * "No material change" carries its scope: the collection covers
+      procurement and capability programmes, not air operations.
+    """
+    p1, p2, p3 = brief["page1"], brief["page2"], brief["page3"]
+    rated = []
+    for r in p2.get("rows") or []:
+        lvl = (r.get("hu_relevance") or {}).get("level") if isinstance(
+            r.get("hu_relevance"), dict) else r.get("hu_relevance")
+        rated.append(("p.2", r.get("country") or r.get("country_name"), lvl))
+    for r in (p3.get("change_table") or {}).get("rows") or []:
+        rated.append(("p.3", r.get("country"), r.get("hu_relevance")))
+    for sec in p3.get("sections") or []:
+        for it in sec.get("items") or []:
+            h = it.get("hu_relevance")
+            rated.append(("p.3", it.get("country"),
+                          h.get("level") if isinstance(h, dict) else h))
+    hm = [x for x in rated if x[2] in ("HIGH", "MEDIUM")]
+    if not p1.get("primary"):
+        if hm:
+            where = sorted({w for w, _, _ in hm})
+            p1["primary_empty"] = (
+                "No item qualified as a primary judgement this week. {} item(s) "
+                "rated HIGH or MEDIUM for Hungary appear on {} without the "
+                "direct, release-grade evidence a primary judgement needs."
+                .format(len(hm), " and ".join(where)))
+        else:
+            p1["primary_empty"] = ("No development of HIGH or MEDIUM relevance "
+                                   "to Hungary was assessed this week.")
+    changed = {str(c) for _, c, _ in rated if c}
+    changed |= {str(r.get("country")) for r in
+                (p3.get("change_table") or {}).get("rows") or []
+                if r.get("country") and r.get("country") != "—"}
+    keep, moved = [], []
+    for x in p2.get("no_material_change") or []:
+        (moved if x.get("name") in changed else keep).append(x)
+    p2["no_material_change"] = keep
+    if moved:
+        p2["no_material_change_excluded"] = [x["name"] for x in moved]
+    war = p2.get("air_war") or {}
+    p2["no_change_scope"] = NO_CHANGE_SCOPE if war.get("state") in (None, "not_collected", "partial") else (
+        "Procurement and capability programmes only. The Russia-Ukraine air war is reported in the block above; other air "
+        "operations are included only where a documented use is listed.")
+    return brief
+
+
 def build_command_brief(payload, countries_by_id, coverage=None, cfg=None,
                         client=None, events_by_id=None, window=None,
                         articles_by_id=None, sources_by_id=None,
@@ -1661,6 +1776,7 @@ def build_command_brief(payload, countries_by_id, coverage=None, cfg=None,
     for x in primary:
         used |= {r for r in x.get("refs") or [] if r.startswith("D-")}
     p2 = page2(devs, countries_by_id, coverage, cfg, used, reg)
+    p2["air_war"] = air_war_block(payload, reg)
     sections = page3_sections(devs, countries_by_id, coverage, cfg, used, reg)
     p4 = page4(payload, devs, countries_by_id, coverage, cfg, used, reg,
                primary, secondary)
@@ -1717,6 +1833,7 @@ def build_command_brief(payload, countries_by_id, coverage=None, cfg=None,
         },
     }
 
+    reconcile_brief(brief)
     det = deterministic_bottom_line(primary, secondary, p2, payload, devs)
     syn = synthesize(client, brief, payload, devs, countries_by_id)
     if syn and len(syn["bottom_line"]) >= 3:
@@ -1746,10 +1863,18 @@ def build_command_brief(payload, countries_by_id, coverage=None, cfg=None,
                 if r["ref"] == ident and field in r:
                     r[field] = text
                     r.setdefault("edited_fields", []).append(field)
+    # P1.2: the war comes first, in the same words as page 2 and the report.
+    war = p2.get("air_war")
+    if war and war["text"] and (war.get("total") or {}).get("launched"):
+        lead = [{"text": t, "items": ["AIR-WAR"]} for t in war["text"][:2]]
+        rest_s = [s for s in bl["sentences"] if not s["text"].startswith("Of ")]
+        bl["sentences"] = lead + rest_s[:5]
     # A bottom line forrasai = a hivatkozott tetelek forrasai.
     src_of = {x["id"]: x.get("sources") or [] for x in primary + secondary}
     for r in p2["rows"]:
         src_of[r["ref"]] = r.get("sources") or []
+    if war:
+        src_of["AIR-WAR"] = (war["sources"] or [])[-1:] + (war["prior_sources"]["sources"] or [])[-1:]
     for s in bl["sentences"]:
         s["sources"] = list(dict.fromkeys(
             x for i in s.get("items") or [] for x in src_of.get(i, [])))
@@ -1776,7 +1901,7 @@ def build_command_brief(payload, countries_by_id, coverage=None, cfg=None,
     valid_items = ({d["ref"] for d in devs}
                    | {k.get("id") for k in payload.get("key_judgements")
                       or []}
-                   | {x["id"] for x in primary})
+                   | {x["id"] for x in primary} | ({"AIR-WAR"} if war else set()))
     valid_sources = {e["id"] for e in entries}
     supports = {e["id"]: e["supports"] for e in entries}
     used_items, used_sources = set(), set()
@@ -1786,6 +1911,10 @@ def build_command_brief(payload, countries_by_id, coverage=None, cfg=None,
     for r in p2["rows"]:
         used_items.add(r["ref"])
         used_sources |= set(r["sources"])
+    if war:
+        used_sources |= set(war["sources"]) | set(war["prior_sources"]["sources"]) | set(war["rus"]["sources"])
+        for i in war["items"]:
+            used_sources |= set(i["sources"])
     for s in sections:
         for i in s["items"]:
             used_items.add(i["ref"])

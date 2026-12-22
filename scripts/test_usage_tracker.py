@@ -332,6 +332,7 @@ def section_f():
 
 CALL_SITES = {  # fajl -> modellhivasi helyek szama (leltar: docs/LLM_CALL_INVENTORY.md)
     "process_articles.py": {"messages.create": 2},
+    "employment_extract.py": {"messages.create": 1},
     "ac_intel.py": {"messages.stream": 1},
 }
 

@@ -8,6 +8,7 @@ Minden Anthropic API-hívás egy könyvelési sort kap a futásnaplóban (`pipel
 |---|---|---|---|---|---|---|---|
 | `process_articles.py` · `cheap_relevance_gate()` | `messages.create` | `claude-haiku-4-5-20251001` | `gate` | napi feldolgozás | nincs (hiba → a cikk átmegy) | `ac_process_articles` | `aircraft_sync.yml`, `weekly_digest.yml` |
 | `process_articles.py` · `call_claude()` | `messages.create` | `claude-sonnet-4-6` | `extract` | napi feldolgozás | 3 kísérlet, átmeneti hibára | `ac_process_articles` | ugyanott |
+| `employment_extract.py` · `call()` (a `process_articles.py` hívja) | `messages.create` | `claude-sonnet-4-6` | `employment` | napi feldolgozás: dokumentált alkalmazás, napi háborús számok; futásonként legfeljebb 25 hívás (`AC_EMPLOYMENT_LIMIT`) | nincs (hiba → számolva, a flottafeldolgozás megy tovább) | `ac_process_articles` | ugyanott |
 | `ac_intel.py` · `build_developments()` → `_call()` | `messages.stream` | `claude-sonnet-4-6` (`AC_ASSESSMENT_MODEL`) | `weekly_developments` | heti jelentés | 3 kísérlet, `max_tokens` esetén duplázott kerettel | `ac_weekly_report` | `weekly_digest.yml` |
 | `ac_intel.py` · ítéletek → `_call()` | `messages.stream` | ua. | `weekly_key_judgements` | heti jelentés | ua. | `ac_weekly_report` | `weekly_digest.yml` |
 | `ac_intel.py` · QA-átírás → `_call()` | `messages.stream` | ua. | `weekly_rewrite` | heti jelentés | ua. | `ac_weekly_report` | `weekly_digest.yml` |

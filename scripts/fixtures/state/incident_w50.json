@@ -1,0 +1,80 @@
+[
+ {
+  "event_id": 1414,
+  "created_at": "2026-12-05T13:42:37.020202+00:00",
+  "event_type": "incident",
+  "lifecycle_stage": "loss",
+  "event_date": "2026-12-04",
+  "announcement_date": "2026-12-05",
+  "quantity": 1,
+  "programme_id": "usa-f16-usaf-attrit-2026",
+  "country_id": "usa",
+  "type_id": "f-16",
+  "summary": "A USAF F-16 was lost near the Strait of Hormuz on 4 December 2026 after being struck by what a U.S. official believes was a surface-to-air missile; the pilot ejected and was rescued by a Navy uncrewed surface vessel off Oman."
+ },
+ {
+  "event_id": 1417,
+  "created_at": "2026-12-05T13:43:29.739363+00:00",
+  "event_type": "incident",
+  "lifecycle_stage": "loss",
+  "event_date": "2026-12-04",
+  "announcement_date": "2026-12-05",
+  "quantity": 1,
+  "programme_id": "usa-f16-usaf-attrit-2026",
+  "country_id": "usa",
+  "type_id": "f-16",
+  "summary": "A USAF F-16 was lost near the Strait of Hormuz on 4 December 2026; CENTCOM confirmed the loss and the Pentagon assessed it was likely struck by an Iranian anti-aircraft missile, though a technical malfunction has not been ruled out."
+ },
+ {
+  "event_id": 1437,
+  "created_at": "2026-12-07T16:03:40.245894+00:00",
+  "event_type": "incident",
+  "lifecycle_stage": "loss",
+  "event_date": "2026-12-04",
+  "announcement_date": "2026-12-04",
+  "quantity": 1,
+  "programme_id": "usa-f16-usaf-attrit-2026",
+  "country_id": "usa",
+  "type_id": "f-16",
+  "summary": "A USAF F-16 Fighting Falcon went down near the Strait of Hormuz on December 4, 2026; the cause remains unclear (possible Iranian SAM shoot-down or mechanical failure) but the pilot was successfully rescued."
+ },
+ {
+  "event_id": 1441,
+  "created_at": "2026-12-07T16:04:17.259555+00:00",
+  "event_type": "incident",
+  "lifecycle_stage": "loss",
+  "event_date": "2026-12-04",
+  "announcement_date": "2026-12-06",
+  "quantity": 1,
+  "programme_id": "usa-f16-usaf-attrit-2026",
+  "country_id": "usa",
+  "type_id": "f-16",
+  "summary": "A U.S. Air Force F-16 Fighting Falcon was shot down on 4 December 2026 near the Strait of Hormuz by friendly fire from another U.S. F-16, confirmed by CENTCOM on 6 December 2026 as 'incorrect targeting'; the aircraft was lost but the pilot survived."
+ },
+ {
+  "event_id": 1445,
+  "created_at": "2026-12-07T16:04:47.91724+00:00",
+  "event_type": "incident",
+  "lifecycle_stage": "loss",
+  "event_date": "2026-12-04",
+  "announcement_date": "2026-12-06",
+  "quantity": 1,
+  "programme_id": "usa-f16-usaf-attrit-2026",
+  "country_id": "usa",
+  "type_id": "f-16",
+  "summary": "A USAF F-16 was lost near the Strait of Hormuz on 4 December 2026 after being struck by 'incorrect targeting' from another U.S. aircraft; the pilot ejected safely and was recovered."
+ },
+ {
+  "event_id": 1456,
+  "created_at": "2026-12-08T15:51:12.049556+00:00",
+  "event_type": "incident",
+  "lifecycle_stage": "loss",
+  "event_date": "2026-12-04",
+  "announcement_date": "2026-12-05",
+  "quantity": 1,
+  "programme_id": "usa-f16-usaf-attrit-2026",
+  "country_id": "usa",
+  "type_id": "f-16",
+  "summary": "A USAF F-16 Fighting Falcon was shot down over the Strait of Hormuz on December 4, 2026, confirmed by CENTCOM on December 6 to have been caused by friendly fire ('incorrect targeting') from another U.S. aircraft; the pilot ejected safely and was recovered."
+ }
+]

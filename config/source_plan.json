@@ -1,0 +1,834 @@
+{
+ "countries": [
+  {
+   "country_id": "blr",
+   "country": "Belarus",
+   "primary": "Ministry of Defence of Belarus",
+   "primary_active": false,
+   "control": null,
+   "control_active": false,
+   "fallback": "MILMAG, EDR Magazine, The War Zone",
+   "partner": null,
+   "official_without_feed": [
+    "https://www.mil.by/en/"
+   ],
+   "refused": [],
+   "status": "partial",
+   "gap": "no separate national source with a working feed"
+  },
+  {
+   "country_id": "bgr",
+   "country": "Bulgaria",
+   "primary": null,
+   "primary_active": false,
+   "control": null,
+   "control_active": false,
+   "fallback": "MILMAG, EDR Magazine, The War Zone",
+   "partner": null,
+   "official_without_feed": [
+    "https://www.mod.bg/en/"
+   ],
+   "refused": [
+    "https://www.mod.bg/en/news.html"
+   ],
+   "status": "open",
+   "gap": "official site has no feed; needs a page reader; no separate national source with a working feed"
+  },
+  {
+   "country_id": "cze",
+   "country": "Czechia",
+   "primary": "Czech Ministry of Defence",
+   "primary_active": true,
+   "control": "Armadni noviny",
+   "control_active": false,
+   "fallback": "MILMAG, EDR Magazine, The War Zone",
+   "partner": null,
+   "official_without_feed": [],
+   "refused": [],
+   "status": "ready",
+   "gap": ""
+  },
+  {
+   "country_id": "hun",
+   "country": "Hungary",
+   "primary": "Hungarian Defence Forces",
+   "primary_active": false,
+   "control": "Airportal.hu",
+   "control_active": false,
+   "fallback": "MILMAG, EDR Magazine, The War Zone",
+   "partner": null,
+   "official_without_feed": [],
+   "refused": [
+    "https://htka.hu/"
+   ],
+   "status": "ready",
+   "gap": ""
+  },
+  {
+   "country_id": "pol",
+   "country": "Poland",
+   "primary": "Ministry of National Defence of Poland",
+   "primary_active": false,
+   "control": "Defence24 (ACS-0017)",
+   "control_active": true,
+   "fallback": "MILMAG, EDR Magazine, The War Zone",
+   "partner": null,
+   "official_without_feed": [
+    "https://www.gov.pl/web/national-defence"
+   ],
+   "refused": [],
+   "status": "ready",
+   "gap": ""
+  },
+  {
+   "country_id": "mda",
+   "country": "Moldova",
+   "primary": "Moldovan National Army",
+   "primary_active": false,
+   "control": null,
+   "control_active": false,
+   "fallback": "MILMAG, EDR Magazine, The War Zone",
+   "partner": null,
+   "official_without_feed": [],
+   "refused": [],
+   "status": "partial",
+   "gap": "no separate national source with a working feed"
+  },
+  {
+   "country_id": "rou",
+   "country": "Romania",
+   "primary": "Ministry of National Defence of Romania",
+   "primary_active": false,
+   "control": "Defense Romania",
+   "control_active": false,
+   "fallback": "MILMAG, EDR Magazine, The War Zone",
+   "partner": null,
+   "official_without_feed": [
+    "https://english.mapn.ro/",
+    "https://www.mapn.ro/",
+    "https://www.roaf.ro/"
+   ],
+   "refused": [],
+   "status": "ready",
+   "gap": ""
+  },
+  {
+   "country_id": "rus",
+   "country": "Russia",
+   "primary": "TASS",
+   "primary_active": false,
+   "control": "The Moscow Times",
+   "control_active": false,
+   "fallback": "MILMAG, EDR Magazine, The War Zone",
+   "partner": null,
+   "official_without_feed": [],
+   "refused": [],
+   "status": "ready",
+   "gap": ""
+  },
+  {
+   "country_id": "svk",
+   "country": "Slovakia",
+   "primary": "Slovak Ministry of Defence",
+   "primary_active": true,
+   "control": "Security Magazin",
+   "control_active": false,
+   "fallback": "MILMAG, EDR Magazine, The War Zone",
+   "partner": null,
+   "official_without_feed": [],
+   "refused": [],
+   "status": "ready",
+   "gap": ""
+  },
+  {
+   "country_id": "ukr",
+   "country": "Ukraine",
+   "primary": "Ministry of Defence of Ukraine",
+   "primary_active": false,
+   "control": "Militarnyi (ACS-0009)",
+   "control_active": true,
+   "fallback": "MILMAG, EDR Magazine, The War Zone",
+   "partner": null,
+   "official_without_feed": [],
+   "refused": [
+    "https://www.zsu.gov.ua/en",
+    "https://armyinform.com.ua/tag/povitryani-syly/",
+    "https://www.pravda.com.ua/eng/"
+   ],
+   "status": "ready",
+   "gap": ""
+  },
+  {
+   "country_id": "dnk",
+   "country": "Denmark",
+   "primary": null,
+   "primary_active": false,
+   "control": "OLFI",
+   "control_active": false,
+   "fallback": "MILMAG, EDR Magazine, The War Zone",
+   "partner": null,
+   "official_without_feed": [
+    "https://www.fmn.dk/en/",
+    "https://www.forsvaret.dk/en/"
+   ],
+   "refused": [],
+   "status": "partial",
+   "gap": "official site has no feed; needs a page reader"
+  },
+  {
+   "country_id": "est",
+   "country": "Estonia",
+   "primary": "Ministry of Defence of Estonia",
+   "primary_active": false,
+   "control": "ERR News",
+   "control_active": false,
+   "fallback": "MILMAG, EDR Magazine, The War Zone",
+   "partner": null,
+   "official_without_feed": [],
+   "refused": [
+    "https://news.err.ee/"
+   ],
+   "status": "ready",
+   "gap": ""
+  },
+  {
+   "country_id": "fin",
+   "country": "Finland",
+   "primary": "Finnish Air Force",
+   "primary_active": false,
+   "control": "Lentoposti",
+   "control_active": false,
+   "fallback": "MILMAG, EDR Magazine, The War Zone",
+   "partner": null,
+   "official_without_feed": [
+    "https://www.defmin.fi/en",
+    "https://ilmavoimat.fi/en/"
+   ],
+   "refused": [],
+   "status": "ready",
+   "gap": ""
+  },
+  {
+   "country_id": "isl",
+   "country": "Iceland",
+   "primary": null,
+   "primary_active": false,
+   "control": "Iceland Review",
+   "control_active": false,
+   "fallback": "MILMAG, EDR Magazine, The War Zone",
+   "partner": "NATO air policing contributors",
+   "official_without_feed": [
+    "https://www.government.is/"
+   ],
+   "refused": [],
+   "status": "partial",
+   "gap": "official site has no feed; needs a page reader"
+  },
+  {
+   "country_id": "irl",
+   "country": "Ireland",
+   "primary": null,
+   "primary_active": false,
+   "control": "Irish Examiner",
+   "control_active": false,
+   "fallback": "MILMAG, EDR Magazine, The War Zone",
+   "partner": null,
+   "official_without_feed": [
+    "https://www.military.ie/en/"
+   ],
+   "refused": [
+    "https://www.gov.ie/en/department-of-defence/"
+   ],
+   "status": "partial",
+   "gap": "official site has no feed; needs a page reader"
+  },
+  {
+   "country_id": "lva",
+   "country": "Latvia",
+   "primary": "Ministry of Defence of Latvia",
+   "primary_active": false,
+   "control": "LSM",
+   "control_active": false,
+   "fallback": "MILMAG, EDR Magazine, The War Zone",
+   "partner": null,
+   "official_without_feed": [],
+   "refused": [],
+   "status": "ready",
+   "gap": ""
+  },
+  {
+   "country_id": "ltu",
+   "country": "Lithuania",
+   "primary": null,
+   "primary_active": false,
+   "control": "LRT English",
+   "control_active": false,
+   "fallback": "MILMAG, EDR Magazine, The War Zone",
+   "partner": null,
+   "official_without_feed": [],
+   "refused": [
+    "https://kam.lt/en/",
+    "https://kariuomene.lt/en/"
+   ],
+   "status": "partial",
+   "gap": "official site refuses automated reading"
+  },
+  {
+   "country_id": "nor",
+   "country": "Norway",
+   "primary": null,
+   "primary_active": false,
+   "control": null,
+   "control_active": false,
+   "fallback": "MILMAG, EDR Magazine, The War Zone",
+   "partner": null,
+   "official_without_feed": [
+    "https://www.forsvaret.no/en"
+   ],
+   "refused": [
+    "https://www.regjeringen.no/en/dep/fd/id380/",
+    "https://www.forsvaretsforum.no/luftforsvaret",
+    "https://www.regjeringen.no/en/topics/defence/id215/"
+   ],
+   "status": "open",
+   "gap": "official site has no feed; needs a page reader; no separate national source with a working feed"
+  },
+  {
+   "country_id": "swe",
+   "country": "Sweden",
+   "primary": null,
+   "primary_active": false,
+   "control": "The Local Sweden",
+   "control_active": false,
+   "fallback": "MILMAG, EDR Magazine, The War Zone",
+   "partner": null,
+   "official_without_feed": [
+    "https://www.forsvarsmakten.se/en/",
+    "https://www.fmv.se/english/"
+   ],
+   "refused": [
+    "https://www.government.se/government-of-sweden/ministry-of-defence/"
+   ],
+   "status": "partial",
+   "gap": "official site has no feed; needs a page reader"
+  },
+  {
+   "country_id": "gbr",
+   "country": "United Kingdom",
+   "primary": "Royal Air Force",
+   "primary_active": false,
+   "control": "UK Defence Journal",
+   "control_active": false,
+   "fallback": "MILMAG, EDR Magazine, The War Zone",
+   "partner": null,
+   "official_without_feed": [
+    "https://des.mod.uk/"
+   ],
+   "refused": [
+    "https://www.key.aero/"
+   ],
+   "status": "ready",
+   "gap": ""
+  },
+  {
+   "country_id": "alb",
+   "country": "Albania",
+   "primary": "Ministry of Defence of Albania",
+   "primary_active": false,
+   "control": "Tirana Times",
+   "control_active": false,
+   "fallback": "MILMAG, EDR Magazine, The War Zone",
+   "partner": null,
+   "official_without_feed": [
+    "https://www.mod.gov.al/"
+   ],
+   "refused": [],
+   "status": "ready",
+   "gap": ""
+  },
+  {
+   "country_id": "and",
+   "country": "Andorra",
+   "primary": null,
+   "primary_active": false,
+   "control": null,
+   "control_active": false,
+   "fallback": "MILMAG, EDR Magazine, The War Zone",
+   "partner": "Spain, France",
+   "official_without_feed": [
+    "https://www.govern.ad/"
+   ],
+   "refused": [],
+   "status": "open",
+   "gap": "official site has no feed; needs a page reader; no separate national source with a working feed"
+  },
+  {
+   "country_id": "bih",
+   "country": "Bosnia and Herzegovina",
+   "primary": null,
+   "primary_active": false,
+   "control": null,
+   "control_active": false,
+   "fallback": "MILMAG, EDR Magazine, The War Zone",
+   "partner": null,
+   "official_without_feed": [],
+   "refused": [
+    "https://sarajevotimes.com/"
+   ],
+   "status": "open",
+   "gap": "official site refuses automated reading; no separate national source with a working feed"
+  },
+  {
+   "country_id": "hrv",
+   "country": "Croatia",
+   "primary": "Croatian Ministry of Defence",
+   "primary_active": true,
+   "control": "Obris",
+   "control_active": false,
+   "fallback": "MILMAG, EDR Magazine, The War Zone",
+   "partner": null,
+   "official_without_feed": [],
+   "refused": [],
+   "status": "ready",
+   "gap": ""
+  },
+  {
+   "country_id": "grc",
+   "country": "Greece",
+   "primary": "Hellenic Ministry of Defence",
+   "primary_active": false,
+   "control": "Defence Review Greece",
+   "control_active": false,
+   "fallback": "MILMAG, EDR Magazine, The War Zone",
+   "partner": null,
+   "official_without_feed": [
+    "https://www.haf.gr/en/"
+   ],
+   "refused": [
+    "https://defencereview.gr/"
+   ],
+   "status": "ready",
+   "gap": ""
+  },
+  {
+   "country_id": "vat",
+   "country": "Holy See",
+   "primary": null,
+   "primary_active": false,
+   "control": null,
+   "control_active": false,
+   "fallback": "MILMAG, EDR Magazine, The War Zone",
+   "partner": "Italy",
+   "official_without_feed": [],
+   "refused": [],
+   "status": "open",
+   "gap": "no official channel found; no separate national source with a working feed"
+  },
+  {
+   "country_id": "ita",
+   "country": "Italy",
+   "primary": null,
+   "primary_active": false,
+   "control": "Aviation Report",
+   "control_active": false,
+   "fallback": "MILMAG, EDR Magazine, The War Zone",
+   "partner": null,
+   "official_without_feed": [],
+   "refused": [],
+   "status": "partial",
+   "gap": "no official channel found"
+  },
+  {
+   "country_id": "mlt",
+   "country": "Malta",
+   "primary": null,
+   "primary_active": false,
+   "control": "Times of Malta",
+   "control_active": false,
+   "fallback": "MILMAG, EDR Magazine, The War Zone",
+   "partner": null,
+   "official_without_feed": [],
+   "refused": [
+    "https://afm.gov.mt/"
+   ],
+   "status": "partial",
+   "gap": "official site refuses automated reading"
+  },
+  {
+   "country_id": "mne",
+   "country": "Montenegro",
+   "primary": null,
+   "primary_active": false,
+   "control": null,
+   "control_active": false,
+   "fallback": "MILMAG, EDR Magazine, The War Zone",
+   "partner": null,
+   "official_without_feed": [
+    "https://www.gov.me/en/mod"
+   ],
+   "refused": [
+    "https://www.cdm.me/english/"
+   ],
+   "status": "open",
+   "gap": "official site has no feed; needs a page reader; no separate national source with a working feed"
+  },
+  {
+   "country_id": "mkd",
+   "country": "North Macedonia",
+   "primary": null,
+   "primary_active": false,
+   "control": "MIA",
+   "control_active": false,
+   "fallback": "MILMAG, EDR Magazine, The War Zone",
+   "partner": null,
+   "official_without_feed": [
+    "https://mod.gov.mk/"
+   ],
+   "refused": [],
+   "status": "partial",
+   "gap": "official site has no feed; needs a page reader"
+  },
+  {
+   "country_id": "prt",
+   "country": "Portugal",
+   "primary": "Portuguese Air Force",
+   "primary_active": false,
+   "control": null,
+   "control_active": false,
+   "fallback": "MILMAG, EDR Magazine, The War Zone",
+   "partner": null,
+   "official_without_feed": [
+    "https://www.emfa.pt/"
+   ],
+   "refused": [],
+   "status": "partial",
+   "gap": "no separate national source with a working feed"
+  },
+  {
+   "country_id": "smr",
+   "country": "San Marino",
+   "primary": null,
+   "primary_active": false,
+   "control": null,
+   "control_active": false,
+   "fallback": "MILMAG, EDR Magazine, The War Zone",
+   "partner": "Italy",
+   "official_without_feed": [
+    "https://www.esteri.sm/"
+   ],
+   "refused": [],
+   "status": "open",
+   "gap": "official site has no feed; needs a page reader; no separate national source with a working feed"
+  },
+  {
+   "country_id": "srb",
+   "country": "Serbia",
+   "primary": "Serbian Ministry of Defence",
+   "primary_active": true,
+   "control": "Tango Six",
+   "control_active": false,
+   "fallback": "MILMAG, EDR Magazine, The War Zone",
+   "partner": null,
+   "official_without_feed": [],
+   "refused": [],
+   "status": "ready",
+   "gap": ""
+  },
+  {
+   "country_id": "svn",
+   "country": "Slovenia",
+   "primary": "Ministry of Defence of Slovenia",
+   "primary_active": false,
+   "control": null,
+   "control_active": false,
+   "fallback": "MILMAG, EDR Magazine, The War Zone",
+   "partner": null,
+   "official_without_feed": [
+    "https://www.slovenskavojska.si/en/"
+   ],
+   "refused": [],
+   "status": "partial",
+   "gap": "no separate national source with a working feed"
+  },
+  {
+   "country_id": "esp",
+   "country": "Spain",
+   "primary": "Ministry of Defence of Spain",
+   "primary_active": false,
+   "control": "Infodefensa",
+   "control_active": false,
+   "fallback": "MILMAG, EDR Magazine, The War Zone",
+   "partner": null,
+   "official_without_feed": [
+    "https://www.defensa.gob.es/",
+    "https://ejercitodelaire.defensa.gob.es/",
+    "https://emad.defensa.gob.es/en/"
+   ],
+   "refused": [
+    "https://ejercitodelaire.defensa.gob.es/EA/ejercitodelaire/es/actualidad/noticias/"
+   ],
+   "status": "ready",
+   "gap": ""
+  },
+  {
+   "country_id": "aut",
+   "country": "Austria",
+   "primary": null,
+   "primary_active": false,
+   "control": "Austrian Wings",
+   "control_active": false,
+   "fallback": "MILMAG, EDR Magazine, The War Zone",
+   "partner": null,
+   "official_without_feed": [
+    "https://www.bundesheer.at/"
+   ],
+   "refused": [
+    "https://www.bundesheer.at/aktuell/"
+   ],
+   "status": "partial",
+   "gap": "official site has no feed; needs a page reader"
+  },
+  {
+   "country_id": "bel",
+   "country": "Belgium",
+   "primary": "Government of Belgium news",
+   "primary_active": false,
+   "control": "Hangar Flying",
+   "control_active": false,
+   "fallback": "MILMAG, EDR Magazine, The War Zone",
+   "partner": null,
+   "official_without_feed": [
+    "https://www.mil.be/"
+   ],
+   "refused": [
+    "https://www.mil.be/en/news/"
+   ],
+   "status": "ready",
+   "gap": ""
+  },
+  {
+   "country_id": "fra",
+   "country": "France",
+   "primary": null,
+   "primary_active": false,
+   "control": "Zone Militaire (Opex360)",
+   "control_active": false,
+   "fallback": "MILMAG, EDR Magazine, The War Zone",
+   "partner": null,
+   "official_without_feed": [
+    "https://www.defense.gouv.fr/",
+    "https://www.defense.gouv.fr/air"
+   ],
+   "refused": [],
+   "status": "partial",
+   "gap": "official site has no feed; needs a page reader"
+  },
+  {
+   "country_id": "deu",
+   "country": "Germany",
+   "primary": null,
+   "primary_active": false,
+   "control": "hartpunkt",
+   "control_active": false,
+   "fallback": "MILMAG, EDR Magazine, The War Zone",
+   "partner": null,
+   "official_without_feed": [
+    "https://www.bmvg.de/de",
+    "https://www.bundeswehr.de/de/organisation/luftwaffe"
+   ],
+   "refused": [],
+   "status": "partial",
+   "gap": "official site has no feed; needs a page reader"
+  },
+  {
+   "country_id": "lie",
+   "country": "Liechtenstein",
+   "primary": null,
+   "primary_active": false,
+   "control": null,
+   "control_active": false,
+   "fallback": "MILMAG, EDR Magazine, The War Zone",
+   "partner": "Switzerland, Austria",
+   "official_without_feed": [
+    "https://www.regierung.li/"
+   ],
+   "refused": [],
+   "status": "open",
+   "gap": "official site has no feed; needs a page reader; no separate national source with a working feed"
+  },
+  {
+   "country_id": "lux",
+   "country": "Luxembourg",
+   "primary": "Luxembourg Directorate of Defence",
+   "primary_active": false,
+   "control": null,
+   "control_active": false,
+   "fallback": "MILMAG, EDR Magazine, The War Zone",
+   "partner": null,
+   "official_without_feed": [],
+   "refused": [],
+   "status": "partial",
+   "gap": "no separate national source with a working feed"
+  },
+  {
+   "country_id": "mco",
+   "country": "Monaco",
+   "primary": "Government of Monaco",
+   "primary_active": false,
+   "control": null,
+   "control_active": false,
+   "fallback": "MILMAG, EDR Magazine, The War Zone",
+   "partner": "France",
+   "official_without_feed": [],
+   "refused": [],
+   "status": "partial",
+   "gap": "no separate national source with a working feed"
+  },
+  {
+   "country_id": "nld",
+   "country": "Netherlands",
+   "primary": null,
+   "primary_active": false,
+   "control": "Up in the Sky",
+   "control_active": false,
+   "fallback": "MILMAG, EDR Magazine, The War Zone",
+   "partner": null,
+   "official_without_feed": [
+    "https://www.ministryofdefence.nl/service/rss"
+   ],
+   "refused": [
+    "https://www.defensie.nl/service/rss",
+    "https://www.defensie.nl/actueel/nieuws"
+   ],
+   "status": "partial",
+   "gap": "official site has no feed; needs a page reader"
+  },
+  {
+   "country_id": "che",
+   "country": "Switzerland",
+   "primary": null,
+   "primary_active": false,
+   "control": "Skynews.ch",
+   "control_active": false,
+   "fallback": "MILMAG, EDR Magazine, The War Zone",
+   "partner": null,
+   "official_without_feed": [
+    "https://www.vbs.admin.ch/en",
+    "https://www.vtg.admin.ch/en"
+   ],
+   "refused": [
+    "https://www.vbs.ch/en/news"
+   ],
+   "status": "partial",
+   "gap": "official site has no feed; needs a page reader"
+  },
+  {
+   "country_id": "cyp",
+   "country": "Cyprus",
+   "primary": null,
+   "primary_active": false,
+   "control": "Cyprus Mail",
+   "control_active": false,
+   "fallback": "MILMAG, EDR Magazine, The War Zone",
+   "partner": null,
+   "official_without_feed": [],
+   "refused": [
+    "https://mod.gov.cy/en/"
+   ],
+   "status": "partial",
+   "gap": "official site refuses automated reading"
+  },
+  {
+   "country_id": "tur",
+   "country": "Turkey",
+   "primary": null,
+   "primary_active": false,
+   "control": "Savunma Sanayi ST",
+   "control_active": false,
+   "fallback": "MILMAG, EDR Magazine, The War Zone",
+   "partner": null,
+   "official_without_feed": [],
+   "refused": [],
+   "status": "partial",
+   "gap": "no official channel found"
+  },
+  {
+   "country_id": "geo",
+   "country": "Georgia",
+   "primary": null,
+   "primary_active": false,
+   "control": "Civil Georgia",
+   "control_active": false,
+   "fallback": "MILMAG, EDR Magazine, The War Zone",
+   "partner": null,
+   "official_without_feed": [],
+   "refused": [
+    "https://mod.gov.ge/en"
+   ],
+   "status": "partial",
+   "gap": "official site refuses automated reading"
+  },
+  {
+   "country_id": "arm",
+   "country": "Armenia",
+   "primary": "Ministry of Defence of Armenia",
+   "primary_active": false,
+   "control": null,
+   "control_active": false,
+   "fallback": "MILMAG, EDR Magazine, The War Zone",
+   "partner": null,
+   "official_without_feed": [
+    "https://www.mil.am/en"
+   ],
+   "refused": [
+    "https://armenpress.am/en"
+   ],
+   "status": "partial",
+   "gap": "no separate national source with a working feed"
+  },
+  {
+   "country_id": "aze",
+   "country": "Azerbaijan",
+   "primary": "Ministry of Defence of Azerbaijan",
+   "primary_active": false,
+   "control": null,
+   "control_active": false,
+   "fallback": "MILMAG, EDR Magazine, The War Zone",
+   "partner": null,
+   "official_without_feed": [],
+   "refused": [],
+   "status": "partial",
+   "gap": "no separate national source with a working feed"
+  },
+  {
+   "country_id": "kaz",
+   "country": "Kazakhstan",
+   "primary": "Ministry of Defence of Kazakhstan",
+   "primary_active": false,
+   "control": null,
+   "control_active": false,
+   "fallback": "MILMAG, EDR Magazine, The War Zone",
+   "partner": null,
+   "official_without_feed": [],
+   "refused": [],
+   "status": "partial",
+   "gap": "no separate national source with a working feed"
+  },
+  {
+   "country_id": "xkx",
+   "country": "Kosovo",
+   "primary": null,
+   "primary_active": false,
+   "control": "Balkan Insight",
+   "control_active": false,
+   "fallback": "MILMAG, EDR Magazine, The War Zone",
+   "partner": "KFOR (NATO)",
+   "official_without_feed": [
+    "https://mod.rks-gov.net/"
+   ],
+   "refused": [],
+   "status": "partial",
+   "gap": "official site has no feed; needs a page reader"
+  }
+ ]
+}

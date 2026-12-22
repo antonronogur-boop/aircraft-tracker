@@ -126,6 +126,41 @@ const req = (method, p, headers = {}) => new Request(BASE + p, { method, headers
   m = await M.middleware(nreq("GET", "/weekly/2026-W46/command"));
   ok("deployment not configured: public read still passes", passed(m));
 
+  console.log("\nPreview / Production isolation (VERCEL_ENV)");
+  set(ENV);
+  for (const v of ["preview", "development"]) {
+    r = await A.authenticate(req("POST", "/api/x", { authorization: "Bearer " + TOKEN_A }), { ...ENV, VERCEL_ENV: v });
+    ok(`VERCEL_ENV=${v}: a valid reviewer token still cannot write → 503`, !r.ok && r.status === 503 && /non-production/.test(r.error));
+    process.env.VERCEL_ENV = v;
+    m = await M.middleware(nreq("POST", "/api/admin/review", { authorization: "Bearer " + TOKEN_A }));
+    ok(`VERCEL_ENV=${v}: POST /api/admin/review → 503 at the middleware`, m.status === 503);
+    m = await M.middleware(nreq("POST", "/api/command-brief/2026-W46/draft", { authorization: "Bearer " + TOKEN_A }));
+    ok(`VERCEL_ENV=${v}: POST draft → 503 at the middleware`, m.status === 503);
+    m = await M.middleware(nreq("GET", "/weekly/2026-W46/command"));
+    ok(`VERCEL_ENV=${v}: public read still passes`, passed(m));
+  }
+  process.env.VERCEL_ENV = "production";
+  m = await M.middleware(nreq("POST", "/api/admin/review", { authorization: "Bearer " + TOKEN_A }));
+  ok("VERCEL_ENV=production: an authenticated write passes the middleware", passed(m));
+  delete process.env.VERCEL_ENV;
+  m = await M.middleware(nreq("POST", "/api/admin/review", { authorization: "Bearer " + TOKEN_A }));
+  ok("no VERCEL_ENV (local next start / tests): unchanged", passed(m));
+  {
+    const review = jiti("../src/app/api/admin/review/route.ts");
+    const draft = jiti("../src/app/api/command-brief/[week]/draft/route.ts");
+    const sent = [];
+    const realFetch = global.fetch;
+    global.fetch = async (u, i) => { sent.push(String(u)); return new Response("[]", { status: 200 }); };
+    process.env.VERCEL_ENV = "preview";
+    process.env.NEXT_PUBLIC_SUPABASE_URL = "https://db.example"; process.env.SUPABASE_SERVICE_ROLE_KEY = "service-test-key";
+    const rr = await review.POST(nreq("POST", "/api/admin/review", { authorization: "Bearer " + TOKEN_A, "content-type": "application/json" }));
+    const dr = await draft.POST(nreq("POST", "/api/command-brief/2026-W46/draft", { authorization: "Bearer " + TOKEN_A, "content-type": "application/json" }), { params: { week: "2026-W46" } });
+    ok("preview: the route handlers refuse too (defence in depth) and make NO database call, even with a service key present",
+       rr.status === 503 && dr.status === 503 && sent.length === 0, `${rr.status}/${dr.status}, ${sent.length} call(s)`);
+    delete process.env.VERCEL_ENV; delete process.env.SUPABASE_SERVICE_ROLE_KEY; delete process.env.NEXT_PUBLIC_SUPABASE_URL;
+    global.fetch = realFetch;
+  }
+
   console.log(`\n${fails.length ? "FAIL" : "PASS"} — auth unit tests (${fails.length} failure(s))`);
   process.exit(fails.length ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });
