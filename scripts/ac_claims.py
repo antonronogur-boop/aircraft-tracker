@@ -18,13 +18,14 @@ it appears. Pure functions: no model, no database, no network.
 """
 import hashlib
 import re
+import ac_text
 
 VERSION = "claims-1"
 FACT, ANALYSIS, JUDGEMENT = "fact", "analysis", "judgement"
 
 
 def _sentences(text):
-    return [s for s in re.split(r"(?<!\bU\.S\.)(?<!\bU\.K\.)(?<=[.!?])\s+", (text or "").strip()) if s]
+    return ac_text.split(text)
 
 
 def norm(text):

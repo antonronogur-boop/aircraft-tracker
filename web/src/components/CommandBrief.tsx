@@ -488,9 +488,9 @@ function Page4({ b, idx }: { b: CommandBriefV2; idx: SrcIndex }) {
           {p.global.items.length === 0
             ? <p className="py-1 text-center text-[9.5px] font-semibold text-slate-600">{p.global.empty}</p>
             : <div className="grid grid-cols-2 gap-1.5">{p.global.items.map((it) => <ItemCard key={it.ref} it={it} idx={idx} />)}</div>}
-          <div>
+          <div className="flex min-h-0 flex-col" style={{ flex: "0 1 auto" }}>
             <p className="mb-0.5 text-[9px] font-bold uppercase tracking-wide text-slate-700">Global hotspots</p>
-            <div className="cb-map mx-auto w-[88%] overflow-hidden rounded border border-slate-300"
+            <div className="cb-map cb-map-fit mx-auto min-h-0 w-[88%] overflow-hidden rounded border border-slate-300"
                  dangerouslySetInnerHTML={{ __html: globalMapSvg(p.map_global) }} />
             <p className="mt-0.5 flex flex-wrap items-center gap-1 text-[8.5px] text-slate-600">
               SIG {[1, 2, 3, 4, 5].map((s) => (
@@ -500,7 +500,7 @@ function Page4({ b, idx }: { b: CommandBriefV2; idx: SrcIndex }) {
               <span className="text-[8px] text-slate-500">— {p.map_global.caption}</span>
             </p>
           </div>
-          <div className="text-[9.2px] leading-[1.3] text-slate-900">
+          <div className="shrink-0 text-[9.2px] leading-[1.3] text-slate-900">
             <p className="border-b-2 border-slate-800 pb-0.5 text-[10px] font-bold uppercase tracking-wide">Outlook &amp; expected observables — next 7–30 days</p>
             <ul className="mt-0.5 space-y-0.5">
               {p.outlook.map((o, i) => (

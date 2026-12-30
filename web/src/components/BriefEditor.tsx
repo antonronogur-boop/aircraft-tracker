@@ -12,13 +12,16 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { CommandBrief } from "@/components/CommandBrief";
 import type { CommandBriefV2 } from "@/lib/briefTypes";
 import {
-  applyDraft, applyOps, baseItems, fieldId, itemId, statusLabel, DraftError,
+  applyDraft, applyOps, baseItems, fieldId, itemId, reasonProblem, splitFieldId, splitItemId, statusLabel, DraftError,
   type BriefDraft, type DraftOp, type DraftStatus, type DraftState,
 } from "@/lib/briefDraft";
 import {
   PRESENTATION, controlledFields, copyFields, getField, hardLimit, type SchemaBlock,
 } from "@/lib/presentation";
-import type { GateResult } from "@/lib/releaseGate";
+import { fixFor, type GateResult } from "@/lib/releaseGate";
+
+/** Regeneration runs on GitHub (it costs model calls); the reviewer starts it. */
+const REGENERATE_URL = "https://github.com/antonronogur-boop/aircraft-tracker/actions/workflows/weekly_digest.yml";
 
 export interface EditorPayload extends DraftState {
   week_label: string; generated_at: string; template_version: string; brief: CommandBriefV2;
@@ -88,15 +91,15 @@ export function BriefEditor({ initial }: { initial: EditorPayload }) {
   const pendingOps = useMemo<DraftOp[]>(() => {
     const ops: DraftOp[] = [];
     for (const [id, value] of Object.entries(edits)) {
-      const [b, k, f] = id.split("/");
+      const [b, k, f] = splitFieldId(id);
       ops.push({ type: "set", block: b, key: k, field: f, value });
     }
     for (const id of reverts) {
-      const [b, k, f] = id.split("/");
+      const [b, k, f] = splitFieldId(id);
       ops.push({ type: "revert", block: b, key: k, field: f });
     }
     for (const [id, hide] of Object.entries(vis)) {
-      const [b, k] = id.split("/");
+      const [b, k] = splitItemId(id);
       ops.push({ type: hide ? "hide" : "show", block: b, key: k });
     }
     for (const [b, keys] of Object.entries(orders)) ops.push({ type: "order", block: b, keys });
@@ -128,6 +131,7 @@ export function BriefEditor({ initial }: { initial: EditorPayload }) {
     if (!root) return;
     const out: Record<string, number> = {};
     let measured = 0;
+    root.classList.add("cb-measuring");
     root.querySelectorAll<HTMLElement>(".cb-page").forEach((pg) => {
       const n = pg.getAttribute("data-cb-page") ?? "?";
       const body = pg.querySelector<HTMLElement>(".cb-body");
@@ -143,6 +147,7 @@ export function BriefEditor({ initial }: { initial: EditorPayload }) {
       });
       if (over > 2) out[n] = Math.round(over);
     });
+    root.classList.remove("cb-measuring");
     setOverflow(out);
     setPagesMeasured(measured);
   }, [shown]);
@@ -188,8 +193,10 @@ export function BriefEditor({ initial }: { initial: EditorPayload }) {
   const gate = srv.gate ?? null;
   const gateBlocks = !gate || gate.blocking.length > 0;
   const override = (findingId: string) => {
-    const reason = window.prompt("Documented reason for overriding this finding (at least 20 characters). It is logged and travels with the release:") ?? "";
-    if (reason.trim().length < 20) { setMsg({ kind: "err", text: "Override not saved: the reason must be at least 20 characters." }); return; }
+    const reason = window.prompt("Why is this acceptable? Write one sentence. It is logged and travels with the release. Never paste your access key here:") ?? "";
+    if (!reason.trim()) return;
+    const problem = reasonProblem(reason);
+    if (problem) { setMsg({ kind: "err", text: `Override not saved: ${problem}.` }); return; }
     void post([{ type: "gate_override", finding_id: findingId, reason: reason.trim() }], "Override recorded.");
   };
   const overflowPages = Object.keys(overflow);
@@ -385,9 +392,12 @@ export function BriefEditor({ initial }: { initial: EditorPayload }) {
                     {ov && <span className="text-emerald-300"> — overridden by {ov.by}: {ov.reason}</span>}
                     {open && f.overridable && actor && (
                       <button type="button" disabled={busy} onClick={() => override(f.id)} data-action="gate-override"
-                              className="ml-2 rounded border border-amber-600 px-1.5 text-amber-200">override with reason</button>
+                              className="ml-2 rounded border border-amber-600 px-1.5 text-amber-200">confirm with a reason</button>
                     )}
-                    {open && !f.overridable && <span className="text-slate-500"> (not overridable — fix the cause or regenerate)</span>}
+                    {open && <span className="block text-slate-300" data-gate-fix={f.code}>→ {fixFor(f).text}{" "}
+                      {fixFor(f).action === "review" && <a href="/admin/review" target="_blank" rel="noopener noreferrer" className="text-sky-300 underline">Open the review page</a>}
+                      {fixFor(f).action === "regenerate" && <a href={REGENERATE_URL} target="_blank" rel="noopener noreferrer" className="text-sky-300 underline">Regenerate (GitHub → Run workflow, write a reason)</a>}
+                    </span>}
                   </li>
                 );
               })}

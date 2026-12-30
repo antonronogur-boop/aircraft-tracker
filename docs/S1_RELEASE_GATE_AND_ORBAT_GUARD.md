@@ -104,3 +104,20 @@ A kódvédelem egy módosított ágban kikerülhető; a tartós megoldás a GitH
 - Az éles jogosultságok és a Vercel Preview változók ténylegesen csak a preflight / kézi ellenőrzés után ismertek.
 
 ## 8. Élesítési terv — `docs/S1_DEPLOYMENT.md`
+
+
+## Kapu s1-3 (HF-03, 2026-12-30) — a W53 kiadás tanulságai
+
+A W53-at a kapu 13 megállapítással tiltotta; ezek nagy részét a szerkesztőben nem lehetett megszüntetni. Változás:
+
+| Szabály | Eddig | Mostantól |
+|---|---|---|
+| G6, jóváhagyás a generálás után | tiltott („regenerate”), így a függő esemény zsákutca volt (függő → G1, jóváhagyott → G6) | nem változásnak számít; a szöveg ugyanaz |
+| G6, elutasítás vagy tartalmi módosítás | tilt, nem felülbírálható | változatlan |
+| Hatásidő-ellentmondás | a régi megállapítás akkor is tiltott, ha a rekord már egyezett | a jelenlegi rekordot nézi |
+| Forrásban nem szereplő típusjel | nem volt felülbírálható | ha már sehol nincs a szövegben: megszűnik; ha benne van: elemzői indoklással zárható |
+| „analyst review required” szövegezési megállapítás | nem volt felülbírálható | elemzői indoklással zárható (ez maga a review) |
+| Tagsági / szövetségi tényhiba, visszatartott ítélet, adatellentmondás, hiányzó forrás, túlcsordulás | nem felülbírálható | változatlan |
+| Indoklás | bármilyen 20 karakter | mondat; hozzáférési kulcsnak látszó szöveget nem tárol |
+
+Minden megállapítás mellett ott áll a következő lépés (`fixFor`). Újragenerálás: GitHub → Actions → weekly digest → Run workflow, indoklással. A még ki nem adott draft régi szövegre írt módosításai ilyenkor a naplóba kerülnek, nem maradnak „stale” állapotban.

@@ -1,7 +1,7 @@
 # COMMAND AIR INTELLIGENCE BRIEF — SOP
 
 **Standard Operating Procedure a heti Command Air Intelligence Brief elkészítéséhez, szerkesztéséhez, jóváhagyásához és kiadásához.**
-Template: **v1.1** (`config/command_brief_presentation.json`) · Rövid változat: [`Command_Brief_Quick_Guide.md`](Command_Brief_Quick_Guide.md)
+Template: **v1.2** (`config/command_brief_presentation.json`) · Rövid változat: [`Command_Brief_Quick_Guide.md`](Command_Brief_Quick_Guide.md)
 
 > Mérce: egy megfelelően képzett légierős / felderítő elemző a rendszerrel vagy a Word-template-tel — a PO jelenléte nélkül — ugyanabban a szakmai és vizuális szabványban elő tudja állítani a heti briefet.
 

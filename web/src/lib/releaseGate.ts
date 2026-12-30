@@ -18,8 +18,15 @@
 //   G5  generation / rendering error (truncation marker, empty mandatory
 //       section, report generator error)                  — overridable
 //   G6  a referenced event changed AFTER the report was generated
-//       (status decided, content updated) — re-check and regenerate
+//       (rejected, content updated) — re-check and regenerate
 //                                                         — never overridable
+//       s1-3 (W53, 2026-12-30): an APPROVAL after generation is not a change.
+//       It is what G1 asks for, and the text stays what it was. Before, an
+//       event pending at generation blocked the release for good: pending →
+//       G1, approved → G6.
+//   Every blocking finding must have a way out in the editor or one stated
+//   next step (fixFor). A wording finding is cleared when its cause is no
+//   longer in the text, or by the analyst's documented review.
 // Overrides (D6, 2026-11-22): only findings marked overridable; each needs a
 // documented reason (≥ 20 characters), is logged with reviewer and time, and
 // travels with the release record. A real data contradiction or missing
@@ -27,7 +34,7 @@
 
 import type { CommandBriefV2 } from "@/lib/briefTypes";
 
-export const GATE_VERSION = "s1-2";
+export const GATE_VERSION = "s1-3";
 
 export type GateCode = "G1" | "G2" | "G3" | "G4" | "G5" | "G5R" | "G6";
 
@@ -110,7 +117,17 @@ const QA_RULES: { rx: RegExp; blocking: boolean; overridable: boolean; needsPres
   // Wording rules: the analyst can fix the published copy in the editor and
   // document it — overridable with a reason.
   { rx: /trend claim|present-tense capability verb|superlative|capability overreach/i, blocking: true, overridable: true, needsPresence: true },
-  { rx: /unresolved after rewrite|analyst review required/i, blocking: true, overridable: false, needsPresence: true },
+  // An alliance / membership error is a fact, not a matter of wording.
+  { rx: /FACT ERROR/, blocking: true, overridable: false, needsPresence: true },
+  { rx: /effect timing contradicts/i, blocking: true, overridable: false, needsPresence: false },
+  { rx: /designation not present/i, blocking: true, overridable: true, needsPresence: true },
+  // The check asks for an analyst's review; the documented reason IS that review.
+  { rx: /unresolved after rewrite|analyst review required/i, blocking: true, overridable: true, needsPresence: true },
+  // Wording checks (scripts/ac_intel.py run_self_checks), listed one by one: an
+  // unlisted check stays blocking and not overridable.
+  { rx: /beyond procurement evidence|schedule performance|trend language|deterministic language|assertive judgement|described as a purchase|grammar artifact|duplicated word|redundant duration|dismissive rhetoric|absolute inventory claim|quantifiable\/measured|engagement mechanism|loss mechanism|wreckage recovery|undisclosed operator|before certification\/clearance|self-sufficiency claim|generalises from a single incident|combat capability from procurement|gaps say is unknown/i, blocking: true, overridable: true, needsPresence: true },
+  { rx: /ORBAT baseline anomaly/i, blocking: true, overridable: true, needsPresence: false },
+  { rx: /event-layer summary \(annex\)|volume change may be presented|figure attributed to the wrong programme/i, blocking: true, overridable: true, needsPresence: false },
   { rx: /without a capability effect horizon|without a capability effect date/i, blocking: true, overridable: true, needsPresence: true },
   { rx: /same event used in multiple developments/i, blocking: true, overridable: true, needsPresence: true },
   { rx: /ORBAT stage downgraded|variant-level action has no variant-level baseline/i, blocking: false, overridable: true, needsPresence: false },
@@ -172,7 +189,8 @@ export function evaluateGate(input: {
 
   // ---- G1 / G6 / G4(event) — every event behind the published content ----
   const ids = new Set<number>();
-  for (const ref of refs.keys()) eventsOf(ref).forEach((i) => ids.add(i));
+  const usedBy = new Map<number, string[]>();
+  for (const ref of refs.keys()) eventsOf(ref).forEach((i) => { ids.add(i); usedBy.set(i, [...(usedBy.get(i) ?? []), ref]); });
   if (events === null) {
     add("G1", "events", "unavailable", "the current review state of the referenced events could not be read — the gate fails closed", false);
   } else {
@@ -181,10 +199,10 @@ export function evaluateGate(input: {
       const ev = events.get(id);
       if (!ev) { add("G1", `event #${id}`, "missing", `event #${id} no longer exists`, false); continue; }
       if (ev.review_status !== "approved") {
-        add("G1", `event #${id}`, ev.review_status, `event #${id} is ${ev.review_status} — a judgement built on it cannot be released`, false);
+        add("G1", `event #${id}`, ev.review_status, `event #${id} is ${ev.review_status} — a judgement built on it cannot be released (used in ${(usedBy.get(id) ?? []).join(", ")})`, false);
       }
       if (!Number.isNaN(gen)) {
-        const later = [["decided", ev.reviewed_at], ["updated", ev.updated_at], ["re-assessed", ev.assessment_updated_at]]
+        const later = [["decided", ev.review_status === "approved" ? null : ev.reviewed_at], ["updated", ev.updated_at], ["re-assessed", ev.assessment_updated_at]]
           .filter(([, t]) => t && Date.parse(String(t)) > gen + 1000).map(([w]) => w);
         if (later.length) {
           add("G6", `event #${id}`, later.join("+"),
@@ -234,9 +252,23 @@ export function evaluateGate(input: {
         || [...devs.values()].some((d) => (d.display_label ?? d.title ?? "").toLowerCase().includes(item.toLowerCase()) && d.ref && refs.has(d.ref));
       if (!present) continue;
     }
+    // Stale findings: the check is judged on what stands there now.
+    if (/effect timing contradicts/i.test(c.check ?? "")) {
+      const k = kjs.get(item.split(" / ")[0].trim());
+      const sup = [...devs.values()].filter((d) => (d.event_ids ?? []).some((e) => (k?.supporting_event_ids ?? []).includes(e)));
+      if (!k || !refs.has(k.id as string) || sup.some((d) => d.effect_timing === k.effect_timing)) continue;
+    }
+    const codes = /designation not present[^(]*\(([^)]+)\)/i.exec(c.check ?? "")?.[1].split(",").map((x) => x.trim().toLowerCase()).filter(Boolean) ?? [];
+    if (codes.length) {
+      const hay = `${published} ${JSON.stringify(payload.developments ?? []).toLowerCase()}`.replace(/ /g, "-");
+      if (!codes.some((x) => hay.includes(x))) continue;
+    }
     add("G2", item || "report", norm(c.check).slice(0, 60), `QA: ${c.check} — ${item}`, rule ? rule.overridable : false);
   }
-  if (/review required|error|failed/i.test(payload.report_meta?.status ?? "")) {
+  // "analyst review required" only says that there are findings; each of them
+  // is judged above. The status alone counts when it reports a failure.
+  if (/error|failed/i.test(payload.report_meta?.status ?? "")
+      || (/review required/i.test(payload.report_meta?.status ?? "") && !(payload.self_checks ?? []).length)) {
     add("G2", "report", "status", `the report generator flagged the report: "${payload.report_meta?.status}"`, true);
   }
 
@@ -367,6 +399,18 @@ export function evaluateGate(input: {
     events_checked: ids.size, findings, overridden: valid, blocking,
     render: renderState, render_report: input.render,
   };
+}
+
+/** What the reviewer has to do, in one plain sentence. */
+export function fixFor(f: GateFinding): { text: string; action?: "review" | "regenerate" } {
+  if (f.code === "G1" && /is pending/.test(f.text)) return { text: "Approve or reject this event on the review page, then reload.", action: "review" };
+  if (f.code === "G1" && /is rejected|no longer exists/.test(f.text)) return { text: "The text still rests on a rejected event. Regenerate the report.", action: "regenerate" };
+  if (f.code === "G6") return { text: "The event changed after the report was written. Regenerate the report.", action: "regenerate" };
+  if (f.code === "G5R" && f.item.startsWith("page")) return { text: `Shorten or hide items on ${f.item}.` };
+  if (f.code === "G2" && /withheld/i.test(f.text)) return { text: "Hide the item, or remove the sentence that repeats the withheld judgement." };
+  if (f.code === "G3" || f.code === "G4" || (f.code === "G2" && !f.overridable)) return { text: "Hide the item everywhere it stands, or regenerate the report.", action: "regenerate" };
+  if (f.overridable) return { text: "Check the wording and correct it if needed, then confirm with a one-sentence reason." };
+  return { text: "Reload the page; if it stays, regenerate the report.", action: "regenerate" };
 }
 
 /** Event ids the gate needs the live state of (for the API to fetch). */

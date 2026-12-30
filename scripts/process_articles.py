@@ -16,6 +16,7 @@ Env:  SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, ANTHROPIC_API_KEY
 import json
 import os
 import re
+from datetime import date
 import sys
 import time
 import urllib.request
@@ -260,8 +261,9 @@ def call_claude(client, article):
         or article.get("title", "")
     if not body:
         return None, "no_content"
-    content = "TITLE: {}\nURL: {}\nARTICLE TEXT:\n{}".format(
-        article.get("title", ""), article.get("url", ""), body)
+    published = str(article.get("publish_date") or article.get("collected_date") or "")[:10]
+    content = "TITLE: {}\nPUBLISHED: {}\nURL: {}\nARTICLE TEXT:\n{}".format(
+        article.get("title", ""), published or "unknown", article.get("url", ""), body)
 
     last_err = None
     # RH-06: egy LOGIKAI hivas; minden kiserlet kulon konyvelesi sor.
@@ -303,9 +305,36 @@ def call_claude(client, article):
             raw = raw[4:]
         raw = raw.strip()
     try:
-        return json.loads(raw), None
+        return correct_years(json.loads(raw), published, "{} {}".format(article.get("title", ""), body)), None
     except json.JSONDecodeError:
         return None, "json_parse_error"
+
+
+def correct_years(result, published, source_text):
+    """"on 9 December" in an article of 10 December 2026 is 2026. Until the
+    publication date was sent along, the model had to guess and wrote 2024;
+    the event then counted as old news and was left out of the week.
+    Corrected only if the article itself never names the guessed year and the
+    same day in the year of publication lies just before the article."""
+    try:
+        pub = date.fromisoformat(published)
+    except ValueError:
+        return result
+    for ev in (result.get("events") or []) if isinstance(result, dict) else []:
+        m = re.match(r"^(20\d\d)-(\d\d)-(\d\d)$", str(ev.get("event_date") or ""))
+        if not m or int(m.group(1)) >= pub.year or m.group(1) in source_text:
+            continue
+        for year in (pub.year, pub.year - 1):       # a January article on December
+            try:
+                day = date(year, int(m.group(2)), int(m.group(3)))
+            except ValueError:
+                continue
+            if -1 <= (pub - day).days <= 45 and year != int(m.group(1)):
+                ev["event_date"] = day.isoformat()
+                ev["summary"] = re.sub(r"\b" + m.group(1) + r"\b", str(year), str(ev.get("summary") or ""))
+                print("    [date] year {} is not in the article, published {} -> {}".format(m.group(1), published, ev["event_date"]))
+                break
+    return result
 
 
 LIFECYCLE_STAGES = {

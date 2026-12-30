@@ -33,6 +33,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ac_claims  # noqa: E402
+import ac_text  # noqa: E402
 import ac_state  # noqa: E402
 
 RELEASE_VERSION = "p0-1"      # rule family; claim model: ac_claims.VERSION
@@ -100,7 +101,7 @@ def kw(text):
 
 
 def sentences(text):
-    return [s for s in re.split(r"(?<!\bU\.S\.)(?<!\bU\.K\.)(?<=[.!?])\s+", (text or "").strip()) if s]
+    return ac_text.split(text)
 
 
 def event_ids_in(text):

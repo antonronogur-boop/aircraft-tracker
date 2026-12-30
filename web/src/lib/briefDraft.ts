@@ -80,6 +80,22 @@ export function stableStringify(v: unknown): string {
 const clone = <T,>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
 export const fieldId = (b: string, k: string, f: string) => `${b}/${k}/${f}`;
 export const itemId = (b: string, k: string) => `${b}/${k}`;
+/** The item key may itself contain "/" ("F-35 Block 4 / ODIN upgrade"):
+ *  the block ends at the first slash, the field starts after the last. */
+export function splitFieldId(id: string): [string, string, string] {
+  const i = id.indexOf("/"), j = id.lastIndexOf("/");
+  return [id.slice(0, i), id.slice(i + 1, j), id.slice(j + 1)];
+}
+export const splitItemId = (id: string): [string, string] => [id.slice(0, id.indexOf("/")), id.slice(id.indexOf("/") + 1)];
+
+/** A reason is a sentence. A pasted access key must never be stored: the log
+ *  travels with the release. */
+export function reasonProblem(reason: string): string | null {
+  const r = reason.trim();
+  if (/[A-Za-z0-9_\-+/=]{32,}/.test(r)) return "this looks like an access key, not a reason — nothing was saved";
+  if (r.length < 20 || r.split(/\s+/).length < 3) return "write a reason in words (at least 20 characters, three words)";
+  return null;
+}
 
 /* Regi (S-13 javitas elotti) briefek: a kontextus-forras a "used_by"
  * mezoben szerepelt. Megjeleniteskor szetvalasztjuk — a tarolt adathoz nem
@@ -166,7 +182,7 @@ export function draftState(draft: BriefDraft | null | undefined, brief: CommandB
   const cur = hashBase(brief, hash);
   const stale: string[] = [];
   for (const [id, ov] of Object.entries(d.overrides)) {
-    const [b, k, f] = id.split("/");
+    const [b, k, f] = splitFieldId(id);
     const blk = schemaBlock(b);
     const it = blk ? baseItems(brief, blk).get(k) : undefined;
     const baseNow = it ? getField(it, f) : undefined;
@@ -379,7 +395,8 @@ export function applyOps(state: DraftState, brief: CommandBriefV2, ops: DraftOp[
       const f = gate?.findings.find((x) => x.id === op.finding_id);
       if (!f) throw new DraftError(`unknown gate finding ${op.finding_id} — re-check the gate first`);
       if (!f.overridable) throw new DraftError(`${f.code} ${f.item} cannot be overridden: it is a data contradiction, missing evidence or an unapproved / changed event`);
-      if (reason.length < 20) throw new DraftError("an override needs a documented reason (at least 20 characters)");
+      const problem = reasonProblem(reason);
+      if (problem) throw new DraftError(`override refused: ${problem}`);
       if (reason.length > 1000) throw new DraftError("override reason too long");
       const list = (d.gate_overrides ?? []).filter((o) => o.finding_id !== op.finding_id);
       d.gate_overrides = [...list, { finding_id: op.finding_id, reason, by: who, at: now }];

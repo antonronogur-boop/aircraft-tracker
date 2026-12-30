@@ -1,6 +1,6 @@
 {
   "schema": "command_brief_presentation",
-  "template_version": "1.1",
+  "template_version": "1.2",
   "template_name": "Command Air Intelligence Brief",
   "brief_schema": "command_brief_v2",
   "_note": "SINGLE TEMPLATE STANDARD. The web view, the canonical PDF (browser print of the web view), the editable DOCX export and the Command_Air_Intelligence_Brief.dotx Word template are all rendered from this file: section order, field names, editable/controlled split, maximum lengths, labels, table structure, colour semantics and legend. Changing layout or wording here is a TEMPLATE change: bump template_version and keep the previous version file in templates/ so older reports can be re-rendered with their own template version.",
@@ -103,6 +103,15 @@
     {"n": 2, "title": "Immediate & Near-Regional Air Picture",
      "subtitle": "Non-NATO priority · Hungary's neighbours · extended regional NATO — material changes only",
      "blocks": [
+      {"id": "air_war", "label": "Russia–Ukraine air war — items", "path": "page2.air_war.items",
+       "kind": "list", "item_key": "id", "max_items": 7, "reorder": true, "hide": true,
+       "fields": [
+         {"key": "text", "label": "Text", "edit": "copy", "max_chars": 300, "max_sentences": 2},
+         {"key": "country", "label": "Country", "edit": "controlled"},
+         {"key": "day", "label": "Day", "edit": "controlled"},
+         {"key": "limit", "label": "Limit", "edit": "controlled"},
+         {"key": "sources", "label": "Sources", "edit": "controlled"}
+       ]},
       {"id": "regional_rows", "label": "Regional changes", "path": "page2.rows",
        "kind": "list", "item_key": "ref", "max_items": 6, "reorder": true, "hide": true,
        "table": {"columns": ["Country", "What changed", "Effect", "HU", "SIG · CONF · horizon", "Next observable", "Sources"]},

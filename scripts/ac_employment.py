@@ -21,6 +21,9 @@ Rules, all deterministic:
     states, and neither says "nothing changed" (AT-24).
 No model call and no database access here."""
 import re
+import unicodedata
+
+import ac_text
 from datetime import date, timedelta
 
 VERSION = "p1-employment-1"
@@ -44,7 +47,6 @@ LIMITS = {
 }
 _FIRST = re.compile(r"\b(first[- ]ever|first (?:time|combat|operational|known|recorded|documented|confirmed)|for the first time|"
                     r"never before|unprecedented|world'?s first|historic first)\b", re.I)
-_SENT = re.compile(r"(?<!\bU\.S\.)(?<!\bU\.K\.)(?<=[.!?])\s+(?=[A-Z0-9\"'])")
 TALLY_INTS = ("launched", "launched_jet", "neutralised_combined", "shot_down", "suppressed", "lost_track",
               "missiles_launched", "missiles_neutralised", "hit_locations", "debris_locations")
 
@@ -70,7 +72,7 @@ def _int(v):
 
 
 def sentences(t):
-    return [s.strip() for s in _SENT.split(str(t or "").strip()) if s.strip()]
+    return ac_text.split(t, capital=True)
 
 
 def issuer_key(side, issuer):
@@ -186,17 +188,55 @@ def tally_versions(records):
     return sorted(out, key=lambda r: (r["report_day"], r["side"]))
 
 
+_DESIG = re.compile(r"\b[A-Z][A-Za-z]{0,3}(?:/[A-Z])?-?\d{1,4}")
+_PLACE_STOP = {"area", "region", "near", "approximately", "north", "south", "east", "west", "northern", "southern", "eastern",
+               "western", "central", "airspace", "over", "province", "oblast", "district", "city", "base", "airbase"}
+_HEDGED = re.compile(r"\b(?:likely|probabl[ey]|presum\w+|believed|suspected|possibl[ey]|apparently)\b", re.I)
+
+
+def _designators(r):
+    """F/A-18, F-18 and F18 are one name; so are Kh-101 and Kh101."""
+    return {re.sub(r"/[A-Z]|-", "", m).lower() for m in _DESIG.findall("{} {}".format(r.get("equipment") or "", r.get("summary") or ""))}
+
+
+def _places(r):
+    t = unicodedata.normalize("NFKD", str(r.get("location") or "")).encode("ascii", "ignore").decode().lower()
+    return {w for w in re.findall(r"[a-z]{5,}", t)} - _PLACE_STOP
+
+
+def same_use(a, b):
+    """Two articles about one use, although each names the place its own way
+    (W53: the Kh-101 shot down over Finland stood on the page three times).
+    Same operator, day and kind of use, AND the same weapon and target - or
+    the same place and one of them. In the theatre itself many alike uses
+    happen in one night: there the place must always agree."""
+    if not a.get("country_id") or a.get("country_id") != b.get("country_id") or a["context"] != b["context"]:
+        return False
+    if not a["event_start"] or a["event_start"] != b["event_start"]:
+        return False
+    names, places = _designators(a) & _designators(b), _places(a) & _places(b)
+    if a["country_id"] in ("ukr", "rus"):
+        return bool(names and places)
+    return len(names) >= 2 or bool(names and places)
+
+
 def merge_incidents(records):
     """One use = one item, however many reports, updates and summaries."""
     groups = {}
     for i, r in enumerate(x for x in records if x["record_kind"] == "employment"):
         key = r.get("incident_key") or "#{}".format(r.get("employment_id") or i)
-        groups.setdefault(key, []).append(r)
+        home = key if key in groups else next((k for k, g in groups.items() if any(same_use(r, x) for x in g)), key)
+        groups.setdefault(home, []).append(r)
     out = []
     strength = {"independently_confirmed": 3, "disputed": 2, "confirmed_by_operator": 1, "claimed": 0}
     for g in groups.values():
         g = sorted(g, key=_version_key)
         lead = dict(g[-1])
+        if len({x.get("incident_key") for x in g}) > 1:
+            # separate accounts of one use: the careful wording leads ("highly
+            # likely a Kh-101"), then the fuller one
+            best = max(g, key=lambda x: (bool(_HEDGED.search(x["summary"])), len(x["summary"])))
+            lead.update({k: best[k] for k in ("summary", "location", "equipment", "equipment_level", "result_status", "result")})
         lead["article_ids"] = list(dict.fromkeys(x["article_id"] for x in g if x.get("article_id")))
         lead["use_status"] = max((x["use_status"] for x in g), key=lambda s: strength[s])
         # AT-16: a refutation that comes after the last confirmation stands

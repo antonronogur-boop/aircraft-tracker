@@ -23,7 +23,10 @@ const ok = (label, cond, extra = "") => {
 };
 
 async function measure(page) {
-  return page.$$eval(".cb-page", (els) => els.map((e) => {
+  return page.$$eval(".cb-page", (els) => {
+    // same as the editor: full size, not the reduced preview
+    document.querySelector(".cb-preview")?.classList.add("cb-measuring");
+    const out = els.map((e) => {
     const body = e.querySelector(".cb-body");
     const b = body.getBoundingClientRect();
     let down = body.scrollHeight - body.clientHeight, right = body.scrollWidth - body.clientWidth;
@@ -34,7 +37,10 @@ async function measure(page) {
     });
     return { n: e.getAttribute("data-cb-page"), flow: e.classList.contains("cb-flow"),
              down: Math.round(down), right: Math.round(right) };
-  }));
+    });
+    document.querySelector(".cb-preview")?.classList.remove("cb-measuring");
+    return out;
+  });
 }
 
 (async () => {

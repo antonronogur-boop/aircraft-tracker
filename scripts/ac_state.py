@@ -13,6 +13,7 @@ annotates; the value the extractor recorded is kept next to every change.
   normalise()          applies all of them to a week
 """
 import re
+import ac_text
 from datetime import date, timedelta
 
 VERSION = "state-1"
@@ -278,6 +279,52 @@ def incident_groups(events):
     return out
 
 
+def _same_report(a, b):
+    """Two articles about one step of one programme: same operator, type and
+    stage, the same day (or, undated, the same number or sum), and no figure
+    that contradicts. One article listing two items means two items."""
+    if not a.get("type_id") or (a.get("country_id"), a["type_id"], _stage(a)) != (b.get("country_id"), b.get("type_id"), _stage(b)):
+        return False
+    if not a.get("country_id") or a.get("article_id") == b.get("article_id"):
+        return False
+    # FQ-42A and FQ-44A sit under one catalogue type but are two aircraft
+    na, nb = ({re.sub(r"\D", "", m) for m in re.findall(r"\b[A-Z]{1,4}-?\d{1,3}", str(x.get("variant_raw") or ""))} for x in (a, b))
+    if na and nb and not na & nb:
+        return False
+    qa, qb, va, vb = (_num(x.get(k)) for k in ("quantity", "value_usd_m") for x in (a, b))
+    if qa is not None and qb is not None and qa != qb:
+        return False
+    if va and vb and abs(va - vb) > 0.05 * max(va, vb):
+        return False
+    da, db_ = _day(a.get("event_date")), _day(b.get("event_date"))
+    if da and db_:
+        return abs((da - db_).days) <= 1
+    return bool((qa is not None and qa == qb) or (va and vb))
+
+
+def report_groups(events):
+    """W52: one Gripen contract stood in the annex five times and moved the
+    on-order figure four times. One lead per step; the others are its further
+    reports: shown under it, and never moving the baseline again."""
+    groups = []
+    for e in sorted(events, key=lambda x: (_num(x.get("quantity")) is None, not _day(x.get("event_date")), x.get("event_id") or 0)):
+        g = next((g for g in groups if _same_report(g[0], e)), None)
+        if g:
+            g.append(e)
+        else:
+            groups.append([e])
+    out = []
+    for g in (g for g in groups if len(g) > 1):
+        mover = next((e for e in g if e.get("on_order_delta")), None)
+        for e in g[1:]:
+            e["same_report_as"] = g[0].get("event_id")
+        for e in g:
+            if e.get("on_order_delta") and e is not mover:
+                e["on_order_delta"], e["on_order_delta_reason"] = 0, "another report of the same step; already counted once"
+        out.append([e.get("event_id") for e in g])
+    return out
+
+
 def normalise(events, history, window_start, published=()):
     """Annotate the week's events in place; return the audit record."""
     changes = []
@@ -326,11 +373,12 @@ def normalise(events, history, window_start, published=()):
             if e["novelty"] in (NEW, MILESTONE) and _stage(e) == _stage(next(
                     x for x in events if x.get("event_id") == g["event_ids"][0])):
                 e["novelty"], e["novelty_reason"] = REPEAT, "same contract as event {}".format(g["event_ids"][0])
+    reports = report_groups(events)
     n = {}
     for e in events:
         n[e["novelty"]] = n.get(e["novelty"], 0) + 1
     return {"version": VERSION, "changes": changes, "shared_contracts": [g for g in groups if len(g["event_ids"]) > 1],
-            "contract_match_candidates": cands, "incidents": incidents, "novelty_counts": n,
+            "contract_match_candidates": cands, "incidents": incidents, "same_reports": reports, "novelty_counts": n,
             "note": "Every event of the period falls in exactly one novelty class; only new events and new "
                     "milestones are developments of the week."}
 
@@ -376,7 +424,7 @@ def news_sentence(d):
     """The sentence of the fact that carries this week's news: the first one
     that does not itself refer back to an earlier date (a 2023 contract is
     the background of a December 2026 modification, not its headline)."""
-    ss = [x for x in re.split(r"(?<!\bU\.S\.)(?<!\bU\.K\.)(?<=[.!?])\s+", (d.get("fact") or "").strip()) if x]
+    ss = ac_text.split(d.get("fact"))
     ref = _day(d.get("news_date"))
     if ref:
         cut = ref - timedelta(days=30)
@@ -516,6 +564,28 @@ def gate_judgements(judgements, week_events, developments=()):
         judgements.setdefault("judgements_on_earlier_events", []).append(k)
         moved.append(k.get("id"))
     return moved
+
+
+_CONF = {"low": 0, "moderate": 1, "high": 2}
+
+
+def align_confidence(judgements, developments):
+    """A judgement is never surer than the weakest item it rests on. It may be
+    LESS sure: an inference across several facts is weaker than each fact."""
+    fixed = []
+    for k in (judgements or {}).get("key_judgements") or []:
+        ids = {str(i) for i in k.get("supporting_event_ids") or []}
+        sup = [d for d in developments or [] if ids & {str(i) for i in d.get("event_ids") or []} and d.get("confidence") in _CONF]
+        cs = [d["confidence"] for d in sup]
+        # built on ONE item: the same record, so one value - the lower one
+        if len(sup) == 1 and _CONF.get(k.get("confidence"), 9) < _CONF[cs[0]]:
+            fixed.append([sup[0].get("title"), cs[0], k["confidence"]])
+            sup[0]["confidence_reported"], sup[0]["confidence"] = cs[0], k["confidence"]
+        low = min(cs, key=_CONF.get) if cs else None
+        if low and _CONF.get(k.get("confidence"), -1) > _CONF[low]:
+            fixed.append([k.get("id"), k["confidence"], low])
+            k["confidence_reported"], k["confidence"] = k["confidence"], low
+    return fixed
 
 
 def align_horizons(judgements, developments):

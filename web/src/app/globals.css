@@ -83,6 +83,9 @@
 
 /* Szerkeszto elonezet: ugyanaz a DOM, mint a PDF-e, kicsinyitve. */
 .cb-preview .cb { zoom: 0.58; }
+/* Page fit is measured at full size: reduced text wraps differently, and the
+   preview reported pages as too long that fit in the PDF. */
+.cb-preview.cb-measuring .cb { zoom: 1; }
 @media print { .cb-preview { display: none !important; } }
 
 /* ------------------------------------------------------------------------

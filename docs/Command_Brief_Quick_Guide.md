@@ -1,6 +1,6 @@
 # Command Brief — Quick Guide (1 oldal)
 
-**Template v1.1 · Részletek: `docs/COMMAND_BRIEF_SOP.md`**
+**Template v1.2 · Részletek: `docs/COMMAND_BRIEF_SOP.md`**
 
 **Heti menet (szerda):** `Weekly → Command Brief → Edit (analyst)` → jelentkezz be a reviewer-tokeneddel (`/login`) → oldalanként (Page 1–5) nézd át → szerkeszd a szöveget → **Save** → **Submit for approval** → jóváhagyó: **Approve** → **Release** → Command Brief oldal: **Download PDF** (kanonikus, 5 oldal) · **Download Word** (munkapéldány).
 

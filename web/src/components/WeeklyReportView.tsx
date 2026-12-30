@@ -246,6 +246,8 @@ interface ReportEvent {
   quantity_claimed?: number | null;
   on_order_delta?: number; on_order_delta_reason?: string | null;
   evidence_kind?: string; occurred_year?: number | null;
+  /** W53: further reports of the same step, shown on the same card. */
+  more_reports?: { title?: string | null; url?: string | null }[];
 }
 
 const DOMAIN_LABELS: Record<string, string> = {
@@ -1285,6 +1287,14 @@ export function WeeklyReportView({
                         className="mt-1 inline-block text-[11px] text-slate-500 underline hover:text-slate-300">
                     {e.article_title ?? "source"}
                   </Link>
+                )}
+                {(e.more_reports ?? []).length > 0 && (
+                  <p className="mt-0.5 text-[11px] text-slate-500" data-more-reports={e.more_reports!.length}>
+                    Also reported by: {e.more_reports!.map((m, i) => (
+                      <span key={i}>{i ? " · " : ""}{m.url
+                        ? <Link href={m.url} target="_blank" rel="noopener noreferrer" className="underline hover:text-slate-300">{m.title ?? "source"}</Link>
+                        : (m.title ?? "source")}</span>))}
+                  </p>
                 )}
               </div>
             ))}

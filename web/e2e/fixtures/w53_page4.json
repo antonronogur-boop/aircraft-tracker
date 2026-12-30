@@ -1,0 +1,27 @@
+{"note": "Page 4 and the page 2 war items of the W53 working copy (30 Dec 2026), which overflowed by 38 px in the reviewer's browser.",
+ "air_war_items": [
+  ["Russia", "Russian regional governor claimed that a missile was detected and destroyed over Lake Ladoga in the Leningrad region on the morning of 23 December 2026. The type and origin of the missile were not disclosed."],
+  ["Russia", "Russian air defence forces in Rostov-on-Don and Aksai attempted to intercept attacking drones on 23 December 2026 using small arms and surface-to-air missiles, but were unable to prevent all drones from reaching their targets."],
+  ["Finland", "Finnish Air Force F/A-18 Hornets intercepted and shot down what Finnish President Stubb stated was 'highly likely' a Russian Kh-101 cruise missile over the Havukkamäki area of central Finland on Dec. 23."]],
+ "global": [
+  ["Bangladesh", "Fighter / strike", "Bangladesh contracts 20 J-10CE fighters from China; first deliveries from 2027.", "Deepens Bangladesh's Chinese defence dependency and introduces a modern AESA-equipped fighter into the South Asian regional balance."],
+  ["Bangladesh", "Attack helicopter", "Bangladesh contracts 6 T129 ATAK attack helicopters from Turkey; first rotary-wing strike capability.", "Creates a credible risk of a qualitative step-change in Bangladesh's ground-attack capability; its duration and scale cannot yet be quantified pending IOC and weapons clearance data."],
+  ["Singapore", "Fighter / strike", "Singapore first F-35B rolled out at Fort Worth production facility.", "Confirms the RSAF F-35B programme has entered production."]],
+ "watch": [
+  ["Ukraine F-16 maintenance throughput vs. fleet growth", "Belgium's pipeline of 53 F-16s by 2029 is meaningful only if Sabena Engineering clears the maintenance backlog; otherwise, airframe supply will outpace availability.", "Publicly reported change in Sabena Engineering repair capacity or Ukrainian official statement on current mission-capable F-16 count."],
+  ["Italy F-35A SEAD capability declaration", "NATO has lost its only Italian dedicated SEAD platform; its F-35A substitute capability is unquantified with no declaration date, creating a coalition planning gap.", "Italian Air Force or NATO announcement of F-35A SEAD weapons clearance or operational declaration at 155° Gruppo or successor unit."],
+  ["Bangladesh J-10CE first delivery", "First delivery would confirm China is meeting the stated 2027 timeline and begin the clock on South Asian regional AESA-fighter balance shift.", "Confirmed J-10CE delivery ceremony or aircraft observed at a Bangladesh Air Force base."],
+  ["Turkey KAAN pre-production campaign progress", "Setbacks across the six prototypes would delay Turkey's indigenous fighter IOC and exports, while success sustains a non-Western 5th-gen type on NATO's southern flank.", "First flight of KAAN P2 or public disclosure of P1 flight test findings."],
+  ["Singapore F-35B delivery and basing timeline", "STOVL-capable 5th-generation type in Southeast Asia changes regional basing flexibility calculus; delivery and basing confirmation would set the operational timeline.", "Lockheed Martin or RSAF announcement of delivery date or acceptance ceremony for the first F-35B."]],
+ "gaps": [
+  "The scale and weapons certification status of Italy's F-35A SEAD capability at the 155° Gruppo or any successor unit is unknown; no source this period establishes whether AGM-88 HARM, AARGM-ER or equivalent anti-radiation weapons have been cleared for operational employment on Italian F-35As.",
+  "Ukraine's current F-16 mission-capable count and Sabena Engineering's repair throughput rate are not established by any source this period; the gap between documented fleet size (approximately 50 airframes) and operationally available aircraft cannot be computed.",
+  "The specific beyond-visual-range missile variant and weapons integration package included in Bangladesh's J-10CE contract are not identified in any reporting this period, preventing assessment of the actual BVR engagement envelope Bangladesh will field.",
+  "Russia's net Su-35S fleet size — the balance of 2026 deliveries against confirmed combat attrition — cannot be determined from open sources this period; Ukrainian intelligence production rate estimates and Western attrition reporting have not been reconciled in any source reviewed.",
+  "No reporting reached the collection on Hungary, Belarus, Slovenia, Bulgaria, Lithuania in 60 days, so quiet cannot be told from unobserved there."],
+ "outlook": [
+  ["BE F-16 → Ukraine", "Ukraine, Belgium", "Second Belgian F-16 batch transfer date and quantity."],
+  ["RU Su-35S 2026 deliveries", "Russia", "First Su-35S batch delivery announcement for 2027."],
+  ["UA Bandit C-UAS delivery", "Ukraine", "Reported quantities of Bandit delivered or contracted."],
+  ["IT Tornado ECR retired", "Italy", "Italian F-35A SEAD weapons clearance (e.g. AGM-88G AARGM-ER) announced for the 155° Gruppo or its successor unit."],
+  ["BD J-10CE ×20", "Bangladesh", "First J-10CE airframe physically received by Bangladesh Air Force."]]}

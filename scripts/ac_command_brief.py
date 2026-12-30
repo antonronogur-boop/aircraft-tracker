@@ -41,6 +41,7 @@ import re
 from pathlib import Path
 
 import ac_state  # noqa: E402
+import ac_text  # noqa: E402
 import ac_hungary as hu
 
 BRIEF_SCHEMA = "command_brief_v2"
@@ -128,7 +129,6 @@ PRINCIPLES = PRESENTATION["principles"]
 # Szoveg: csak egesz mondatok
 # --------------------------------------------------------------------------
 
-_SENT_SPLIT = re.compile(r"(?<!\bU\.S\.)(?<!\bU\.K\.)(?<=[.!?])\s+(?=[A-Z0-9\"'(“])")
 
 
 def sentence(text):
@@ -148,7 +148,7 @@ def fit(text, limit, max_sentences=None):
     t = sentence(text)
     if not t:
         return ""
-    sents = _SENT_SPLIT.split(t)
+    sents = ac_text.split(t, capital=True)
     if max_sentences:
         sents = sents[:max_sentences]
     out = sents[0]
@@ -920,9 +920,22 @@ def page1(payload, devs, countries_by_id, cfg, reg):
         items[-1]["sources"] = list(dict.fromkeys(items[-1]["sources"]))
 
     sec = []
+    # One subject, one line: two judgements built on the same item printed the
+    # same sentence twice (W53, J-10CE).
+    shown = {r for x in items for r in x["refs"] if r.startswith("D-")}
     for c in secondary:
         if len(sec) >= MAX_SECONDARY:
             break
+        if c["kind"] == "kj" and c["sup"]:
+            if c["best"]["ref"] in shown:
+                d = next((d for d in c["sup"] if d["ref"] not in shown and _sig(d) >= 4), None)
+                if d is None:
+                    continue
+                c = {"kind": "dev", "d": d, "h": d.get("hu_relevance") or {}, "sig": _sig(d),
+                     "conf": d.get("confidence"), "horizon": d.get("effect_timing") or "unknown", "sup": [d]}
+            shown |= {d["ref"] for d in c["sup"]} if c["sig"] >= 4 else set()
+        elif c["kind"] == "dev" and c["d"]["ref"] in shown:
+            continue
         # Secondary watch = globalisan fontos, de alacsony HU-relevancia. A
         # regionalis tetelek a page 2-n jelennek meg, nem itt.
         if c["sig"] < 4 or c["h"].get("level") in ("HIGH", "MEDIUM"):
@@ -1873,6 +1886,9 @@ def build_command_brief(payload, countries_by_id, coverage=None, cfg=None,
     src_of = {x["id"]: x.get("sources") or [] for x in primary + secondary}
     for r in p2["rows"]:
         src_of[r["ref"]] = r.get("sources") or []
+    # a sentence about an item of p.3 / p.4 cites that item's sources too
+    for it in [i for sec in sections for i in sec.get("items") or []] + (p4["global"].get("items") or []):
+        src_of.setdefault(it.get("ref"), it.get("sources") or [])
     if war:
         src_of["AIR-WAR"] = (war["sources"] or [])[-1:] + (war["prior_sources"]["sources"] or [])[-1:]
     for s in bl["sentences"]:

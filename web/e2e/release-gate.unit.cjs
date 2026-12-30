@@ -36,8 +36,9 @@ console.log("A. W47 — every proven error is a blocking finding");
 const r = run();
 console.log(`     ${r.findings.length} findings, ${r.blocking.length} blocking, ${r.events_checked} events checked`);
 ok("G1: event #1178 was REJECTED, KJ-02 still relies on it", has(r, "G1", "event #1178", /rejected/));
-ok("G6: events #1162 #1183 #1184 #1178 decided after generation → regenerate",
-   ["event #1162", "event #1183", "event #1184", "event #1178"].every((i) => has(r, "G6", i)));
+ok("G6: event #1178 rejected after generation → regenerate", has(r, "G6", "event #1178"));
+ok("s1-3: events #1162 #1183 #1184 only APPROVED after generation → no finding (W53 dead end)",
+   ["event #1162", "event #1183", "event #1184"].every((i) => !has(r, "G6", i) && !has(r, "G1", i)));
 ok("G2: withheld KJ-04 reappears in the bottom line", has(r, "G2", "KJ-04", /withheld judgement reappears/));
 ok("G2: MERKÜT designation unresolved and published", has(r, "G2", "PAK MERKÜT / ALPİN UAS"));
 ok("G3: ARRW — KJ-03 low vs D-03 moderate", has(r, "G3", "KJ-03", /low ≠ moderate/) && has(r, "G3", "KJ-03/D-03"));
@@ -105,6 +106,44 @@ console.log("\nE. P0.1 — a withheld judgement cannot come back through a devel
      !t2.blocking.some((f) => f.item === "D-03"));
   ok("a watch line put back by hand that restates withheld KJ-05 → blocking G2",
      t2.blocking.some((f) => f.code === "G2" && /withheld judgement KJ-05/.test(f.text)), t2.blocking.map((f) => f.id).join(" | "));
+}
+
+console.log("\nF. W53 — every blocking finding has a way out");
+{
+  const gen = Date.parse(fx.generated_at), late = new Date(gen + 6 * 3600e3).toISOString();
+  const go = (payload, br = fbrief, ev = clean, overrides = []) => G.evaluateGate({ payload, brief: br, generatedAt: fx.generated_at, events: ev, now: NOW, overrides });
+  const pend = new Map(clean); pend.set(ids[0], { ...clean.get(ids[0]), review_status: "pending", reviewed_at: null });
+  const p1 = go(fx.payload, fbrief, pend);
+  ok("pending event → G1 with 'review page' as the next step, and the items that use it",
+     p1.blocking.length === 1 && G.fixFor(p1.blocking[0]).action === "review" && /used in /.test(p1.blocking[0].text));
+  pend.set(ids[0], { ...clean.get(ids[0]), reviewed_at: late });
+  ok("…approved after generation → the release is free", go(fx.payload, fbrief, pend).blocking.length === 0);
+  pend.set(ids[0], { ...clean.get(ids[0]), review_status: "rejected", reviewed_at: late });
+  const rj = go(fx.payload, fbrief, pend);
+  ok("…rejected after generation → still blocked, never overridable, next step: regenerate",
+     rj.blocking.length > 0 && rj.blocking.every((f) => !f.overridable && G.fixFor(f).action === "regenerate"));
+  const withChecks = (c, mod) => { const p = JSON.parse(JSON.stringify(fx.payload)); p.self_checks = [...(p.self_checks ?? []), ...c]; mod?.(p); return p; };
+  const kj = fx.payload.key_judgements.find((k) => G.briefRefs(fbrief).has(k.id));
+  const stale = withChecks([{ check: "effect timing contradicts the supporting development (1-3 years vs <12 months)", item: `${kj.id} / label` }]);
+  ok("stale timing finding (the record agrees by now) → no finding", !go(stale).findings.some((f) => /effect timing/.test(f.text)));
+  const real = withChecks([{ check: "effect timing contradicts the supporting development (1-3 years vs <12 months)", item: `${kj.id} / label` }],
+    (p) => { p.key_judgements.find((k) => k.id === kj.id).effect_timing = "never"; });
+  ok("a real timing contradiction still blocks, not overridable", go(real).blocking.some((f) => /effect timing/.test(f.text) && !f.overridable));
+  const dev = fx.payload.developments.find((d) => d.display_label && JSON.stringify(fbrief).includes(d.display_label));
+  const des = (code) => ({ check: `designation not present in this period's source reporting (${code}) — verify the entity — unresolved after rewrite; analyst review required`, item: dev.display_label });
+  ok("a designation that stands nowhere any more → no finding", go(withChecks([des("ZZ-999")])).blocking.length === 0);
+  const put = withChecks([des("ZZ-999")], (p) => { p.developments[0].so_what = "It replaces the ZZ-999."; });
+  const t1 = go(put);
+  ok("a designation that is in the report → blocking, cleared by the analyst's reason", t1.blocking.length === 1 && t1.blocking[0].overridable
+     && go(put, fbrief, clean, [{ finding_id: t1.blocking[0].id, reason: "Checked: the source article names the ZZ-999.", ...by }]).blocking.length === 0);
+  ok("'analyst review required' alone adds no extra finding when the checks are listed",
+     !go(withChecks([des("ZZ-999")], (p) => { p.report_meta = { ...p.report_meta, status: "analyst review required" }; })).findings.some((f) => f.item === "report"));
+  ok("an alliance error stays not overridable", go(withChecks([{ check: "FACT ERROR: X is a NATO member, described as 'partner'", item: dev.display_label }])).blocking.some((f) => !f.overridable));
+  ok("an unknown check stays blocking and not overridable", go(withChecks([{ check: "something new", item: "x" }])).blocking.some((f) => !f.overridable));
+  ok("every finding of W47 has a next step in words", r.findings.every((f) => G.fixFor(f).text.length > 20));
+  ok("an access key is refused as a reason; words are accepted", /access key/.test(D.reasonProblem("ab12".repeat(16)) ?? "") && D.reasonProblem("aaaaaaaaaaaaaaaaaaaaaaaa") !== null
+     && D.reasonProblem("Checked against the source article.") === null);
+  ok("item names with a slash are read whole", JSON.stringify(D.splitFieldId("change_table/F-35 Block 4 / ODIN upgrade/delta")) === JSON.stringify(["change_table", "F-35 Block 4 / ODIN upgrade", "delta"]));
 }
 
 console.log("\nC2. G5R — rendered page fit is checked separately from the content checks");

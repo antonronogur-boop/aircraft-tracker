@@ -572,6 +572,9 @@ def main(dry_run=False, restate_reason=None):
                     self_checks = ac_intel.mark_unresolved(
                         self_checks, rechecked)
             state_audit["horizons_aligned"] = ac_state.align_horizons(judgements, developments)
+            state_audit["confidence_aligned"] = ac_state.align_confidence(judgements, developments)
+            state_audit["unsourced_dropped"] = ac_intel.drop_unsourced(
+                developments, judgements, this_week, self_checks)
             stale = ac_state.gate_judgements(judgements, this_week, developments)
             if stale:
                 print("  KJ gate: {} rest(s) only on earlier events".format(stale))
@@ -616,6 +619,12 @@ def main(dry_run=False, restate_reason=None):
                       len(withheld_devs), len(release_manifest["dropped"]),
                       ", ".join(str(x) for x in
                                 release_manifest["withheld_judgements"])))
+
+        try:
+            self_checks = ac_intel.final_checks(
+                developments, judgements, wk_start, wk_end, stats, this_week, countries, orbat, self_checks)
+        except Exception as exc:  # noqa: BLE001
+            print("  [warn] final QA pass failed, earlier findings kept: {}".format(str(exc)[:160]))
 
         # ---------------- szarmaztatott nezetek ----------------
         timeline = ac_intel.capability_timeline(
@@ -682,6 +691,11 @@ def main(dry_run=False, restate_reason=None):
                 "pending": e.get("review_status") == "pending",
                 "article_title": art.get("title") if art else None,
                 "article_url": art.get("url") if art else None,
+                "more_reports": [
+                    {"title": (articles.get(x.get("article_id") or "") or {}).get("title"),
+                     "url": (articles.get(x.get("article_id") or "") or {}).get("url")}
+                    for x in this_week if x.get("same_report_as") == e["event_id"]
+                    or x.get("same_incident_as") == e["event_id"]],
             }
 
         payload = {
@@ -749,11 +763,12 @@ def main(dry_run=False, restate_reason=None):
                 "unlinked_events": unlinked,
             },
             "self_checks": self_checks,
+            # one step, one card: further reports stand on the same card
             "annex_events": [event_view(e) for e in sorted(
-                this_week,
+                [e for e in this_week if not e.get("same_report_as") and not e.get("same_incident_as")],
                 key=lambda x: -(float(x.get("value_usd_m") or 0)))[:60]],
         }
-        if prior_same and restate_reason:
+        if prior_same and restate_reason and ac_brief_draft.released(prior_same):
             payload["report_meta"]["restatement"] = {
                 "reason": restate_reason,
                 "previous_generated_utc": prior_same.get("generated_at"),

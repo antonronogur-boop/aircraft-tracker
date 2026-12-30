@@ -34,6 +34,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ac_match  # noqa: E402
 import ac_state  # noqa: E402
+import ac_text  # noqa: E402
 import ac_programmes as acprog  # noqa: E402
 import usage_tracker as usage  # noqa: E402  (RH-06 koltseg-elszamolas)
 
@@ -2531,7 +2532,7 @@ def _kw(text):
 
 
 def _sentences(text):
-    return re.split(r"(?<!\bU\.S\.)(?<!\bU\.K\.)(?<=[.!?])\s+", text or "")
+    return ac_text.split(text)
 
 
 def _flag(rx, text):
@@ -2987,6 +2988,72 @@ def run_self_checks(developments, judgements, window_start, window_end,
     return out
 
 
+UNRESOLVED = " — unresolved after rewrite; analyst review required"
+_UNSOURCED = "designation not present in this period's source"
+
+
+def _codes(text):
+    return {m.replace(" ", "-").upper() for m in DESIGNATION_RX.findall(str(text or ""))}
+
+
+def _one_letter_off(a, b):
+    return len(a) == len(b) and sum(x != y for x, y in zip(a, b)) == 1
+
+
+def drop_unsourced(developments, judgements, events, checks):
+    """A designation no source of the week contains (W53: F-7, P6, HPT-32)
+    comes from the model's memory. The rewrite had its chance; what is still
+    there goes out sentence by sentence. The title and the last sentence of
+    the fact are never emptied: that is left to the analyst, as a finding.
+    In watch items and gaps only a slip of one character against a sourced
+    name is corrected (J-16CE -> J-10CE)."""
+    src, out = _source_designations(events), []
+    if not src:
+        return out
+    flagged = {str(c["item"]) for c in checks or [] if str(c.get("check")).startswith(_UNSOURCED)}
+    for d in developments or []:
+        if str(d.get("display_label") or d.get("title")) not in flagged:
+            continue
+        bad = lambda t: {u for u in _codes(t) - src - DESIGNATION_ALLOW if not re.fullmatch(r"(?:(?:IOC|FOC|FY|CY)-?)?20\d\d", u)}
+        for f in ("fact", "capability_delta", "so_what"):
+            ss = _sentences(d.get(f))
+            keep = [x for x in ss if not bad(x)]
+            if len(keep) < len(ss) and (keep or f != "fact"):
+                out += [{"item": d.get("title"), "field": f, "text": x[:240]} for x in ss if bad(x)]
+                d[f] = " ".join(keep)
+        ind = d.get("indicators_to_watch") or []
+        if any(bad(x) for x in ind):
+            out += [{"item": d.get("title"), "field": "indicators_to_watch", "text": str(x)[:240]} for x in ind if bad(x)]
+            d["indicators_to_watch"] = [x for x in ind if not bad(x)]
+
+    def fix(t):
+        for m in set(DESIGNATION_RX.findall(str(t or ""))):
+            u = m.replace(" ", "-").upper()
+            near = [s for s in src if len(s) >= 5 and _one_letter_off(s, u)]
+            # only when the right name stands nowhere near as a second subject
+            if u not in src and len(near) == 1 and near[0] in subject:
+                out.append({"field": "watch/gap", "text": "{} -> {}".format(m, near[0])})
+                t = t.replace(m, near[0])
+        return t
+    j = judgements or {}
+    for w in j.get("priority_watch") or []:
+        subject = _codes(" ".join(str(v) for v in w.values()))
+        for k in ("issue", "why_it_matters", "next_observable"):
+            if w.get(k):
+                w[k] = fix(w[k])
+    return out
+
+
+def final_checks(developments, judgements, window_start, window_end, stats, events, countries, orbat, before):
+    """The checks of what is PUBLISHED. Until W53 the list kept findings of an
+    earlier step (an effect horizon that had been aligned since, a sentence
+    that had been removed), and the release gate refused on them for good."""
+    again = run_self_checks(developments, judgements, window_start, window_end, stats, events=events,
+                            countries_by_id=countries, orbat=orbat)
+    old = [{"check": str(c["check"]).replace(UNRESOLVED, ""), "item": c["item"]} for c in before or []]
+    return mark_unresolved(old, again) + (check_bottom_line_leak(judgements) or [])
+
+
 REWRITABLE = (
     "judgement generalises from a single incident",
     "FACT ERROR:", "designation not present in this period's source",
@@ -3195,7 +3262,7 @@ def mark_unresolved(before, after):
     for i in after:
         if (i["check"], str(i["item"])) in keys and any(
                 i["check"].startswith(p) for p in REWRITABLE):
-            i["check"] += " — unresolved after rewrite; analyst review required"
+            i["check"] += UNRESOLVED
     return after
 
 
